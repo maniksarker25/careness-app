@@ -104,6 +104,8 @@ class Result {
   String? bookingId;
   String? conversationId;
   DateTime? rescheduleDateTime;
+  // null = older backend (treat request as still answerable)
+  bool? actionable;
   String? image;
   DateTime? createdAt;
   DateTime? updatedAt;
@@ -119,6 +121,7 @@ class Result {
     this.bookingId,
     this.conversationId,
     this.rescheduleDateTime,
+    this.actionable,
     this.image,
     this.createdAt,
     this.updatedAt,
@@ -141,6 +144,7 @@ class Result {
         rescheduleDateTime: json["rescheduleDateTime"] == null
             ? null
             : DateTime.parse(json["rescheduleDateTime"]),
+        actionable: json["actionable"] is bool ? json["actionable"] : null,
         image: json["image"],
         createdAt: json["createdAt"] == null
             ? null
@@ -161,6 +165,7 @@ class Result {
         "bookingId": bookingId,
         "conversationId": conversationId,
         "rescheduleDateTime": rescheduleDateTime?.toIso8601String(),
+        "actionable": actionable,
         "image": image,
         "createdAt": createdAt?.toIso8601String(),
         "updatedAt": updatedAt?.toIso8601String(),

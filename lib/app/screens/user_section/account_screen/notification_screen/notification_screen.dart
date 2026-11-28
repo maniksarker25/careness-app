@@ -199,7 +199,19 @@ class NotificationScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w400,
                                     color: Colors.grey[700]!,
                                   ),
-                                  if (data.type ==
+                                  if ((data.type ==
+                                              'BOOKING_CANCEL_REQUESTED' ||
+                                          data.type ==
+                                              'BOOKING_RESCHEDULE_REQUESTED') &&
+                                      data.actionable == false) ...[
+                                    const SizedBox(height: 8),
+                                    CustomText(
+                                      text: 'Expired'.tr,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey[500]!,
+                                    ),
+                                  ] else if (data.type ==
                                       'BOOKING_CANCEL_REQUESTED') ...[
                                     const SizedBox(height: 12),
                                     Row(

@@ -18,7 +18,7 @@ class LanguageController extends GetxController {
     bool isEnglishSelected = (await SharePrefsHelper.getBool(
           AppConstants.isEnglishLanguageSelected,
         ) ??
-        true);
+        false);
 
     selectedCategory.value = isEnglishSelected ? 0 : 1;
     language.text = isEnglishSelected ? "English" : "German";

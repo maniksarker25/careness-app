@@ -97,7 +97,7 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
             onPressed: () async {
               Navigator.pop(context);
               // Wipes all data from local storage directly to guarantee clean state before routing to sign in
-              await SharePrefsHelper.clearAll(preserveLanguage: false);
+              await SharePrefsHelper.clearAll(preserveLanguage: true);
               await ApiChecker.handleLogout(showMessage: false);
             },
             child: Text(

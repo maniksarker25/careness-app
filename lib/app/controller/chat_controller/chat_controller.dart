@@ -962,26 +962,41 @@ class SocketChatController extends GetxController {
       return; // Cannot send an empty message per backend validation rules
     }
 
+    if (isSendingMessage.value) return;
     isSendingMessage.value = true;
     update();
 
     try {
       final List<String> imageUrlsToSend = List<String>.from(images);
 
-      // Clear input fields immediately for snappy user experience
-      messageController.clear();
-      images.clear();
-      multiImageFiles.clear();
-
       // Emit typing false since message is being dispatched
       _typingIdleTimer?.cancel();
       SocketApi.sendTyping(receiverProfileId: receiver, isTyping: false);
 
-      final Map<String, dynamic> savedData = await SocketApi.sendMessage(
-        receiverProfileId: receiver,
-        text: text,
-        imageUrl: imageUrlsToSend,
-      );
+      // Make sure the socket is connected before emitting; retry once on failure
+      Map<String, dynamic> savedData;
+      try {
+        await SocketApi.ensureConnected();
+        savedData = await SocketApi.sendMessage(
+          receiverProfileId: receiver,
+          text: text,
+          imageUrl: imageUrlsToSend,
+        );
+      } catch (e) {
+        // A timed-out ack may still have been stored server-side: don't resend
+        if (e is TimeoutException) rethrow;
+        await SocketApi.ensureConnected();
+        savedData = await SocketApi.sendMessage(
+          receiverProfileId: receiver,
+          text: text,
+          imageUrl: imageUrlsToSend,
+        );
+      }
+
+      // Clear inputs only after the server confirmed the message
+      messageController.clear();
+      images.clear();
+      multiImageFiles.clear();
 
       final Message savedMessage = Message.fromJson(savedData);
 
@@ -1001,7 +1016,9 @@ class SocketChatController extends GetxController {
 
       update();
     } catch (e) {
-      Fluttertoast.showToast(msg: e.toString());
+      // Input is kept so the user can retry
+      Fluttertoast.showToast(
+          msg: "Message could not be sent. Please try again.".tr);
     } finally {
       isSendingMessage.value = false;
       update();

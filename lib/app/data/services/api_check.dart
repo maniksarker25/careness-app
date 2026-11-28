@@ -104,7 +104,7 @@ class ApiChecker {
       // 1. Completely wipe ALL data from local storage without preserving any keys
       // Clearing every local storage entry guarantees no user credentials, session tokens,
       // or cached preferences leak into subsequent sessions or role changes.
-      await SharePrefsHelper.clearAll(preserveLanguage: false);
+      await SharePrefsHelper.clearAll(preserveLanguage: true);
 
       // 2. Clear in-memory token
       ApiClient.bearerToken = "";

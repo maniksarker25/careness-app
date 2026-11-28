@@ -172,10 +172,83 @@ class DiscountController extends GetxController {
     selectedServiceId = "";
     selectedServiceName = "";
     isAllSelected = false;
+    clearErrors();
   }
+
+  // Per-field validation errors (empty = valid / not yet validated)
+  final percentError = ''.obs;
+  final serviceError = ''.obs;
+  final startError = ''.obs;
+  final endError = ''.obs;
+
+  void clearErrors() {
+    percentError.value = '';
+    serviceError.value = '';
+    startError.value = '';
+    endError.value = '';
+  }
+
+  String _checkPercent() {
+    final pct = int.tryParse(discountPercentageController.text.trim());
+    if (pct == null || pct < 1 || pct > 50) {
+      return "Please enter a percentage between 1 and 50.".tr;
+    }
+    return '';
+  }
+
+  String _checkService() =>
+      selectedServiceId.isEmpty ? "Please select a service.".tr : '';
+
+  String _checkStart() => startDateController.text.trim().isEmpty
+      ? "Please select a start date.".tr
+      : '';
+
+  String _checkEnd() {
+    final endText = endController.text.trim();
+    if (endText.isEmpty) return "Please select an end date.".tr;
+    final start = DateTime.tryParse(startDateController.text.trim());
+    final end = DateTime.tryParse(endText);
+    if (start != null && end != null && end.isBefore(start)) {
+      return "The end date must not be before the start date.".tr;
+    }
+    return '';
+  }
+
+  /// Validates all fields, sets per-field errors and shows a toast for the
+  /// first problem. Returns true when the form is valid.
+  bool validateForm() {
+    percentError.value = _checkPercent();
+    serviceError.value = _checkService();
+    startError.value = _checkStart();
+    endError.value = _checkEnd();
+    final firstError = [
+      percentError.value,
+      serviceError.value,
+      startError.value,
+      endError.value,
+    ].firstWhere((e) => e.isNotEmpty, orElse: () => '');
+    if (firstError.isNotEmpty) {
+      toastMessage(message: firstError);
+      return false;
+    }
+    return true;
+  }
+
+  void onServiceChanged() => serviceError.value = '';
 
   @override
   void onInit() {
+    // Re-validate a field as the user fixes it (only once an error is shown)
+    discountPercentageController.addListener(() {
+      if (percentError.value.isNotEmpty) percentError.value = _checkPercent();
+    });
+    startDateController.addListener(() {
+      if (startError.value.isNotEmpty) startError.value = _checkStart();
+      if (endError.value.isNotEmpty) endError.value = _checkEnd();
+    });
+    endController.addListener(() {
+      if (endError.value.isNotEmpty) endError.value = _checkEnd();
+    });
     getDiscount();
     super.onInit();
   }

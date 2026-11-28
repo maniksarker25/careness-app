@@ -49,7 +49,7 @@ class DateConverter {
   String getRelativeTime(String dateString) {
     try {
       DateTime date = DateTime.parse(dateString).toLocal();
-      return timeago.format(date);
+      return timeago.format(date, locale: Get.locale?.languageCode ?? 'de');
     } catch (e) {
       return '';
     }

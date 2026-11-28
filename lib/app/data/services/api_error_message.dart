@@ -21,6 +21,7 @@ class ApiErrorMessage {
     'BOOKING_NO_PENDING_REQUEST': 'There is no open request for this booking.',
     'BOOKING_REQUEST_FORBIDDEN':
         'You cannot perform this action on this request.',
+    'BOOKING_REQUEST_EXPIRED': 'This request has expired.',
     'SHOP_NOT_FOUND': 'Salon not found.',
   };
 

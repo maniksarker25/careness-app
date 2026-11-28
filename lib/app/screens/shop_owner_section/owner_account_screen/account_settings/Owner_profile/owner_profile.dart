@@ -156,7 +156,8 @@ class OwnerProfile extends StatelessWidget {
                               const Divider(height: 1, thickness: 0.8),
                               _buildProfileDetailRow(
                                   label: AppStrings.address.tr,
-                                  value: data.address!),
+                                  value: data.address!,
+                                  capitalize: false),
                             ],
                             const Divider(height: 1, thickness: 0.8),
                             _buildProfileDetailRow(
@@ -176,6 +177,7 @@ class OwnerProfile extends StatelessWidget {
   Widget _buildProfileDetailRow({
     required String label,
     required String value,
+    bool capitalize = true,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -191,7 +193,9 @@ class OwnerProfile extends StatelessWidget {
           const SizedBox(width: 16),
           Expanded(
             child: CustomText(
-              text: value.isEmpty ? "-" : (value.capitalizeFirst ?? value),
+              text: value.isEmpty
+                  ? "-"
+                  : (capitalize ? (value.capitalizeFirst ?? value) : value),
               textAlign: TextAlign.end,
               fontWeight: FontWeight.w500,
               fontSize: 15,

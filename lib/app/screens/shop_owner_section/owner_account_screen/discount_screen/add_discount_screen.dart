@@ -2,6 +2,7 @@ import 'package:carenes/app/controller/owner_controller/dicount_controller.dart'
 import 'package:carenes/app/controller/owner_controller/owner_service_controller.dart';
 import 'package:carenes/app/global/widgets/custom_appbar/custom_appbar.dart';
 import 'package:carenes/app/global/widgets/custom_button/custom_button.dart';
+import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/discount_screen/discount_field_error.dart';
 import 'package:carenes/app/global/widgets/custom_from_card/custom_from_card.dart';
 import 'package:carenes/app/global/widgets/custom_loader/custom_loader.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
@@ -25,6 +26,12 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
   final DiscountController discountController = Get.find<DiscountController>();
   final OwnerServiceController ownerServiceController =
       Get.find<OwnerServiceController>();
+
+  @override
+  void initState() {
+    super.initState();
+    discountController.clearErrors();
+  }
 
   Future<void> _selectDate(
       BuildContext context, TextEditingController controller) async {
@@ -71,6 +78,8 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
                     return null;
                   },
                 ),
+                DiscountFieldError(
+                    message: discountController.percentError.value),
                 const SizedBox(height: 15),
                 CustomText(
                   text: AppStrings.applyDiscountTo.tr,
@@ -132,8 +141,11 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
                       discountController.isAllSelected =
                           value == "all-services";
                     });
+                    discountController.onServiceChanged();
                   },
                 ),
+                DiscountFieldError(
+                    message: discountController.serviceError.value),
 
                 const SizedBox(height: 15),
                 CustomText(
@@ -155,6 +167,8 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
                   onTap: () => _selectDate(
                       context, discountController.startDateController),
                 ),
+                DiscountFieldError(
+                    message: discountController.startError.value),
                 const Gap(15),
                 CustomText(
                   text: AppStrings.discountEndDate.tr,
@@ -175,53 +189,16 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
                   onTap: () =>
                       _selectDate(context, discountController.endController),
                 ),
+                DiscountFieldError(message: discountController.endError.value),
                 const Gap(15),
                 discountController.isDiscountLoading.value
                     ? const CustomLoader()
                     : CustomButton(
                         isRadius: true,
                         onTap: () {
-                          final pctText = discountController
-                              .discountPercentageController.text
-                              .trim();
-                          final startText = discountController
-                              .startDateController.text
-                              .trim();
-                          final endText =
-                              discountController.endController.text.trim();
-
-                          if (pctText.isEmpty ||
-                              startText.isEmpty ||
-                              endText.isEmpty) {
-                            toastMessage(
-                                message:
-                                            "Please fill in all required fields."
-                                        .tr);
+                          if (!discountController.validateForm()) {
                             return;
                           }
-
-                          final int? pct = int.tryParse(pctText);
-                          // The backend allows a maximum discount percentage of 50%
-                          if (pct == null || pct < 1 || pct > 50) {
-                            toastMessage(
-                                message:
-                                    "Der Rabattsatz muss zwischen 1 % und 50 % liegen."
-                                        .tr);
-                            return;
-                          }
-
-                          try {
-                            final start = DateTime.parse(startText);
-                            final end = DateTime.parse(endText);
-                            if (end.isBefore(start)) {
-                              toastMessage(
-                                  message:
-                                      "Das Enddatum darf nicht vor dem Startdatum liegen."
-                                          .tr);
-                              return;
-                            }
-                          } catch (_) {}
-
                           discountController.discountCreate();
                         },
                         title: AppStrings.save.tr,

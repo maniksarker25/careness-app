@@ -796,4 +796,12 @@ Map<String, String> german = {
   "The booking confirmation e-mail is always sent.": "Die Buchungsbestätigung per E-Mail wird immer versendet.",
   "Total (incl. VAT)": "Gesamt (inkl. MwSt.)",
   "Please choose a payment method.": "Bitte wählen Sie eine Zahlungsmethode.",
+  "Please enter a percentage between 1 and 50.": "Bitte geben Sie einen Prozentsatz zwischen 1 und 50 ein.",
+  "Please select a service.": "Bitte wählen Sie einen Dienst aus.",
+  "Please select a start date.": "Bitte wählen Sie ein Startdatum aus.",
+  "Please select an end date.": "Bitte wählen Sie ein Enddatum aus.",
+  "The end date must not be before the start date.": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+  "Message could not be sent. Please try again.": "Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+  "Expired": "Abgelaufen",
+  "This request has expired.": "Diese Anfrage ist abgelaufen.",
 };

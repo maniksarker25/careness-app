@@ -148,7 +148,38 @@ class SocketApi {
       },
     );
 
-    return completer.future;
+    // Never wait forever for an ack that may not arrive
+    return completer.future.timeout(
+      const Duration(seconds: 12),
+      onTimeout: () => throw TimeoutException('Send timed out'),
+    );
+  }
+
+  /// Makes sure the socket is connected, (re)connecting and waiting up to
+  /// [timeout] when needed. Returns true when connected.
+  static Future<bool> ensureConnected(
+      {Duration timeout = const Duration(seconds: 6)}) async {
+    if (socket?.connected == true) return true;
+
+    if (socket == null) {
+      await init();
+    } else {
+      socket!.connect();
+    }
+    if (socket == null) return false;
+    if (socket!.connected) return true;
+
+    final Completer<bool> done = Completer<bool>();
+    void onConnected(dynamic _) {
+      if (!done.isCompleted) done.complete(true);
+    }
+
+    socket!.on('connect', onConnected);
+    try {
+      return await done.future.timeout(timeout, onTimeout: () => false);
+    } finally {
+      socket?.off('connect', onConnected);
+    }
   }
 
   /// mark conversation as seen

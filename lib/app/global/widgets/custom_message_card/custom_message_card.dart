@@ -44,6 +44,7 @@ class CustomMessageCard extends StatelessWidget {
     final bool isUnread = unseenCount != null && unseenCount! > 0;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onMessageTap,
       child: Padding(
         padding: const EdgeInsets.all(8.0),

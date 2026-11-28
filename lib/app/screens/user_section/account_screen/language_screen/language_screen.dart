@@ -107,8 +107,8 @@ class LanguageScreen extends StatelessWidget {
     );
   }
 
-  void _changeLanguage(int index) {
-    SharePrefsHelper.setBool(
+  Future<void> _changeLanguage(int index) async {
+    await SharePrefsHelper.setBool(
         AppConstants.isEnglishLanguageSelected, index == 0);
 
     final selectedLocale =

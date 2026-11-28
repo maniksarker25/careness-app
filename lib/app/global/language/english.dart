@@ -774,4 +774,12 @@ Map<String, String> english = {
   "The booking confirmation e-mail is always sent.": "The booking confirmation e-mail is always sent.",
   "Total (incl. VAT)": "Total (incl. VAT)",
   "Please choose a payment method.": "Please choose a payment method.",
+  "Please enter a percentage between 1 and 50.": "Please enter a percentage between 1 and 50.",
+  "Please select a service.": "Please select a service.",
+  "Please select a start date.": "Please select a start date.",
+  "Please select an end date.": "Please select an end date.",
+  "The end date must not be before the start date.": "The end date must not be before the start date.",
+  "Message could not be sent. Please try again.": "Message could not be sent. Please try again.",
+  "Expired": "Expired",
+  "This request has expired.": "This request has expired.",
 };

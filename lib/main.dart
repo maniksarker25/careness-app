@@ -15,6 +15,7 @@ import 'package:geolocator/geolocator.dart';
 import 'app/data/services/socket_service.dart';
 import 'app/data/services/notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'firebase_options.dart';
 
 void main() async {
@@ -26,6 +27,7 @@ void main() async {
   await NotificationService().init();
   await initializeDateFormatting(
       'de_DE', null); // Enable German locale for DateFormat
+  timeago.setLocaleMessages('de', timeago.DeMessages());
   DeviceUtils.lockDevicePortrait();
   await SocketApi.init();
   DependencyInjection().dependencies();
@@ -39,9 +41,10 @@ void main() async {
     debugPrint("Failed to handle map permission: $e");
   }
 
+  // Stored language is read before the app is built; German is the default
   final bool isEnglish =
       await SharePrefsHelper.getBool(AppConstants.isEnglishLanguageSelected) ??
-          true;
+          false;
   runApp(MyApp(
     isEnglish: isEnglish,
   ));
