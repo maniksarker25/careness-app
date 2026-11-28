@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'package:carenes/app/controller/owner_controller/self_booking_controller.dart';
 import 'package:carenes/app/controller/owner_controller/staff_controller.dart';
 import 'package:carenes/app/controller/user_controller/user_shop_booking_controller.dart';
@@ -47,7 +48,7 @@ class _StaffScheduleState extends State<StaffSchedule> {
   // checks whether a time slot is in the past relative to the selected date
   bool isPastSlot(String? timeStr, DateTime? date) {
     if (timeStr == null || date == null) return false;
-    final now = DateTime.now();
+    final now = DateConverter.toSalonTime(DateTime.now());
     // only slots on today can be "past"; future dates are always valid
     if (date.year != now.year ||
         date.month != now.month ||
@@ -463,7 +464,7 @@ class _StaffScheduleState extends State<StaffSchedule> {
                                 userShopBookingController.staffDateList[index];
                             final isSelected = selectedDateIndex == index;
 
-                            final now = DateTime.now();
+                            final now = DateConverter.toSalonTime(DateTime.now());
                             final isToday = data.date != null &&
                                 data.date!.year == now.year &&
                                 data.date!.month == now.month &&

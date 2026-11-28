@@ -5,6 +5,7 @@ import 'package:carenes/app/data/services/api_check.dart';
 import 'package:carenes/app/data/services/api_client.dart';
 import 'package:carenes/app/data/services/notification_router.dart';
 import 'package:carenes/app/data/services/app_url.dart';
+import 'package:carenes/app/data/services/pending_request_service.dart';
 import 'package:carenes/app/data/services/socket_service.dart';
 import 'package:carenes/app/global/helper/local_db/local_db.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
@@ -119,16 +120,28 @@ class NotificationController extends GetxController {
   /// Accept Booking
   RxBool isAcceptLoading = false.obs;
 
-  acceptBooking({required String id, required String status}) async {
+  acceptBooking({required String id, required String status, String? bookingId, String? reason}) async {
     isAcceptLoading.value = true;
 
     Map<String, String> body = {"status": status};
 
     try {
+      // Declines with a booking id go through the pending-request endpoint,
+      // which stores the optional reason
+      if (status == 'reject' && bookingId != null && bookingId.isNotEmpty) {
+        if (await PendingRequestService.respond(
+            bookingId: bookingId, accept: false, reason: reason)) {
+          toastMessage(message: "Request declined.".tr);
+        }
+        return;
+      }
       var response =
           await ApiClient.patchData(ApiUrl.bookingAccept(id), jsonEncode(body));
       if (response.statusCode == 200) {
-        toastMessage(message: ApiErrorMessage.from(response));
+        toastMessage(
+            message: status == 'accept'
+                ? "Request accepted.".tr
+                : "Request declined.".tr);
       } else {
         ApiChecker.checkApi(response);
       }
@@ -169,16 +182,26 @@ class NotificationController extends GetxController {
   /// Reschedule Booking
   RxBool isRescheduleLoading = false.obs;
 
-  rescheduleAc({required String id, required String status}) async {
+  rescheduleAc({required String id, required String status, String? bookingId, String? reason}) async {
     isRescheduleLoading.value = true;
 
     Map<String, String> body = {"status": status};
 
     try {
+      if (status == 'reject' && bookingId != null && bookingId.isNotEmpty) {
+        if (await PendingRequestService.respond(
+            bookingId: bookingId, accept: false, reason: reason)) {
+          toastMessage(message: "Request declined.".tr);
+        }
+        return;
+      }
       var response = await ApiClient.patchData(
           ApiUrl.rescheduleAccept(id), jsonEncode(body));
       if (response.statusCode == 200) {
-        toastMessage(message: ApiErrorMessage.from(response));
+        toastMessage(
+            message: status == 'accept'
+                ? "Request accepted.".tr
+                : "Request declined.".tr);
       } else {
         ApiChecker.checkApi(response);
       }

@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'package:carenes/app/controller/user_controller/user_reschedule_controller.dart';
 import 'package:carenes/app/global/widgets/custom_appbar/custom_appbar.dart';
 import 'package:carenes/app/global/widgets/custom_button/custom_button.dart';
@@ -37,7 +38,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
   bool isPastSlot(String? timeStr, DateTime? date) {
     if (timeStr == null || date == null) return false;
     // slots less than 2 hours from now cannot be booked (server enforces it too)
-    final cutoff = DateTime.now().add(const Duration(hours: 2));
+    final cutoff = DateConverter.toSalonTime(DateTime.now()).add(const Duration(hours: 2));
     try {
       final parts = timeStr.split(':');
       if (parts.length >= 2) {
@@ -252,7 +253,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                       final data = controller.staffDateList[index];
                       final isSelected = selectedDateIndex == index;
 
-                      final now = DateTime.now();
+                      final now = DateConverter.toSalonTime(DateTime.now());
                       final isToday = data.date != null &&
                           data.date!.year == now.year &&
                           data.date!.month == now.month &&

@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'dart:developer';
 
 import 'package:carenes/app/controller/chat_controller/chat_controller.dart';
@@ -107,8 +108,8 @@ class BookingBottomShet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Get.locale?.toString() ?? 'de_DE';
-    final DateTime parsedDate = DateTime.parse(date).toLocal();
-    final DateTime parsedEnd = DateTime.parse(time).toLocal();
+    final DateTime parsedDate = DateConverter.toSalonTime(DateTime.parse(date));
+    final DateTime parsedEnd = DateConverter.toSalonTime(DateTime.parse(time));
     final String formattedDate =
         DateFormat('EEEE, dd. MMMM yyyy', locale).format(parsedDate);
     final String formattedStart = DateFormat('HH:mm').format(parsedDate);

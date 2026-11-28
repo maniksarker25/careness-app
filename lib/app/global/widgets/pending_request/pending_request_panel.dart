@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'package:carenes/app/data/models/pending_request.dart';
 import 'package:carenes/app/data/services/pending_request_service.dart';
 import 'package:carenes/app/global/widgets/custom_button/custom_button.dart';
@@ -41,7 +42,7 @@ Widget pendingStatusChip(String? displayStatus) {
 String formatRequestedTime(DateTime? time) {
   if (time == null) return '';
   final locale = Get.locale?.toString() ?? 'de_DE';
-  return DateFormat('EEEE, dd.MM.yyyy, HH:mm', locale).format(time.toLocal());
+  return DateFormat('EEEE, dd.MM.yyyy, HH:mm', locale).format(DateConverter.toSalonTime(time));
 }
 
 /// Card describing a pending request plus the matching actions:
@@ -110,7 +111,7 @@ class _PendingRequestPanelState extends State<PendingRequestPanel> {
   Future<void> _decline() async {
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => const _DeclineDialog(),
+      builder: (_) => const DeclineReasonDialog(),
     );
     if (reason == null) return;
     await _run(() => PendingRequestService.respond(
@@ -187,14 +188,14 @@ class _PendingRequestPanelState extends State<PendingRequestPanel> {
   }
 }
 
-class _DeclineDialog extends StatefulWidget {
-  const _DeclineDialog();
+class DeclineReasonDialog extends StatefulWidget {
+  const DeclineReasonDialog();
 
   @override
-  State<_DeclineDialog> createState() => _DeclineDialogState();
+  State<DeclineReasonDialog> createState() => DeclineReasonDialogState();
 }
 
-class _DeclineDialogState extends State<_DeclineDialog> {
+class DeclineReasonDialogState extends State<DeclineReasonDialog> {
   final TextEditingController _reason = TextEditingController();
 
   @override

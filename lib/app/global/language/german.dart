@@ -787,6 +787,8 @@ Map<String, String> german = {
   "Withdraw request": "Anfrage zurückziehen",
   "Decline": "Ablehnen",
   "Decline request": "Anfrage ablehnen",
+  "Request declined.": "Anfrage abgelehnt.",
+  "Request accepted.": "Anfrage angenommen.",
   "Reason (optional)": "Grund (optional)",
   "Bookings & changes": "Buchungen & Änderungen",
   "Appointment reminders": "Terminerinnerungen",

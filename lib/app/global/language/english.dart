@@ -765,6 +765,8 @@ Map<String, String> english = {
   "Withdraw request": "Withdraw request",
   "Decline": "Decline",
   "Decline request": "Decline request",
+  "Request declined.": "Request declined.",
+  "Request accepted.": "Request accepted.",
   "Reason (optional)": "Reason (optional)",
   "Bookings & changes": "Bookings & changes",
   "Appointment reminders": "Appointment reminders",

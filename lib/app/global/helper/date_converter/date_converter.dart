@@ -3,26 +3,43 @@ import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class DateConverter {
+  /// Salon time zone is always Europe/Berlin, whatever the device time zone is.
+  /// Returns a wall-clock DateTime (flagged non-UTC) holding Berlin time for
+  /// the given instant. EU DST: last Sunday of March 01:00 UTC to last Sunday
+  /// of October 01:00 UTC is UTC+2, otherwise UTC+1.
+  static DateTime toSalonTime(DateTime dateTime) {
+    final DateTime utc = dateTime.toUtc();
+    DateTime lastSunday(int month) {
+      final DateTime last = DateTime.utc(utc.year, month + 1, 0, 1);
+      return last.subtract(Duration(days: last.weekday % 7));
+    }
+
+    final bool isDst = !utc.isBefore(lastSunday(3)) && utc.isBefore(lastSunday(10));
+    final DateTime shifted = utc.add(Duration(hours: isDst ? 2 : 1));
+    return DateTime(shifted.year, shifted.month, shifted.day, shifted.hour,
+        shifted.minute, shifted.second);
+  }
+
   /// Format a DateTime to German date format: 18.09.2026
   static String formatDateGerman(DateTime dateTime) {
-    return DateFormat('dd.MM.yyyy').format(dateTime.toLocal());
+    return DateFormat('dd.MM.yyyy').format(toSalonTime(dateTime));
   }
 
   /// Format a DateTime to German time format: 14:30 (24h clock)
   static String formatTimeGerman(DateTime dateTime) {
-    return DateFormat('HH:mm').format(dateTime.toLocal());
+    return DateFormat('HH:mm').format(toSalonTime(dateTime));
   }
 
   /// Format a DateTime to German date + time: 18.09.2026, 14:30 Uhr
   static String formatDateTimeGerman(DateTime dateTime) {
-    final local = dateTime.toLocal();
+    final local = toSalonTime(dateTime);
     return '${DateFormat('dd.MM.yyyy').format(local)}, ${DateFormat('HH:mm').format(local)} ${'hr'.tr}';
   }
 
   /// Format a DateTime to a long German date: Freitag, 18. September 2026
   static String formatDateLongGerman(DateTime dateTime) {
     final locale = Get.locale?.toString() ?? 'de_DE';
-    return DateFormat('EEEE, dd. MMMM yyyy', locale).format(dateTime.toLocal());
+    return DateFormat('EEEE, dd. MMMM yyyy', locale).format(toSalonTime(dateTime));
   }
 
   /// Format a time range: 14:00 – 14:30
@@ -48,7 +65,7 @@ class DateConverter {
 
   String getRelativeTime(String dateString) {
     try {
-      DateTime date = DateTime.parse(dateString).toLocal();
+      DateTime date = toSalonTime(DateTime.parse(dateString));
       return timeago.format(date, locale: Get.locale?.languageCode ?? 'de');
     } catch (e) {
       return '';
@@ -58,7 +75,7 @@ class DateConverter {
   String formatHHMMADD(String dateString) {
     try {
       // Parse the UTC date string
-      DateTime date = DateTime.parse(dateString).toLocal();
+      DateTime date = toSalonTime(DateTime.parse(dateString));
 
       // Format the date into a human-readable format
       String formattedDate = DateFormat("hh:mm a MMM d").format(date);
@@ -75,7 +92,7 @@ class DateConverter {
       // Ensure the dateStr is converted to a String
       String dateString = dateStr.toString(); // Cast to String
       // Parse the string into a DateTime object
-      DateTime dateTime = DateTime.parse(dateString).toLocal();
+      DateTime dateTime = toSalonTime(DateTime.parse(dateString));
       // Use the intl package to format the DateTime into the desired string format
       return DateFormat(format).format(dateTime);
     } catch (e) {

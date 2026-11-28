@@ -79,13 +79,12 @@ class SignInScreen extends StatelessWidget {
                     hintText: AppStrings.password.tr,
                     textEditingController: authController.passwordController,
                     validator: (value) {
+                      // Login only checks presence; password rules apply at
+                      // registration/reset, and older accounts may be shorter.
                       if (value == null || value.isEmpty) {
                         return AppStrings.fieldCantBeEmpty.tr;
-                      } else if (value.length < 8) {
-                        return AppStrings.passwordMustHaveEightWith.tr;
-                      } else {
-                        return null;
                       }
+                      return null;
                     },
                   ),
 

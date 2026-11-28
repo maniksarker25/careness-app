@@ -10,6 +10,7 @@ import 'package:carenes/app/global/widgets/custom_button/custom_button.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
+import 'package:intl/intl.dart';
 import 'package:carenes/app/screens/user_section/saved_screen/user_payment_screen/paypal_booking_web.dart';
 import 'package:carenes/app/screens/user_section/saved_screen/user_payment_screen/stripe_booking_web.dart';
 import 'package:carenes/app/core/app_routes.dart';
@@ -384,7 +385,10 @@ class BookingConfirmationDialog extends StatelessWidget {
     String displayDate = date;
     try {
       final parsed = DateTime.parse(date);
-      displayDate = DateConverter.formatDateGerman(parsed);
+      // A plain "yyyy-MM-dd" is already the salon's calendar day: no timezone shift.
+      displayDate = date.length == 10
+          ? DateFormat('dd.MM.yyyy').format(parsed)
+          : DateConverter.formatDateGerman(parsed);
     } catch (_) {}
 
     // Format time (ensure 24h format with optional "Uhr")

@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'package:carenes/app/controller/owner_controller/reschedule_controller.dart';
 import 'package:carenes/app/global/widgets/custom_appbar/custom_appbar.dart';
 import 'package:carenes/app/global/widgets/custom_button/custom_button.dart';
@@ -142,7 +143,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
                         }
                       }
 
-                      final now = DateTime.now();
+                      final now = DateConverter.toSalonTime(DateTime.now());
                       final isToday = data.date != null &&
                           data.date!.year == now.year &&
                           data.date!.month == now.month &&

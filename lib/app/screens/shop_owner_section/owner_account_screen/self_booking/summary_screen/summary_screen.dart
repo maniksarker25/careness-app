@@ -63,7 +63,7 @@ class SummaryScreen extends StatelessWidget {
       try {
         if (trimmedTime.contains('T')) {
           final parsedTime = DateTime.parse(trimmedTime);
-          trimmedTime = DateFormat('HH:mm').format(parsedTime.toLocal());
+          trimmedTime = DateFormat('HH:mm').format(DateConverter.toSalonTime(parsedTime));
         } else {
           final parts = trimmedTime.split(':');
           if (parts.length >= 2) {

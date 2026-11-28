@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:carenes/app/core/app_routes.dart';
 import 'package:carenes/app/data/services/api_check.dart';
+import 'package:carenes/app/data/services/api_error_message.dart';
 import 'package:carenes/app/data/services/api_client.dart';
 import 'package:carenes/app/data/services/app_url.dart';
 import 'package:carenes/app/global/helper/local_db/local_db.dart';
@@ -277,14 +278,17 @@ class AuthController extends GetxController {
       // toastMessage(
       //   message: response.body["message"],
       // );
-    } else if (response.status.code == 403) {
-      toastMessage(
-        message: response.body["message"],
-      );
     } else {
       SharePrefsHelper.setBool(AppConstants.rememberMe, false);
       SharePrefsHelper.setBool(AppConstants.isOwner, false);
-      ApiChecker.checkApi(response);
+      // Show the server error directly; a failed login must never be treated as an expired session
+      final String errorMessage = ApiErrorMessage.from(response);
+      debugPrint('[AUTH] login failed ${response.statusCode}: ${response.body}');
+      toastMessage(
+        message: errorMessage.isNotEmpty
+            ? errorMessage
+            : "Something went wrong. Please try again.".tr,
+      );
     }
     isSignInLoading.value = false;
     refresh();

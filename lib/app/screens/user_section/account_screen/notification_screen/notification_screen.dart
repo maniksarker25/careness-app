@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/widgets/pending_request/pending_request_panel.dart';
 import 'package:carenes/app/controller/user_controller/notification_controller.dart';
 import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'package:carenes/app/global/widgets/custom_appbar/custom_appbar.dart';
@@ -262,6 +263,16 @@ class NotificationScreen extends StatelessWidget {
                                                                 horizontal: 4),
                                                       ),
                                                       onPressed: () async {
+                                                        final reason =
+                                                            await showDialog<
+                                                                String>(
+                                                          context: context,
+                                                          builder: (_) =>
+                                                              const DeclineReasonDialog(),
+                                                        );
+                                                        if (reason == null) {
+                                                          return;
+                                                        }
                                                         rejectLoadingItemId
                                                                 .value =
                                                             data.id ?? '';
@@ -269,6 +280,9 @@ class NotificationScreen extends StatelessWidget {
                                                             .acceptBooking(
                                                           id: data.id ?? "",
                                                           status: 'reject',
+                                                          bookingId:
+                                                              data.bookingId,
+                                                          reason: reason,
                                                         );
                                                         rejectLoadingItemId
                                                             .value = '';
@@ -417,12 +431,25 @@ class NotificationScreen extends StatelessWidget {
                                                                 horizontal: 4),
                                                       ),
                                                       onPressed: () async {
+                                                        final reason =
+                                                            await showDialog<
+                                                                String>(
+                                                          context: context,
+                                                          builder: (_) =>
+                                                              const DeclineReasonDialog(),
+                                                        );
+                                                        if (reason == null) {
+                                                          return;
+                                                        }
                                                         rescheduleReject.value =
                                                             data.id ?? '';
                                                         await controller
                                                             .rescheduleAc(
                                                           id: data.id ?? "",
                                                           status: 'reject',
+                                                          bookingId:
+                                                              data.bookingId,
+                                                          reason: reason,
                                                         );
                                                         rescheduleReject.value =
                                                             '';
@@ -569,7 +596,7 @@ class NotificationScreen extends StatelessWidget {
       final month = match.group(3)!.padLeft(2, '0');
       String year = match.group(4)!;
       if (year.length == 2) year = '20$year';
-      final time = match.group(5);
+      final time = DateConverter.convertTo24Hour(match.group(5)!);
       return "$salon bittet um eine Umbuchung des Termins am $day.$month.$year um $time Uhr.";
     }
     return trimmed.tr;
