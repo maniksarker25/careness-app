@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"carenes-app","appId":"1:315729718202:android:2b13a33e25ed1dff5d4b83","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"carenes-app","configurations":{"android":"1:315729718202:android:2b13a33e25ed1dff5d4b83","ios":"1:315729718202:ios:ddbdd7d0036f0a1b5d4b83"}}}}}}

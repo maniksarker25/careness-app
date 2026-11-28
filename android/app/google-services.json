@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "315729718202",
+    "project_id": "carenes-app",
+    "storage_bucket": "carenes-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:315729718202:android:2b13a33e25ed1dff5d4b83",
+        "android_client_info": {
+          "package_name": "com.mmemmo.careness"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuATPfW52JEc9CFsO-lHZNNzQxCufr0nQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
