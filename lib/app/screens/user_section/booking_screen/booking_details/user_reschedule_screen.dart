@@ -7,7 +7,6 @@ import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_colors.dart';
 import 'package:carenes/app/utils/app_strings.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -28,100 +27,106 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
   final String bookingId = Get.arguments[0];
   final String? staffId = Get.arguments[1]?.toString();
 
+  /// Current appointment start in salon time (Europe/Berlin), if passed.
+  final DateTime? currentStart = Get.arguments.length > 2 &&
+          Get.arguments[2] is DateTime
+      ? DateConverter.toSalonTime(Get.arguments[2] as DateTime)
+      : null;
+
   int selectedDateIndex = -1;
   int selectedTimeIndex = -1;
 
   final RxBool isFetchingDates = false.obs;
   final RxBool isFetchingTimes = false.obs;
 
-  // checks whether a time slot is in the past relative to the selected date
-  bool isPastSlot(String? timeStr, DateTime? date) {
-    if (timeStr == null || date == null) return false;
-    // slots less than 2 hours from now cannot be booked (server enforces it too)
-    final cutoff = DateConverter.toSalonTime(DateTime.now()).add(const Duration(hours: 2));
-    try {
-      final parts = timeStr.split(':');
-      if (parts.length >= 2) {
-        final hour = int.parse(parts[0]);
-        final minute = int.parse(parts[1]);
-        final slotDateTime =
-            DateTime(date.year, date.month, date.day, hour, minute);
-        return slotDateTime.isBefore(cutoff);
-      }
-    } catch (_) {}
-    return false;
+  bool get hasSelection => selectedDateIndex != -1 && selectedTimeIndex != -1;
+
+  static const int _slotColumns = 4;
+
+  DateTime? _slotDateTime(String? timeStr, DateTime? date) {
+    if (timeStr == null || date == null) return null;
+    final parts = timeStr.split(':');
+    if (parts.length < 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    return DateTime(date.year, date.month, date.day, hour, minute);
   }
 
-  // initialize available dates and auto-select initial date and time
+  /// Slot start is already behind the current salon time.
+  bool isPastSlot(String? timeStr, DateTime? date) {
+    final slot = _slotDateTime(timeStr, date);
+    if (slot == null) return false;
+    return slot.isBefore(DateConverter.toSalonTime(DateTime.now()));
+  }
+
+  /// Slot is in the future but inside the 2-hour notice window (server
+  /// enforces the same rule).
+  bool isTooShortNotice(String? timeStr, DateTime? date) {
+    final slot = _slotDateTime(timeStr, date);
+    if (slot == null) return false;
+    final now = DateConverter.toSalonTime(DateTime.now());
+    return !slot.isBefore(now) &&
+        slot.isBefore(now.add(const Duration(hours: 2)));
+  }
+
+  /// Slot is the booking's current time (cannot be requested again).
+  bool isCurrentSlot(String? timeStr, DateTime? date) {
+    final slot = _slotDateTime(timeStr, date);
+    return slot != null && currentStart != null && slot == currentStart;
+  }
+
+  bool _isSameDay(DateTime? a, DateTime? b) =>
+      a != null &&
+      b != null &&
+      a.year == b.year &&
+      a.month == b.month &&
+      a.day == b.day;
+
+  // Opens on the day of the existing appointment. No time is preselected:
+  // the customer must actively tap a slot before the request can be sent.
   @override
   void initState() {
     super.initState();
+    // The controller outlives this screen; never reuse an old selection.
+    controller.rescheduleDateController.clear();
+    controller.rescheduleTimeController.clear();
+    controller.staffAvailableTimeList.clear();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (staffId != null && staffId!.isNotEmpty) {
-        // fetch available dates for the selected staff
-        isFetchingDates.value = true;
-        await controller.getAvailableDate(staffId: staffId!);
-        isFetchingDates.value = false;
+      if (staffId == null || staffId!.isEmpty) return;
+      isFetchingDates.value = true;
+      await controller.getAvailableDate(staffId: staffId!);
+      isFetchingDates.value = false;
 
-        // select the first date that is genuinely open for booking
-        if (controller.staffDateList.isNotEmpty) {
-          int firstAvailableDateIdx = controller.staffDateList.indexWhere(
-            (d) => d.isAvailable == true,
-          );
-          if (firstAvailableDateIdx == -1) {
-            firstAvailableDateIdx = 0;
-          }
+      final dates = controller.staffDateList;
+      if (dates.isEmpty) return;
 
-          if (mounted) {
-            setState(() {
-              selectedDateIndex = firstAvailableDateIdx;
-            });
-          }
-          final firstDate =
-              controller.staffDateList[firstAvailableDateIdx].date;
-          final String formattedDate = DateFormat('yyyy-MM-dd')
-              .format(firstDate ?? DateTime.now());
-          controller.rescheduleDateController.text = formattedDate;
-
-          // fetch matching time slots for the pre-selected date
-          _fetchTimes(staffId!, formattedDate, firstDate);
-        }
+      int dateIdx = dates.indexWhere(
+          (d) => d.isAvailable == true && _isSameDay(d.date, currentStart));
+      if (dateIdx == -1) {
+        dateIdx = dates.indexWhere((d) => d.isAvailable == true);
       }
+      if (dateIdx == -1) return;
+
+      final date = dates[dateIdx].date;
+      if (date == null) return;
+      final formattedDate = DateFormat('yyyy-MM-dd').format(date);
+      if (mounted) setState(() => selectedDateIndex = dateIdx);
+      controller.rescheduleDateController.text = formattedDate;
+      _fetchTimes(staffId!, formattedDate);
     });
   }
 
-  // fetch available times for staff and date, and auto-select the first valid slot
-  void _fetchTimes(String staffId, String date,
-      [DateTime? selectedDate]) async {
+  // fetch available times for the selected date; selection is always reset
+  void _fetchTimes(String staffId, String date) async {
+    if (mounted) setState(() => selectedTimeIndex = -1);
+    controller.rescheduleTimeController.clear();
     try {
       isFetchingTimes.value = true;
       controller.staffAvailableTimeList.clear();
       await controller.getTime(staffId: staffId, date: date);
-      isFetchingTimes.value = false;
-
-      // auto-select first slot that is unbooked and in the future
-      int firstAvailable = -1;
-      final timeList = controller.staffAvailableTimeList;
-      for (int i = 0; i < timeList.length; i++) {
-        if (timeList[i].isBooked != true &&
-            !isPastSlot(timeList[i].time, selectedDate)) {
-          firstAvailable = i;
-          break;
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          selectedTimeIndex = firstAvailable;
-        });
-      }
-      if (firstAvailable != -1) {
-        controller.rescheduleTimeController.text =
-            timeList[firstAvailable].time ?? "";
-      } else {
-        controller.rescheduleTimeController.clear();
-      }
-    } catch (e) {
+    } finally {
       isFetchingTimes.value = false;
     }
   }
@@ -158,13 +163,17 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
               ? const CustomLoader()
               : CustomButton(
                   isRadius: true,
+                  // stays grey until the customer has actively tapped a slot
+                  fillColor: hasSelection
+                      ? AppColors.primaryColor
+                      : Colors.grey.shade400,
+                  borderColor: hasSelection
+                      ? AppColors.primaryColor
+                      : Colors.grey.shade400,
                   onTap: () {
-                    if (selectedDateIndex == -1) {
-                      toastMessage(message: "Please select a date.".tr);
-                      return;
-                    }
-                    if (selectedTimeIndex == -1) {
-                      toastMessage(message: "Please select a time.".tr);
+                    if (!hasSelection ||
+                        controller.rescheduleDateController.text.isEmpty ||
+                        controller.rescheduleTimeController.text.isEmpty) {
                       return;
                     }
                     controller.reschedule(bookingId: bookingId);
@@ -273,11 +282,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                             });
 
                             // fetch times for the selected date
-                            _fetchTimes(
-                              staffId ?? "",
-                              newDateStr,
-                              data.date,
-                            );
+                            _fetchTimes(staffId ?? "", newDateStr);
                           }
                         },
                         child: Container(
@@ -357,11 +362,14 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                                     color: Colors.grey.shade300,
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
-                                  child: CustomText(
-                                    text: 'Booked'.tr,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black54,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: CustomText(
+                                      text: 'Booked'.tr,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black54,
+                                    ),
                                   ),
                                 )
                               else
@@ -417,45 +425,41 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                     ? controller.staffDateList[selectedDateIndex].date
                     : null;
 
-                // horizontal scrollable time chips: compact, 2 rows if >4 slots, smooth horizontal scrolling
+                // time chips fill row by row (left to right, then next row)
                 final int slotCount = controller.staffAvailableTimeList.length;
-                final int timeRowCount = slotCount > 4 ? 2 : 1;
-                final double containerHeight =
-                    timeRowCount == 2 ? 116.h : 54.h;
 
-                return ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    dragDevices: {
-                      PointerDeviceKind.touch,
-                      PointerDeviceKind.mouse,
-                      PointerDeviceKind.trackpad,
-                      PointerDeviceKind.stylus,
-                    },
-                  ),
-                  child: SizedBox(
-                    height: containerHeight,
-                    child: GridView.builder(
-                      clipBehavior: Clip.none,
+                return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       padding: EdgeInsets.symmetric(
                         horizontal: 2.w,
                         vertical: 2.h,
                       ),
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: timeRowCount,
-                        crossAxisSpacing: 8.h,
-                        mainAxisSpacing: 8.w,
-                        mainAxisExtent: 96.w,
+                        crossAxisCount: _slotColumns,
+                        crossAxisSpacing: 8.w,
+                        mainAxisSpacing: 8.h,
+                        mainAxisExtent: 52.h,
                       ),
                       itemCount: slotCount,
                     itemBuilder: (context, index) {
                       final data = controller.staffAvailableTimeList[index];
                       final isSelected = selectedTimeIndex == index;
                       final isPast = isPastSlot(data.time, selectedDate);
-                      final isAvailable = (data.isBooked == false) && !isPast;
+                      final isShortNotice =
+                          isTooShortNotice(data.time, selectedDate);
+                      final isCurrent = isCurrentSlot(data.time, selectedDate);
+                      final isAvailable = (data.isBooked == false) &&
+                          !isPast &&
+                          !isShortNotice &&
+                          !isCurrent;
+                      final String unavailableLabel = isCurrent
+                          ? 'Current'.tr
+                          : isPast
+                              ? 'Past'.tr
+                              : isShortNotice
+                                  ? 'Too short notice'.tr
+                                  : 'Booked'.tr;
 
                       final String displayTime =
                           data.time != null && data.time!.contains(':')
@@ -533,11 +537,14 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                                     color: Colors.grey.shade300,
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
-                                  child: CustomText(
-                                    text: isPast ? 'Past'.tr : 'Booked'.tr,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black54,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: CustomText(
+                                      text: unavailableLabel,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black54,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -546,9 +553,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                         ),
                       );
                     },
-                  ),
-                ),
-              );
+                );
             }),
             ],
           ),

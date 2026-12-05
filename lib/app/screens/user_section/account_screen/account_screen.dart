@@ -185,14 +185,11 @@ class _AccountScreenState extends State<AccountScreen> {
                                       color: AppColors.black,
                                     ),
                                     const SizedBox(height: 4),
-                                    // allow long email addresses to wrap across multiple lines without ellipsis truncation
+                                    // long e-mail addresses stay on one line with an ellipsis
                                     CustomText(
                                       textAlign: TextAlign.start,
-                                      maxLines: 3,
-                                      overflow: TextOverflow.visible,
-                                      text: (data.email ?? "")
-                                          .replaceAll('@', '@\u200B')
-                                          .replaceAll('.', '.\u200B'),
+                                      maxLines: 1,
+                                      text: data.email ?? "",
                                       fontWeight: FontWeight.w400,
                                       fontSize: 13,
                                       color: Colors.grey[600]!,

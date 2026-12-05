@@ -6,10 +6,10 @@ import 'package:carenes/app/global/widgets/custom_loader/custom_loader.dart';
 import 'package:carenes/app/global/widgets/genarel_error/genarel_error.dart';
 import 'package:carenes/app/global/widgets/no_internet_screen/no_internet_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:carenes/app/core/app_routes.dart';
 import 'package:carenes/app/global/widgets/custom_appbar/custom_appbar.dart';
-import 'package:carenes/app/global/widgets/custom_network_image/custom_network_image.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/utils/app_colors.dart';
 import 'package:carenes/app/utils/app_constants.dart';
@@ -44,7 +44,7 @@ class _ShopProfileState extends State<ShopProfile> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.white,
+      backgroundColor: AppColors.white,
       appBar: CustomAppBar(
         appBarContent: AppStrings.shopProfile.tr,
         iconData: Icons.arrow_back,
@@ -53,129 +53,129 @@ class _ShopProfileState extends State<ShopProfile> {
           Get.toNamed(AppRoute.editShopProfile);
         },
       ),
-      body: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Obx(() {
-            switch (profileController.rxRequestStatus.value) {
-              case Status.loading:
-                return const CustomLoader(); // Show loading indicator
+      body: Obx(() {
+        switch (profileController.rxRequestStatus.value) {
+          case Status.loading:
+            return const CustomLoader(); // Show loading indicator
 
-              case Status.internetError:
-                return NoInternetScreen(onTap: () {
-                  profileController.getProfile();
-                });
+          case Status.internetError:
+            return NoInternetScreen(onTap: () {
+              profileController.getProfile();
+            });
 
-              case Status.error:
-                return GeneralErrorScreen(
-                  onTap: () {
-                    profileController.getProfile();
-                  },
-                );
+          case Status.error:
+            return GeneralErrorScreen(
+              onTap: () {
+                profileController.getProfile();
+              },
+            );
 
-              case Status.completed:
-                final data = profileController.profileData.value;
-                return SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // salon images gallery with tap-to-enlarge full-resolution viewer
-                      if (data.shopImages?.isNotEmpty == true) ...[
-                        SizedBox(
-                          height: 150,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: data.shopImages!.length,
-                            itemBuilder: (context, index) {
-                              return GestureDetector(
-                                onTap: () => _openFullScreenGallery(
-                                  context,
-                                  data.shopImages!,
-                                  index,
-                                ),
-                                child: Container(
-                                  margin: const EdgeInsets.only(right: 12),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.04),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: CustomNetworkImage(
-                                      imageUrl:
-                                          "${ApiUrl.networkUrl}${data.shopImages![index]}",
-                                      height: 140,
-                                      width: 140,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ] else ...[
-                        Container(
-                          width: double.infinity,
-                          height: 150,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[500]!.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.grey[200]!),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.storefront_outlined,
-                              size: 48,
-                              color: Colors.grey[400],
+          case Status.completed:
+            final data = profileController.profileData.value;
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // salon images gallery with tap-to-enlarge full-resolution viewer
+                  if (data.shopImages?.isNotEmpty == true) ...[
+                    SizedBox(
+                      height: 220.h,
+                      width: double.infinity,
+                      child: PageView.builder(
+                        itemCount: data.shopImages!.length,
+                        itemBuilder: (context, index) {
+                          return GestureDetector(
+                            onTap: () => _openFullScreenGallery(
+                              context,
+                              data.shopImages!,
+                              index,
                             ),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-
-                      // details card
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                            child: CachedNetworkImage(
+                              imageUrl:
+                                  "${ApiUrl.networkUrl}${data.shopImages![index]}"
+                                      .replaceAll(r'\', '/'),
+                              width: double.infinity,
+                              height: 220.h,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) =>
+                                  const Center(child: CustomLoader()),
+                              errorWidget: (context, url, error) => Container(
+                                color: Colors.grey[200],
+                                child: const Icon(
+                                  Icons.broken_image_outlined,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ] else ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      child: Container(
+                        width: double.infinity,
+                        height: 150,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          color: Colors.grey[500]!.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: Colors.grey[200]!),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.02),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
                         ),
-                        child: Column(
-                          children: [
-                            _buildProfileDetailRow(
-                                label: "Shop Name".tr,
-                                value: data.shopName ?? ""),
-                            const Divider(height: 1, thickness: 0.8),
-                            _buildProfileDetailRow(
-                                label: AppStrings.phoneNumber.tr,
-                                value: data.phoneNumber ?? ""),
-                            const Divider(height: 1, thickness: 0.8),
-                            _buildProfileDetailRow(
-                                label: AppStrings.address.tr,
-                                value: data.address ?? ""),
-                          ],
+                        child: Center(
+                          child: Icon(
+                            Icons.storefront_outlined,
+                            size: 48,
+                            color: Colors.grey[400],
+                          ),
                         ),
                       ),
-                    ],
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+
+                  // details card
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey[200]!),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.02),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          _buildProfileDetailRow(
+                              label: "Shop Name".tr,
+                              value: data.shopName ?? ""),
+                          const Divider(height: 1, thickness: 0.8),
+                          _buildProfileDetailRow(
+                              label: AppStrings.phoneNumber.tr,
+                              value: data.phoneNumber ?? ""),
+                          const Divider(height: 1, thickness: 0.8),
+                          _buildProfileDetailRow(
+                              label: AppStrings.address.tr,
+                              value: data.address ?? ""),
+                        ],
+                      ),
+                    ),
                   ),
-                );
-            }
-          })),
-      );
+                  const SizedBox(height: 20),
+                ],
+              ),
+            );
+        }
+      }),
+    );
   }
 
   // opens a full-resolution zoomable gallery modal when a shop image is tapped
@@ -201,8 +201,8 @@ class _ShopProfileState extends State<ShopProfile> {
                 itemCount: images.length,
                 onPageChanged: (index) => currentIndex.value = index,
                 itemBuilder: (context, index) {
-                  final String rawUrl =
-                      "${ApiUrl.networkUrl}${images[index]}".replaceAll(r'\', '/');
+                  final String rawUrl = "${ApiUrl.networkUrl}${images[index]}"
+                      .replaceAll(r'\', '/');
                   return InteractiveViewer(
                     minScale: 1.0,
                     maxScale: 4.0,

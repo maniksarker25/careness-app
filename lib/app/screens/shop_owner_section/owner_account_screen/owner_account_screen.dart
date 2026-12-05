@@ -190,14 +190,11 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                                         color: AppColors.black,
                                       ),
                                       const SizedBox(height: 4),
-                                      // allow long email addresses to wrap across multiple lines without ellipsis truncation
+                                      // long e-mail addresses stay on one line with an ellipsis
                                       CustomText(
                                         textAlign: TextAlign.start,
-                                        maxLines: 3,
-                                        overflow: TextOverflow.visible,
-                                        text: (data.email ?? "")
-                                            .replaceAll('@', '@\u200B')
-                                            .replaceAll('.', '.\u200B'),
+                                        maxLines: 1,
+                                        text: data.email ?? "",
                                         fontWeight: FontWeight.w400,
                                         fontSize: 13,
                                         color: Colors.grey[600]!,
@@ -214,16 +211,43 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                     const SizedBox(height: 24),
 
                     ///============================Account Settings Group===================
-                    _buildSectionHeader("Account Settings"),
+                    _buildSectionHeader("Account"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
                       _buildAccountRow(
-                        text: AppStrings.accountSetting.tr,
+                        text: AppStrings.myProfile.tr,
                         icon: Assets.icons.profile.svg(
                             colorFilter: const ColorFilter.mode(
                                 AppColors.primaryColor, BlendMode.srcIn)),
                         onTap: () {
-                          Get.toNamed(AppRoute.accountSettings);
+                          Get.toNamed(AppRoute.ownerProfile);
+                        },
+                      ),
+                      _buildAccountRow(
+                        text: AppStrings.changePassword.tr,
+                        icon: Assets.icons.key.svg(
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.primaryColor, BlendMode.srcIn)),
+                        onTap: () {
+                          Get.toNamed(AppRoute.changePasswordScreen);
+                        },
+                      ),
+                      _buildAccountRow(
+                        text: AppStrings.notification.tr,
+                        icon: Assets.icons.notificationOff.svg(
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.primaryColor, BlendMode.srcIn)),
+                        onTap: () {
+                          Get.toNamed(AppRoute.notificationSettingsScreen);
+                        },
+                      ),
+                      _buildAccountRow(
+                        text: AppStrings.reviews.tr,
+                        icon: Assets.icons.reviews.svg(
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.primaryColor, BlendMode.srcIn)),
+                        onTap: () {
+                          Get.toNamed(AppRoute.reviewScreen);
                         },
                       ),
                       // stripe connection row displays current status and triggers onboarding or info dialog
@@ -319,10 +343,69 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
 
                     const SizedBox(height: 20),
 
+                    ///============================Preferences Group===================
+                    _buildSectionHeader("Preferences"),
+                    const SizedBox(height: 8),
+                    _buildGroupedCard([
+                      _buildAccountRow(
+                        text: AppStrings.language.tr,
+                        icon: Assets.icons.language.svg(
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.primaryColor, BlendMode.srcIn)),
+                        onTap: () {
+                          Get.toNamed(AppRoute.languageScreen);
+                        },
+                      ),
+                    ]),
+
+                    const SizedBox(height: 20),
+
+                    ///============================Support & Info Group===================
+                    _buildSectionHeader("Support & Info"),
+                    const SizedBox(height: 8),
+                    _buildGroupedCard([
+                      _buildAccountRow(
+                        text: AppStrings.terms.tr,
+                        icon: Assets.icons.terms.svg(
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.primaryColor, BlendMode.srcIn)),
+                        onTap: () {
+                          Get.toNamed(AppRoute.termsScreen);
+                        },
+                      ),
+                      _buildAccountRow(
+                        text: AppStrings.privacyPolicy.tr,
+                        icon: Assets.icons.privacy.svg(
+                            colorFilter: const ColorFilter.mode(
+                                AppColors.primaryColor, BlendMode.srcIn)),
+                        onTap: () {
+                          Get.toNamed(AppRoute.privacyScreen);
+                        },
+                      ),
+                      _buildAccountRow(
+                        text: "Imprint".tr,
+                        icon: const Icon(Icons.business_outlined, color: AppColors.primaryColor),
+                        onTap: () {
+                          Get.toNamed(AppRoute.imprintScreen);
+                        },
+                      ),
+                    ]),
+
+                    const SizedBox(height: 20),
+
                     ///============================Actions Group===================
                     _buildSectionHeader("Actions"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
+                      _buildAccountRow(
+                        text: "Delete Account".tr,
+                        icon: const Icon(Icons.delete_outline,
+                            color: AppColors.warning),
+                        isDanger: true,
+                        onTap: () {
+                          Get.toNamed(AppRoute.deleteAccount);
+                        },
+                      ),
                       _buildAccountRow(
                         text: AppStrings.signOut.tr,
                         icon: Assets.icons.signOut.svg(

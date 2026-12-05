@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/rating_text.dart';
 import 'package:carenes/app/controller/user_controller/notification_controller.dart';
 import 'package:carenes/app/controller/user_controller/saved_controller.dart';
 import 'package:carenes/app/core/app_routes.dart';
@@ -443,7 +444,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                       width: 4),
                                                                   CustomText(
                                                                     text:
-                                                                        "${item.totalRating ?? 0.0}",
+                                                                        RatingText.format(item.totalRating, item.totalRatingCount),
                                                                     color: AppColors
                                                                         .black,
                                                                     fontSize:
@@ -452,18 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                         FontWeight
                                                                             .bold,
                                                                   ),
-                                                                  const SizedBox(
-                                                                      width: 4),
-                                                                  CustomText(
-                                                                    text:
-                                                                        "(${item.totalRatingCount ?? 0})",
-                                                                    color: Colors
-                                                                            .grey[
-                                                                        500]!,
-                                                                    fontSize:
-                                                                        11.sp,
-                                                                  ),
-                                                                ],
+                                                                  ],
                                                               ),
                                                               const SizedBox(
                                                                   height: 6),
@@ -787,7 +777,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                     width: 4),
                                                                 CustomText(
                                                                   text:
-                                                                      "${item.totalRating ?? 0.0}",
+                                                                      RatingText.format(item.totalRating, item.totalRatingCount),
                                                                   color:
                                                                       AppColors
                                                                           .black,
@@ -797,18 +787,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                       FontWeight
                                                                           .bold,
                                                                 ),
-                                                                const SizedBox(
-                                                                    width: 4),
-                                                                CustomText(
-                                                                  text:
-                                                                      "(${item.totalRatingCount ?? 0})",
-                                                                  color: Colors
-                                                                          .grey[
-                                                                      500]!,
-                                                                  fontSize:
-                                                                      11.sp,
-                                                                ),
-                                                              ],
+                                                                ],
                                                             ),
                                                             const SizedBox(
                                                                 height: 6),

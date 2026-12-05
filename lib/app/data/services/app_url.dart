@@ -79,6 +79,16 @@ class ApiUrl {
   static String getSalesTime(String timeShort) =>
       "/booking/get-sales-services-data?timeRange=$timeShort";
 
+  static String getSalesFiltered({String? timeRange, String? staffId}) {
+    final params = <String>[
+      if (timeRange != null) "timeRange=$timeRange",
+      if (staffId != null) "staffId=$staffId",
+    ];
+    return params.isEmpty
+        ? getSales
+        : "$getSales?${params.join('&')}";
+  }
+
   //BusinessHour
 
   static String getBusinessHour(String shopId) =>

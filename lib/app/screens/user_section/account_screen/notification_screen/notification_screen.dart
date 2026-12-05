@@ -23,6 +23,19 @@ class NotificationScreen extends StatelessWidget {
   final RxString rejectLoadingItemId = ''.obs;
   final RxString rescheduleReject = ''.obs;
 
+  String _requestStatusLabel(String status) {
+    switch (status) {
+      case 'accepted':
+        return 'Accepted'.tr;
+      case 'declined':
+        return 'Declined'.tr;
+      case 'withdrawn':
+        return 'Withdrawn'.tr;
+      default:
+        return 'Expired'.tr;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -200,7 +213,29 @@ class NotificationScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w400,
                                     color: Colors.grey[700]!,
                                   ),
-                                  if ((data.type ==
+                                  if (data.requestStatus != null &&
+                                      data.requestStatus!.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    CustomText(
+                                      text: _requestStatusLabel(
+                                          data.requestStatus!),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey[600]!,
+                                    ),
+                                    if (data.requestStatus == 'declined' &&
+                                        (data.declineReason ?? '')
+                                            .trim()
+                                            .isNotEmpty)
+                                      CustomText(
+                                        text:
+                                            "${'Reason'.tr}: ${data.declineReason!.trim()}",
+                                        fontSize: 12,
+                                        maxLines: 4,
+                                        textAlign: TextAlign.start,
+                                        color: Colors.grey[600]!,
+                                      ),
+                                  ] else if ((data.type ==
                                               'BOOKING_CANCEL_REQUESTED' ||
                                           data.type ==
                                               'BOOKING_RESCHEDULE_REQUESTED') &&

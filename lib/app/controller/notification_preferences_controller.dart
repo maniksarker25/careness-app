@@ -8,29 +8,36 @@ import 'package:get/get.dart';
 
 /// Per-category push / e-mail notification switches.
 class NotificationPreferencesController extends GetxController {
+  /// Known categories in display order (customer and owner).
   static const List<String> categories = [
     'bookings',
     'reminders',
+    'newBookings',
+    'requests',
+    'dailyAgenda',
     'reviews',
+    'payouts',
     'chat',
   ];
   static const List<String> channels = ['push', 'email'];
 
   final status = Status.loading.obs;
 
-  /// category -> channel -> enabled (defaults mirror the backend defaults)
-  final RxMap<String, Map<String, bool>> prefs = <String, Map<String, bool>>{
-    'bookings': {'push': true, 'email': true},
-    'reminders': {'push': true, 'email': false},
-    'reviews': {'push': true, 'email': false},
-    'chat': {'push': true, 'email': false},
-  }.obs;
+  /// category -> channel -> enabled, filled from whatever the server returns
+  /// (the backend only returns the categories of the caller's role).
+  final RxMap<String, Map<String, bool>> prefs =
+      <String, Map<String, bool>>{}.obs;
+
+  /// Categories returned by the server, in display order.
+  List<String> get visibleCategories =>
+      categories.where(prefs.containsKey).toList();
 
   bool value(String category, String channel) =>
       prefs[category]?[channel] ?? false;
 
   void _apply(dynamic data) {
     if (data is! Map) return;
+    prefs.removeWhere((key, _) => data[key] is! Map);
     for (final c in categories) {
       final entry = data[c];
       if (entry is Map) {

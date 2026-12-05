@@ -107,6 +107,11 @@ class Result {
   int? v;
   ErEntityId? receiverEntityId;
   String? receiverEntityType;
+  String? typeKey;
+  String? direction;
+  String? customerName;
+  double? platformFee;
+  String? payoutStatus;
 
   Result({
     this.id,
@@ -121,6 +126,11 @@ class Result {
     this.v,
     this.receiverEntityId,
     this.receiverEntityType,
+    this.typeKey,
+    this.direction,
+    this.customerName,
+    this.platformFee,
+    this.payoutStatus,
   });
 
   factory Result.fromRawJson(String str) => Result.fromJson(json.decode(str));
@@ -135,7 +145,7 @@ class Result {
         senderEntityType: json["senderEntityType"],
         amount: json["amount"]?.toDouble(),
         type: json["type"],
-        paymentMethod: json["paymentMethod"],
+        paymentMethod: json["paymentMethod"]?.toString(),
         transactionId: json["transactionId"],
         createdAt: json["createdAt"] == null
             ? null
@@ -148,6 +158,13 @@ class Result {
             ? null
             : ErEntityId.fromJson(json["receiverEntityId"]),
         receiverEntityType: json["receiverEntityType"],
+        typeKey: json["typeKey"]?.toString(),
+        direction: json["direction"]?.toString(),
+        customerName: json["customerName"]?.toString(),
+        platformFee: json["platformFee"] is num
+            ? (json["platformFee"] as num).toDouble()
+            : null,
+        payoutStatus: json["payoutStatus"]?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -163,6 +180,11 @@ class Result {
         "__v": v,
         "receiverEntityId": receiverEntityId?.toJson(),
         "receiverEntityType": receiverEntityType,
+        "typeKey": typeKey,
+        "direction": direction,
+        "customerName": customerName,
+        "platformFee": platformFee,
+        "payoutStatus": payoutStatus,
       };
 }
 

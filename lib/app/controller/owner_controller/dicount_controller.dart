@@ -9,6 +9,7 @@ import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class DiscountController extends GetxController {
   final rxRequestStatus = Status.loading.obs;
@@ -23,6 +24,30 @@ class DiscountController extends GetxController {
   String selectedServiceId = "";
   String selectedServiceName = "";
   bool isAllSelected = false;
+
+  /// Date-only values are shown as dd.MM.yyyy; the API takes yyyy-MM-dd.
+  static final DateFormat _displayFormat = DateFormat('dd.MM.yyyy');
+  static final DateFormat _apiFormat = DateFormat('yyyy-MM-dd');
+
+  /// Formats a calendar date for the form. A UTC value (backend stores the day
+  /// as UTC midnight) keeps its calendar day instead of being time-zone shifted.
+  static String formatDisplayDate(DateTime date) {
+    final d = date.isUtc ? date : date.toUtc();
+    return _displayFormat.format(DateTime(d.year, d.month, d.day));
+  }
+
+  static String formatPickedDate(DateTime picked) =>
+      _displayFormat.format(picked);
+
+  /// Converts the form text (dd.MM.yyyy) to the API format (yyyy-MM-dd).
+  static String toApiDate(String text) {
+    final value = text.trim();
+    try {
+      return _apiFormat.format(_displayFormat.parseStrict(value));
+    } catch (_) {
+      return value;
+    }
+  }
 
   ///: <<<<<<======🗄️💡 Discount Create 💡🗄️>>>>>>>>===========
 
@@ -43,8 +68,8 @@ class DiscountController extends GetxController {
       Map<String, dynamic> body = {
         "discountPercentage": int.tryParse(discountPercentageController.text),
         "services": services,
-        "discountStartDate": startDateController.text,
-        "discountEndDate": endController.text
+        "discountStartDate": toApiDate(startDateController.text),
+        "discountEndDate": toApiDate(endController.text)
       };
 
       var response =
@@ -117,8 +142,8 @@ class DiscountController extends GetxController {
       Map<String, dynamic> body = {
         "discountPercentage": int.tryParse(discountPercentageController.text),
         "services": services,
-        "discountStartDate": startDateController.text,
-        "discountEndDate": endController.text
+        "discountStartDate": toApiDate(startDateController.text),
+        "discountEndDate": toApiDate(endController.text)
       };
 
       var response =
@@ -206,8 +231,8 @@ class DiscountController extends GetxController {
   String _checkEnd() {
     final endText = endController.text.trim();
     if (endText.isEmpty) return "Please select an end date.".tr;
-    final start = DateTime.tryParse(startDateController.text.trim());
-    final end = DateTime.tryParse(endText);
+    final start = DateTime.tryParse(toApiDate(startDateController.text));
+    final end = DateTime.tryParse(toApiDate(endText));
     if (start != null && end != null && end.isBefore(start)) {
       return "The end date must not be before the start date.".tr;
     }

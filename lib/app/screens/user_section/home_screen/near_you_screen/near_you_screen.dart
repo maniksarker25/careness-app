@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/rating_text.dart';
 import 'package:carenes/app/controller/user_controller/home_controller.dart';
 import 'package:carenes/app/controller/user_controller/saved_controller.dart';
 import 'package:carenes/app/core/app_routes.dart';
@@ -397,7 +398,7 @@ class _NearYouScreenState extends State<NearYouScreen> {
                                               ),
                                               const SizedBox(width: 4),
                                               Text(
-                                                "${item.totalRating} (${item.totalRatingCount})",
+                                                RatingText.format(item.totalRating, item.totalRatingCount),
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600,

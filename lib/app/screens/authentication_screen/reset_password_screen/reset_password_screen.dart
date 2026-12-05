@@ -41,6 +41,12 @@ class ResetPasswordScreen extends StatelessWidget {
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
                 ),
+                CustomText(
+                  text: AppStrings.passwordRuleHint.tr,
+                  fontSize: 12,
+                  color: Colors.grey[600]!,
+                  top: 4,
+                ),
                 Gap(15.h),
 
                 ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Enter New Password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
@@ -51,10 +57,10 @@ class ResetPasswordScreen extends StatelessWidget {
                   textEditingController: authController.passwordController,
                   validator: (value) {
                     if (value!.isEmpty) {
-                      return AppStrings.passwordMustHaveEightWith.tr;
+                      return AppStrings.passwordMinLength.tr;
                     } else if (value.length < 8 ||
                         !AppStrings.passRegexp.hasMatch(value)) {
-                      return AppStrings.passwordLengthAndContain.tr;
+                      return AppStrings.passwordMinLength.tr;
                     } else {
                       return null;
                     }

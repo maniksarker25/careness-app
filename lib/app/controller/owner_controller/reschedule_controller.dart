@@ -40,7 +40,7 @@ class RescheduleController extends GetxController {
     );
 
     if (response.statusCode == 200) {
-      Get.dialog(const Aleart());
+      Get.dialog(const Aleart(), barrierDismissible: false);
     } else {
       ApiChecker.checkApi(response);
     }
@@ -118,6 +118,7 @@ class Aleart extends StatelessWidget {
               GestureDetector(
                   onTap: () {
                     Get.back();
+                    Get.back(result: true);
                   },
                   child: Assets.icons.closeSmall.svg()),
             ],

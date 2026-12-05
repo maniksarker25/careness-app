@@ -571,11 +571,14 @@ class _StaffScheduleState extends State<StaffSchedule> {
                                           borderRadius:
                                               BorderRadius.circular(8.r),
                                         ),
-                                        child: CustomText(
-                                          text: 'Booked'.tr,
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.black54,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: CustomText(
+                                            text: 'Booked'.tr,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.black54,
+                                          ),
                                         ),
                                       )
                                     else

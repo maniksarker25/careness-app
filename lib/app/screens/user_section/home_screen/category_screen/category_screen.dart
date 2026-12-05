@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/rating_text.dart';
 import 'package:carenes/app/controller/user_controller/saved_controller.dart';
 import 'package:carenes/app/core/app_routes.dart';
 import 'package:carenes/app/data/services/app_url.dart';
@@ -365,7 +366,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                                                   ),
                                                   CustomText(
                                                     text:
-                                                        "${item.totalRating} * (${item.totalRatingCount})",
+                                                        RatingText.format(item.totalRating, item.totalRatingCount),
                                                     color: AppColors.black,
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w500,

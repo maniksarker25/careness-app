@@ -24,8 +24,6 @@ class SalesScreen extends StatefulWidget {
 class _SalesScreenState extends State<SalesScreen> {
   final SalesController salesController = Get.find<SalesController>();
   final StaffController staffController = Get.find<StaffController>();
-  final RxBool showStaffSales = false.obs;
-  final RxBool showTimeRangeSales = false.obs;
   final RxString selectedStaffName = "".obs;
 
   @override
@@ -40,20 +38,19 @@ class _SalesScreenState extends State<SalesScreen> {
     switch (option) {
       case 'today':
         return 'Today'.tr;
+      case 'this-week':
+        return 'This week'.tr;
+      case 'this-month':
+        return 'This month'.tr;
       case 'last-month':
         return 'Last Month'.tr;
+      case 'this-year':
+        return 'This year'.tr;
       case 'last-year':
         return 'Last Year'.tr;
       default:
         return option.tr;
     }
-  }
-
-  void _resetFilters() {
-    salesController.getSales();
-    showStaffSales.value = false;
-    showTimeRangeSales.value = false;
-    selectedStaffName.value = "";
   }
 
   @override
@@ -111,8 +108,6 @@ class _SalesScreenState extends State<SalesScreen> {
                     final staffId = staff.id;
                     if (staffId != null) {
                       salesController.getStaffSales(staffId: staffId);
-                      showStaffSales.value = true;
-                      showTimeRangeSales.value = false;
                       selectedStaffName.value = staff.name ?? "Unnamed";
                     }
                   },
@@ -126,15 +121,11 @@ class _SalesScreenState extends State<SalesScreen> {
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
-          await salesController.getSales();
+          await salesController.reload();
         },
         child: Obx(() {
           final rxRequestStatus = salesController.rxRequestStatus.value;
-          final salesData = showTimeRangeSales.value
-              ? salesController.salesTimeRange.value
-              : showStaffSales.value
-                  ? salesController.salesStaffData.value
-                  : salesController.salesDataMap.value;
+          final salesData = salesController.salesDataMap.value;
 
           switch (rxRequestStatus) {
             case Status.loading:
@@ -183,372 +174,351 @@ class _SalesScreenState extends State<SalesScreen> {
   }
 
   Widget buildSalesUI(SalesDataMap salesData) {
-    return Column(
+    final realisedDetails = salesData.serviceDetails ?? [];
+    final scheduledDetails = salesData.scheduledServiceDetails;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(bottom: 120.h),
       children: [
-        // Total Sales Dashboard Card
+        Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 8.h),
+          child: _buildPeriodSelector(),
+        ),
         Padding(
           padding: EdgeInsets.all(16.w),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildRevenueCard(
+                    title: "Realised revenue".tr,
+                    amount: salesData.realisedTotal,
+                    bookingCount: salesData.realisedBookingCount,
+                    primary: true,
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: _buildRevenueCard(
+                    title: "Scheduled revenue".tr,
+                    amount: salesData.scheduled?.total ?? 0,
+                    bookingCount: salesData.scheduled?.bookingCount ?? 0,
+                    primary: false,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _buildFilterChips(),
+        _buildTableHeader(),
+        if (realisedDetails.isEmpty && scheduledDetails.isEmpty)
+          SizedBox(
+            height: 250.h,
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.bar_chart_outlined,
+                      size: 48.r, color: Colors.grey[300]),
+                  SizedBox(height: 12.h),
+                  CustomText(
+                    text: "No sales details available.".tr,
+                    color: AppColors.bodyGrayMedium,
+                    fontSize: 14,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (realisedDetails.isNotEmpty) ...[
+          _buildSectionTitle("Realised revenue".tr),
+          ...realisedDetails.map(_buildServiceRow),
+        ],
+        if (scheduledDetails.isNotEmpty) ...[
+          _buildSectionTitle("Scheduled revenue".tr),
+          ...scheduledDetails.map(_buildServiceRow),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPeriodSelector() {
+    final period = salesController.selectedPeriod.value;
+    return Container(
+      height: 44.h,
+      padding: EdgeInsets.symmetric(horizontal: 12.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          isExpanded: true,
+          dropdownColor: Colors.white,
+          value: period,
+          hint: CustomText(
+            text: "All time".tr,
+            color: AppColors.black,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            textAlign: TextAlign.start,
+          ),
+          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.black),
+          selectedItemBuilder: (_) => SalesController.dropdownOptions
+              .map((o) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: CustomText(
+                      text: _getDropdownLabel(o),
+                      color: AppColors.black,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ))
+              .toList(),
+          items: SalesController.dropdownOptions
+              .map((option) => DropdownMenuItem(
+                    value: option,
+                    child: CustomText(
+                      text: _getDropdownLabel(option),
+                      color: AppColors.black,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ))
+              .toList(),
+          onChanged: (value) {
+            if (value != null) {
+              salesController.getSalesTimeRange(timRange: value);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRevenueCard({
+    required String title,
+    required num amount,
+    required int bookingCount,
+    required bool primary,
+  }) {
+    final fg = primary ? Colors.white : AppColors.black;
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        gradient: primary
+            ? LinearGradient(
                 colors: [
                   AppColors.primaryColor,
                   AppColors.primaryColor.withOpacity(0.85),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryColor.withOpacity(0.15),
-                  blurRadius: 10.r,
-                  offset: const Offset(0, 4),
+              )
+            : null,
+        color: primary ? null : Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: primary ? null : Border.all(color: Colors.grey[200]!),
+        boxShadow: [
+          BoxShadow(
+            color: (primary ? AppColors.primaryColor : Colors.black)
+                .withOpacity(0.08),
+            blurRadius: 10.r,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomText(
+            text: title,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: fg.withOpacity(0.8),
+            textAlign: TextAlign.start,
+          ),
+          SizedBox(height: 8.h),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: CustomText(
+              text: DateConverter.formatPrice(amount.toDouble()),
+              fontWeight: FontWeight.bold,
+              color: fg,
+              fontSize: 22,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          CustomText(
+            text: "${"Bookings".tr}: $bookingCount",
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: fg.withOpacity(0.8),
+            textAlign: TextAlign.start,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChips() {
+    final period = salesController.selectedPeriod.value;
+    final hasStaff = salesController.selectedStaffId.value != null;
+    if (period == null && !hasStaff) return const SizedBox.shrink();
+
+    Widget chip(IconData icon, String label, VoidCallback onClear) {
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14.r, color: AppColors.primaryColor),
+            SizedBox(width: 6.w),
+            CustomText(
+              text: label,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.black,
+            ),
+            SizedBox(width: 6.w),
+            GestureDetector(
+              onTap: onClear,
+              child: Icon(Icons.close, size: 14.r, color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 12.h),
+      child: Wrap(
+        spacing: 8.w,
+        runSpacing: 8.h,
+        children: [
+          if (period != null)
+            chip(Icons.calendar_today_outlined, _getDropdownLabel(period),
+                salesController.clearPeriod),
+          if (hasStaff)
+            chip(Icons.person_outline,
+                "${'Staff'.tr}: ${selectedStaffName.value}", () {
+              selectedStaffName.value = "";
+              salesController.clearStaff();
+            }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTableHeader() {
+    Widget head(String text, TextAlign align) => CustomText(
+          text: text.toUpperCase(),
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          color: AppColors.bodyGrayMedium,
+          textAlign: align,
+        );
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w),
+            child: Row(
+              children: [
+                Expanded(
+                    flex: 2,
+                    child: head(AppStrings.services.tr, TextAlign.start)),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: head(AppStrings.bookingCount.tr, TextAlign.center),
+                  ),
                 ),
+                Expanded(child: head(AppStrings.sales.tr, TextAlign.end)),
               ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CustomText(
-                      text: "Total Earnings".tr.toUpperCase(),
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white.withOpacity(0.8),
-                    ),
-                    // Dropdown filter overlay
-                    Container(
-                      height: 36.h,
-                      padding: EdgeInsets.symmetric(horizontal: 8.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          dropdownColor: AppColors.primaryColor,
-                          value: showTimeRangeSales.value
-                              ? salesController.salesTimeRange.value ==
-                                      salesData
-                                  ? null
-                                  : null
-                              : null,
-                          hint: CustomText(
-                            text: showTimeRangeSales.value
-                                ? "Filtered".tr
-                                : "Select Range".tr,
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          icon: const Icon(Icons.keyboard_arrow_down,
-                              color: Colors.white),
-                          items: SalesController.dropdownOptions
-                              .map((option) => DropdownMenuItem(
-                                    value: option,
-                                    child: CustomText(
-                                      text: _getDropdownLabel(option),
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ))
-                              .toList(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              salesController.getSalesTimeRange(
-                                  timRange: value);
-                              showTimeRangeSales.value = true;
-                              showStaffSales.value = false;
-                              selectedStaffName.value = "";
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12.h),
-                // Recognized Revenue vs Pending Sales (Pay-in-Shop)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CustomText(
-                            text: DateConverter.formatPrice(
-                                (salesData.totalSales ?? 0).toDouble()),
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            fontSize: 28,
-                          ),
-                          CustomText(
-                            text: "Recognized Revenue".tr,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white.withOpacity(0.75),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (salesData.pendingSales != null &&
-                        (salesData.pendingSales ?? 0) > 0) ...[
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 10.w, vertical: 6.h),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            CustomText(
-                              text: DateConverter.formatPrice(
-                                  (salesData.pendingSales ?? 0).toDouble()),
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              fontSize: 16,
-                            ),
-                            CustomText(
-                              text: "Pending Sales".tr,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                SizedBox(height: 12.h),
-                Container(
+          ),
+          const Divider(height: 1, color: Color(0xFFE9ECEF)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 4.h),
+      child: CustomText(
+        text: title,
+        fontSize: 13,
+        fontWeight: FontWeight.bold,
+        color: AppColors.primaryColor,
+        textAlign: TextAlign.start,
+      ),
+    );
+  }
+
+  Widget _buildServiceRow(ServiceDetail data) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.grey[100]!),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: CustomText(
+                text: data.serviceName ?? "Unnamed",
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.black,
+                textAlign: TextAlign.start,
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Container(
                   padding:
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.grey[50],
                     borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(color: Colors.grey[100]!),
                   ),
                   child: CustomText(
-                    text:
-                        '${AppStrings.totalService.tr} ${salesData.serviceDetails?.length ?? 0}',
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    fontSize: 13,
+                    text: "${data.serviceCount ?? 0}",
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.black,
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-
-        // Active Filter chips
-        Obx(() {
-          if (showStaffSales.value || showTimeRangeSales.value) {
-            return Padding(
-              padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 12.h),
-              child: Row(
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: Colors.grey[200]!),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          showStaffSales.value
-                              ? Icons.person_outline
-                              : Icons.calendar_today_outlined,
-                          size: 14.r,
-                          color: AppColors.primaryColor,
-                        ),
-                        SizedBox(width: 6.w),
-                        CustomText(
-                          text: showStaffSales.value
-                              ? "${'Staff'.tr}: ${selectedStaffName.value}"
-                              : "Time Range Active".tr,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black,
-                        ),
-                        SizedBox(width: 6.w),
-                        GestureDetector(
-                          onTap: _resetFilters,
-                          child: Icon(Icons.close,
-                              size: 14.r, color: Colors.grey[600]),
-                        )
-                      ],
-                    ),
-                  ),
-                ],
+            Expanded(
+              child: CustomText(
+                text: DateConverter.formatPrice((data.totalSales ?? 0).toDouble()),
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryColor,
+                textAlign: TextAlign.end,
               ),
-            );
-          }
-          return const SizedBox.shrink();
-        }),
-
-        // Table Header
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: CustomText(
-                        text: AppStrings.services.tr.toUpperCase(),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.bodyGrayMedium,
-                        textAlign: TextAlign.start,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: CustomText(
-                          text: AppStrings.bookingCount.tr.toUpperCase(),
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.bodyGrayMedium,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: CustomText(
-                        text: AppStrings.sales.tr.toUpperCase(),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.bodyGrayMedium,
-                        textAlign: TextAlign.end,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1, color: Color(0xFFE9ECEF)),
-            ],
-          ),
+            ),
+          ],
         ),
-
-        // Services Table List
-        Expanded(
-          child: salesData.serviceDetails == null ||
-                  salesData.serviceDetails!.isEmpty
-              ? SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: SizedBox(
-                    height: 250.h,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.bar_chart_outlined,
-                              size: 48.r, color: Colors.grey[300]),
-                          SizedBox(height: 12.h),
-                          CustomText(
-                            text: "No sales details available.".tr,
-                            color: AppColors.bodyGrayMedium,
-                            fontSize: 14,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: salesData.serviceDetails?.length ?? 0,
-                  padding: EdgeInsets.only(top: 8.h, bottom: 120.h),
-                  itemBuilder: (context, index) {
-                    final data = salesData.serviceDetails?[index];
-                    return Padding(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
-                      child: Container(
-                        padding: EdgeInsets.all(16.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: Colors.grey[100]!),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.01),
-                              blurRadius: 4.r,
-                              offset: const Offset(0, 2),
-                            )
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: CustomText(
-                                text: data?.serviceName ?? "Unnamed",
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.black,
-                                textAlign: TextAlign.start,
-                              ),
-                            ),
-                            Expanded(
-                              flex: 1,
-                              child: Center(
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w, vertical: 4.h),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[50],
-                                    borderRadius: BorderRadius.circular(8.r),
-                                    border:
-                                        Border.all(color: Colors.grey[100]!),
-                                  ),
-                                  child: CustomText(
-                                    text: "${data?.serviceCount ?? 0}",
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.black,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 1,
-                              child: CustomText(
-                                text: DateConverter.formatPrice(
-                                    (data?.totalSales ?? 0).toDouble()),
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primaryColor,
-                                textAlign: TextAlign.end,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-        ),
-      ],
+      ),
     );
   }
 }

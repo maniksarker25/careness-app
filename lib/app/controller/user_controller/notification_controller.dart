@@ -129,19 +129,17 @@ class NotificationController extends GetxController {
       // Declines with a booking id go through the pending-request endpoint,
       // which stores the optional reason
       if (status == 'reject' && bookingId != null && bookingId.isNotEmpty) {
-        if (await PendingRequestService.respond(
-            bookingId: bookingId, accept: false, reason: reason)) {
-          toastMessage(message: "Request declined.".tr);
-        }
+        // the service shows the confirmation toast
+        await PendingRequestService.respond(
+            bookingId: bookingId, accept: false, reason: reason);
         return;
       }
       var response =
           await ApiClient.patchData(ApiUrl.bookingAccept(id), jsonEncode(body));
       if (response.statusCode == 200) {
         toastMessage(
-            message: status == 'accept'
-                ? "Request accepted.".tr
-                : "Request declined.".tr);
+            message: PendingRequestService.answeredMessage(status == 'accept',
+                informCustomer: await NotificationRouter.isOwner()));
       } else {
         ApiChecker.checkApi(response);
       }
@@ -189,19 +187,17 @@ class NotificationController extends GetxController {
 
     try {
       if (status == 'reject' && bookingId != null && bookingId.isNotEmpty) {
-        if (await PendingRequestService.respond(
-            bookingId: bookingId, accept: false, reason: reason)) {
-          toastMessage(message: "Request declined.".tr);
-        }
+        // the service shows the confirmation toast
+        await PendingRequestService.respond(
+            bookingId: bookingId, accept: false, reason: reason);
         return;
       }
       var response = await ApiClient.patchData(
           ApiUrl.rescheduleAccept(id), jsonEncode(body));
       if (response.statusCode == 200) {
         toastMessage(
-            message: status == 'accept'
-                ? "Request accepted.".tr
-                : "Request declined.".tr);
+            message: PendingRequestService.answeredMessage(status == 'accept',
+                informCustomer: await NotificationRouter.isOwner()));
       } else {
         ApiChecker.checkApi(response);
       }

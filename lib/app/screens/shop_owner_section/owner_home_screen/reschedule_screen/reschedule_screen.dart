@@ -32,6 +32,9 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
   @override
   void initState() {
     super.initState();
+    // the controller outlives this screen; never reuse an old selection
+    controller.rescheduleDateController.clear();
+    controller.rescheduleTimeController.clear();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (staffId != null && staffId!.isNotEmpty) {
         // Fetch available dates for the selected staff
@@ -54,15 +57,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
             date: controller.rescheduleDateController.text,
           );
           isFetchingTimes.value = false;
-
-          // If there is at least one available time, select the first one
-          if (controller.staffAvailableTimeList.isNotEmpty) {
-            setState(() {
-              selectedTimeIndex = 0;
-            });
-            controller.rescheduleTimeController.text =
-                controller.staffAvailableTimeList[0].time!;
-          }
+          // no time is preselected: the owner must actively pick a slot
         }
       }
     });
@@ -279,6 +274,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
 
                       return GestureDetector(
                         onTap: () {
+                          if (data.isBooked != false) return;
                           setState(() {
                             selectedTimeIndex = index;
                             controller.rescheduleTimeController.text =

@@ -23,6 +23,14 @@ class BookingController extends GetxController {
   Rx<BookingData> bookingData = BookingData().obs;
   final List<PreviousResultList> _pastFromUpcoming = [];
 
+  DateTime? _appointmentEnd(Result b) {
+    final end = DateTime.tryParse(b.endTime ?? '');
+    if (end != null) return end;
+    final start = DateTime.tryParse(b.startTime ?? '');
+    if (start == null) return null;
+    return start.add(Duration(minutes: b.totalDuration ?? 0));
+  }
+
   getUpcomingBooking() async {
     setRxRequestStatus(Status.loading);
     refresh();
@@ -37,14 +45,11 @@ class BookingController extends GetxController {
       final now = DateTime.now();
 
       for (var b in allResults) {
+        // an appointment stays "upcoming" until it has ended (start + duration)
         bool isPast = false;
-        if (b.startTime != null && b.startTime!.isNotEmpty) {
-          try {
-            final dt = DateTime.parse(b.startTime!);
-            if (dt.isBefore(now)) {
-              isPast = true;
-            }
-          } catch (_) {}
+        final end = _appointmentEnd(b);
+        if (end != null && !end.isAfter(now)) {
+          isPast = true;
         }
         if (b.status?.toLowerCase() == 'completed' ||
             b.status?.toLowerCase() == 'cancelled') {

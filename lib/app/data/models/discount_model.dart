@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
+
 class DiscountModel {
   bool? success;
   String? message;
@@ -42,6 +44,9 @@ class DiscountDataModel {
   DateTime? updatedAt;
   int? v;
 
+  /// Backend schedule status: active, scheduled or expired.
+  String? status;
+
   DiscountDataModel({
     this.id,
     this.shop,
@@ -52,7 +57,30 @@ class DiscountDataModel {
     this.createdAt,
     this.updatedAt,
     this.v,
+    this.status,
   });
+
+  /// Server status when present, otherwise derived from the dates
+  /// (the end day is inclusive; dates are UTC-midnight calendar days).
+  String get scheduleStatus {
+    if (status == 'active' || status == 'scheduled' || status == 'expired') {
+      return status!;
+    }
+    final now = DateTime.now().toUtc();
+    final salonNow = DateConverter.toSalonTime(now);
+    final today = DateTime.utc(salonNow.year, salonNow.month, salonNow.day);
+    DateTime? day(DateTime? d) {
+      if (d == null) return null;
+      final u = d.toUtc();
+      return DateTime.utc(u.year, u.month, u.day);
+    }
+
+    final end = day(discountEndDate);
+    final start = day(discountStartDate);
+    if (end != null && end.isBefore(today)) return 'expired';
+    if (start != null && start.isAfter(today)) return 'scheduled';
+    return 'active';
+  }
 
   factory DiscountDataModel.fromRawJson(String str) =>
       DiscountDataModel.fromJson(json.decode(str));
@@ -81,6 +109,7 @@ class DiscountDataModel {
       updatedAt:
           json["updatedAt"] == null ? null : DateTime.parse(json["updatedAt"]),
       v: json["__v"],
+      status: json["status"]?.toString(),
     );
   }
 

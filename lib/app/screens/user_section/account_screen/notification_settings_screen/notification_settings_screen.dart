@@ -11,11 +11,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-class NotificationSettingsScreen extends StatelessWidget {
-  NotificationSettingsScreen({super.key});
+class NotificationSettingsScreen extends StatefulWidget {
+  const NotificationSettingsScreen({super.key});
 
+  @override
+  State<NotificationSettingsScreen> createState() =>
+      _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState
+    extends State<NotificationSettingsScreen> {
   final NotificationPreferencesController controller =
       Get.find<NotificationPreferencesController>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Categories depend on the logged-in role, so always reload on open.
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.load());
+  }
+
+  static Map<String, String> get _titles => {
+        'bookings': 'Bookings & changes'.tr,
+        'reminders': 'Appointment reminders'.tr,
+        'newBookings': 'New bookings'.tr,
+        'requests': 'Change and cancellation requests'.tr,
+        'dailyAgenda': 'Daily agenda'.tr,
+        'reviews': 'Review requests'.tr,
+        'payouts': 'Payouts'.tr,
+        'chat': 'Chat'.tr,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +62,17 @@ class NotificationSettingsScreen extends StatelessWidget {
             return ListView(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               children: [
-                _section('bookings', 'Bookings & changes'.tr,
-                    note: 'The booking confirmation e-mail is always sent.'.tr),
-                _section('reminders', 'Appointment reminders'.tr),
-                _section('reviews', 'Review requests'.tr),
-                _section('chat', 'Chat'.tr),
+                for (final c in controller.visibleCategories)
+                  _section(
+                    c,
+                    // Owners get their own wording for the shared review key.
+                    c == 'reviews' && controller.prefs.containsKey('payouts')
+                        ? 'New reviews'.tr
+                        : _titles[c] ?? c,
+                    note: c == 'bookings'
+                        ? 'The booking confirmation e-mail is always sent.'.tr
+                        : null,
+                  ),
               ],
             );
         }

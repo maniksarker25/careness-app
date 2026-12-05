@@ -14,7 +14,7 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 /// Routes a tapped notification (in-app list or push) to the matching screen.
 /// Unknown types without ids do nothing, keeping the previous behaviour.
 class NotificationRouter {
-  static Future<bool> _isOwner() async {
+  static Future<bool> isOwner() async {
     try {
       String token = await SharePrefsHelper.getString(AppConstants.bearerToken);
       if (token.startsWith('Bearer ')) token = token.substring(7);
@@ -63,7 +63,7 @@ class NotificationRouter {
     }
     if (!hasBooking) return;
 
-    if (await _isOwner()) {
+    if (await isOwner()) {
       await _openOwnerBooking(bookingId);
     } else {
       Get.toNamed(AppRoute.bookingDetails, arguments: bookingId);

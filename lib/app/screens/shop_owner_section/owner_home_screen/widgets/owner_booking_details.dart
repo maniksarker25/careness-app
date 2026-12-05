@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class BookingBottomShet extends StatelessWidget {
   final String date;
@@ -61,6 +62,20 @@ class BookingBottomShet extends StatelessWidget {
     } catch (_) {
       // fallback to prevent false positives if time format parsing fails
       return false;
+    }
+  }
+
+  // opens the phone dialer for a customer number
+  Future<void> _callPhone(String phone) async {
+    final cleaned = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    if (cleaned.isEmpty) return;
+    final uri = Uri(scheme: 'tel', path: cleaned);
+    try {
+      if (!await launchUrl(uri)) {
+        toastMessage(message: "Could not open the phone app".tr);
+      }
+    } catch (_) {
+      toastMessage(message: "Could not open the phone app".tr);
     }
   }
 
@@ -249,11 +264,24 @@ class BookingBottomShet extends StatelessWidget {
                             if (walkInCustomerPhone?.trim().isNotEmpty ??
                                 false) ...[
                               SizedBox(height: 4.h),
-                              CustomText(
-                                text: walkInCustomerPhone!.trim(),
-                                fontSize: 13,
-                                color: AppColors.bodyGrayMedium,
-                                textAlign: TextAlign.start,
+                              GestureDetector(
+                                onTap: () => _callPhone(walkInCustomerPhone!),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.phone_outlined,
+                                        size: 14.r, color: Colors.teal[700]),
+                                    SizedBox(width: 6.w),
+                                    Flexible(
+                                      child: CustomText(
+                                        text: walkInCustomerPhone!.trim(),
+                                        fontSize: 13,
+                                        color: Colors.teal[700]!,
+                                        textAlign: TextAlign.start,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ],
@@ -336,6 +364,8 @@ class BookingBottomShet extends StatelessWidget {
                                   icon: Icons.phone_outlined,
                                   label: "Phone Number".tr,
                                   value: customerInfo!.phoneNumber!,
+                                  onTap: () =>
+                                      _callPhone(customerInfo!.phoneNumber!),
                                 ),
                               ),
                             // Email
@@ -581,40 +611,35 @@ class BookingBottomShet extends StatelessWidget {
                         onChanged: onChanged ?? () {},
                       ),
                     ] else if (!isSelf) ...[
-                      Row(
-                        children: [
-                          // Cancel Button
-                          Expanded(
-                            child: ownerHomeController.isCancelBooking.value
-                                ? const Center(child: CustomLoader())
-                                : _ActionButton(
-                                    label: AppStrings.requestCancel.tr,
-                                    icon: Icons.cancel_outlined,
-                                    backgroundColor:
-                                        Colors.red.withOpacity(0.08),
-                                    foregroundColor: Colors.red[700]!,
-                                    borderColor: Colors.red.withOpacity(0.2),
-                                    onTap: () {
-                                      ownerHomeController.cancelBooking(
-                                          bookingId: id);
-                                    },
-                                  ),
-                          ),
-                          SizedBox(width: 10.w),
-                          // Reschedule Button
-                          Expanded(
-                            child: _ActionButton(
-                              label: AppStrings.requestReschedule.tr,
-                              icon: Icons.event_repeat_outlined,
-                              backgroundColor:
-                                  AppColors.primaryColor.withOpacity(0.08),
-                              foregroundColor: AppColors.primaryColor,
-                              borderColor:
-                                  AppColors.primaryColor.withOpacity(0.2),
-                              onTap: onTap ?? () {},
+                      // stacked full width so long German labels never truncate
+                      ownerHomeController.isCancelBooking.value
+                          ? const Center(child: CustomLoader())
+                          : SizedBox(
+                              width: double.infinity,
+                              child: _ActionButton(
+                                label: AppStrings.requestCancel.tr,
+                                icon: Icons.cancel_outlined,
+                                backgroundColor: Colors.red.withOpacity(0.08),
+                                foregroundColor: Colors.red[700]!,
+                                borderColor: Colors.red.withOpacity(0.2),
+                                onTap: () {
+                                  ownerHomeController.cancelBooking(
+                                      bookingId: id);
+                                },
+                              ),
                             ),
-                          ),
-                        ],
+                      SizedBox(height: 10.h),
+                      SizedBox(
+                        width: double.infinity,
+                        child: _ActionButton(
+                          label: AppStrings.requestReschedule.tr,
+                          icon: Icons.event_repeat_outlined,
+                          backgroundColor:
+                              AppColors.primaryColor.withOpacity(0.08),
+                          foregroundColor: AppColors.primaryColor,
+                          borderColor: AppColors.primaryColor.withOpacity(0.2),
+                          onTap: onTap ?? () {},
+                        ),
                       ),
                       SizedBox(height: 10.h),
                     ],
@@ -650,6 +675,7 @@ class BookingBottomShet extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                           color: AppColors.bodyGrayMedium,
                           textAlign: TextAlign.center,
+                          overflow: TextOverflow.visible,
                         ),
                       ),
                     ],
@@ -669,16 +695,18 @@ class _CustomerInfoRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   const _CustomerInfoRow({
     required this.icon,
     required this.label,
     required this.value,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 14.r, color: AppColors.bodyGrayMedium),
@@ -697,12 +725,17 @@ class _CustomerInfoRow extends StatelessWidget {
             text: value,
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.black,
+            color: onTap != null ? AppColors.primaryColor : AppColors.black,
+            decoration: onTap != null ? TextDecoration.underline : null,
             maxLines: 2,
           ),
         ),
       ],
     );
+    return onTap == null
+        ? row
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque, onTap: onTap, child: row);
   }
 }
 
@@ -796,8 +829,8 @@ class _ActionButton extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: foregroundColor,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 3,
+                overflow: TextOverflow.visible,
               ),
             ),
           ],

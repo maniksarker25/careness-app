@@ -41,7 +41,7 @@ class UserRescheduleController extends GetxController {
     );
 
     if (response.statusCode == 200) {
-      Get.dialog(const Aleart());
+      Get.dialog(const Aleart(), barrierDismissible: false);
     } else {
       ApiChecker.checkApi(response);
     }
@@ -118,7 +118,10 @@ class Aleart extends StatelessWidget {
               const Spacer(),
               GestureDetector(
                   onTap: () {
+                    // close the dialog and leave the reschedule screen so the
+                    // caller can refresh the booking
                     Get.back();
+                    Get.back(result: true);
                   },
                   child: Assets.icons.closeSmall.svg()),
             ],

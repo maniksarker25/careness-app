@@ -7,6 +7,7 @@ import 'package:carenes/app/data/services/api_check.dart';
 import 'package:carenes/app/data/services/api_client.dart';
 import 'package:carenes/app/data/services/app_url.dart';
 import 'package:carenes/app/utils/app_constants.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ReviewController extends GetxController {
@@ -73,15 +74,54 @@ class ReviewController extends GetxController {
 
   ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getTransactionModel💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   Rx<TransactionData> transactionData = TransactionData().obs;
-  getShopTransaction() async {
-    setRxRequestStatus(Status.loading);
-    refresh();
-    var response = await ApiClient.getData(ApiUrl.getShopTransaction);
+  int transactionPage = 1;
+  RxBool isTransactionMoreLoading = false.obs;
+  final ScrollController transactionScrollController = ScrollController();
+
+  bool _transactionListenerAdded = false;
+
+  /// Loads the next transaction page when the list is scrolled near its end.
+  void addTransactionScrollListener() {
+    if (_transactionListenerAdded) return;
+    _transactionListenerAdded = true;
+    transactionScrollController.addListener(() {
+      final position = transactionScrollController.position;
+      if (position.pixels >= position.maxScrollExtent - 200) {
+        final int totalPage = transactionData.value.meta?.totalPage ?? 1;
+        if (transactionPage < totalPage && !isTransactionMoreLoading.value) {
+          getShopTransaction(isLoadMore: true);
+        }
+      }
+    });
+  }
+
+  getShopTransaction({bool isLoadMore = false}) async {
+    if (isLoadMore) {
+      isTransactionMoreLoading.value = true;
+    } else {
+      transactionPage = 1;
+      setRxRequestStatus(Status.loading);
+      refresh();
+    }
+    final int requestedPage = isLoadMore ? transactionPage + 1 : 1;
+    var response = await ApiClient.getData(ApiUrl.getShopTransaction,
+        query: {"page": requestedPage});
 
     if (response.statusCode == 200) {
-      transactionData.value = TransactionData.fromJson(response.body["data"]);
-      setRxRequestStatus(Status.completed);
-      refresh();
+      final newData = TransactionData.fromJson(response.body["data"]);
+      if (isLoadMore) {
+        transactionPage = requestedPage;
+        transactionData.value.result?.addAll(newData.result ?? []);
+        transactionData.value.meta = newData.meta;
+        transactionData.refresh();
+        isTransactionMoreLoading.value = false;
+      } else {
+        transactionData.value = newData;
+        setRxRequestStatus(Status.completed);
+        refresh();
+      }
+    } else if (isLoadMore) {
+      isTransactionMoreLoading.value = false;
     } else {
       if (response.statusText == ApiClient.noInternetMessage) {
         setRxRequestStatus(Status.internetError);

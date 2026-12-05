@@ -290,6 +290,9 @@ class AppStrings {
   static const String enterValidEmailOrUserName = "EnterValidEmailOrUsername";
   static const String enterValidUserName = "EnterValidUsername";
   static const String enterValidEamil = "Please Enter Your Email Address";
+  static const String passwordMinLength =
+      "Password must be at least 8 characters long.";
+  static const String passwordRuleHint = "At least 8 characters.";
   static const String passwordLengthAndContain =
       "Password must be at least 8 characters long and at least one uppercase letter, one lowercase letter, one number";
   static const String owner = "Owner";

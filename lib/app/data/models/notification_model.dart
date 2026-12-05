@@ -106,6 +106,9 @@ class Result {
   DateTime? rescheduleDateTime;
   // null = older backend (treat request as still answerable)
   bool? actionable;
+  // accepted | declined | expired | withdrawn (absent on older backends)
+  String? requestStatus;
+  String? declineReason;
   String? image;
   DateTime? createdAt;
   DateTime? updatedAt;
@@ -122,6 +125,8 @@ class Result {
     this.conversationId,
     this.rescheduleDateTime,
     this.actionable,
+    this.requestStatus,
+    this.declineReason,
     this.image,
     this.createdAt,
     this.updatedAt,
@@ -145,6 +150,8 @@ class Result {
             ? null
             : DateTime.parse(json["rescheduleDateTime"]),
         actionable: json["actionable"] is bool ? json["actionable"] : null,
+        requestStatus: json["requestStatus"]?.toString(),
+        declineReason: json["declineReason"]?.toString(),
         image: json["image"],
         createdAt: json["createdAt"] == null
             ? null
@@ -166,6 +173,8 @@ class Result {
         "conversationId": conversationId,
         "rescheduleDateTime": rescheduleDateTime?.toIso8601String(),
         "actionable": actionable,
+        "requestStatus": requestStatus,
+        "declineReason": declineReason,
         "image": image,
         "createdAt": createdAt?.toIso8601String(),
         "updatedAt": updatedAt?.toIso8601String(),

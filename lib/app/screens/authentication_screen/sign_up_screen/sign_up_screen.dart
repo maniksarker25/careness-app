@@ -449,11 +449,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       if (value == null || value.isEmpty) {
                         return AppStrings.fieldCantBeEmpty.tr;
                       } else if (value.length < 8) {
-                        return AppStrings.passwordMustHaveEightWith.tr;
+                        return AppStrings.passwordMinLength.tr;
                       } else {
                         return null;
                       }
                     },
+                  ),
+                  CustomText(
+                    text: AppStrings.passwordRuleHint.tr,
+                    fontSize: 12,
+                    color: Colors.grey[600]!,
+                    top: 4,
+                    textAlign: TextAlign.start,
                   ),
                   Gap(12.h),
 

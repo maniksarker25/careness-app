@@ -65,8 +65,9 @@ class DateConverter {
 
   String getRelativeTime(String dateString) {
     try {
-      DateTime date = toSalonTime(DateTime.parse(dateString));
-      return timeago.format(date, locale: Get.locale?.languageCode ?? 'de');
+      // Compare instants (not wall-clock times) so the device time zone is irrelevant.
+      final DateTime date = DateTime.parse(dateString).toUtc();
+      return timeago.format(date, clock: DateTime.now().toUtc(), locale: Get.locale?.languageCode ?? 'de');
     } catch (e) {
       return '';
     }

@@ -399,7 +399,7 @@ class SummaryScreen extends StatelessWidget {
                           fieldBorderRadius: 10.r,
                         ),
                         SizedBox(height: 12.h),
-                        _requiredLabel("Notes".tr),
+                        _plainLabel("Notes".tr),
                         SizedBox(height: 6.h),
                         CustomTextField(
                           textEditingController:
@@ -552,13 +552,12 @@ class SummaryScreen extends StatelessWidget {
                                 );
                                 return;
                               }
-                              // all walk-in customer fields are mandatory
+                              // walk-in name and phone are mandatory, notes are optional
                               if (selfBookingController.customerNameController.text.trim().isEmpty ||
-                                  selfBookingController.customerPhoneController.text.trim().isEmpty ||
-                                  selfBookingController.customerNotesController.text.trim().isEmpty) {
+                                  selfBookingController.customerPhoneController.text.trim().isEmpty) {
                                 toastMessage(
                                   message:
-                                      "Please fill in all customer information fields."
+                                      "Please enter the customer's name and phone number."
                                           .tr,
                                 );
                                 return;
@@ -591,6 +590,17 @@ class SummaryScreen extends StatelessWidget {
   }
 
   /// Field label with a red asterisk marking it as required
+  Widget _plainLabel(String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 12.w,
+        fontWeight: FontWeight.w500,
+        color: AppColors.bodyGrayHigh,
+      ),
+    );
+  }
+
   Widget _requiredLabel(String text) {
     return Text.rich(
       TextSpan(

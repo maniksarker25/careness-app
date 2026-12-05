@@ -233,7 +233,7 @@ class _BookingScreenState extends State<BookingScreen> {
                               price: DateConverter.formatPrice(
                                   data.totalPrice?.toDouble() ?? 0.0),
                               imagePath: imageUrl,
-                              isComment: true,
+                              isComment: (data.status ?? "").toLowerCase() == "completed",
                             ),
                           );
                         },

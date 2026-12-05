@@ -781,11 +781,19 @@ class _BookingDetailsState extends State<BookingDetails> {
                                     ? Colors.grey.shade400
                                     : AppColors.black,
                                 isRadius: true,
-                                onTap: () {
+                                onTap: () async {
                                   if (tooLate) return;
                                   var staffId = booking.staffId?.id;
-                                  Get.toNamed(AppRoute.userRescheduleScreen,
-                                      arguments: [bookingId, staffId]);
+                                  await Get.toNamed(
+                                      AppRoute.userRescheduleScreen,
+                                      arguments: [
+                                        bookingId,
+                                        staffId,
+                                        booking.startTime
+                                      ]);
+                                  // show the new request state right away
+                                  bookingController.getSingleBooking(
+                                      bookingId: bookingId);
                                 },
                                 title: AppStrings.reschedule.tr,
                               ),

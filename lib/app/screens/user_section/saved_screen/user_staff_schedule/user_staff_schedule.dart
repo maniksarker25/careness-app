@@ -10,7 +10,6 @@ import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/global/widgets/genarel_error/genarel_error.dart';
 import 'package:carenes/app/global/widgets/no_internet_screen/no_internet_screen.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
-import 'package:carenes/app/global/widgets/wheel_horizontal_scroll/wheel_horizontal_scroll.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/self_booking/staff_schedule/inner_widgets/staff_card.dart';
 import 'package:carenes/app/utils/app_colors.dart';
 import 'package:carenes/app/utils/app_constants.dart';
@@ -207,38 +206,16 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
     }
   }
 
-  // fetch available times for staff and date, and auto-select the first valid slot
+  // fetch available times for staff and date; the customer must pick a slot
   void _fetchTimes(String staffId, String date,
       [DateTime? selectedDate]) async {
+    if (mounted) setState(() => selectedTimeIndex = -1);
+    userShopBookingController.startTimeController.clear();
     try {
       isFetchingTimes.value = true;
       userShopBookingController.staffAvailableTimeList.clear();
       await userShopBookingController.getTime(staffId: staffId, date: date);
-      isFetchingTimes.value = false;
-
-      // auto-select first slot that is unbooked and in the future
-      int firstAvailable = -1;
-      final timeList = userShopBookingController.staffAvailableTimeList;
-      for (int i = 0; i < timeList.length; i++) {
-        if (timeList[i].isBooked != true &&
-            !isPastSlot(timeList[i].time, selectedDate)) {
-          firstAvailable = i;
-          break;
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          selectedTimeIndex = firstAvailable;
-        });
-      }
-      if (firstAvailable != -1) {
-        userShopBookingController.startTimeController.text =
-            timeList[firstAvailable].time ?? "";
-      } else {
-        userShopBookingController.startTimeController.clear();
-      }
-    } catch (e) {
+    } finally {
       isFetchingTimes.value = false;
     }
   }
@@ -581,11 +558,14 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
                                           borderRadius:
                                               BorderRadius.circular(8.r),
                                         ),
-                                        child: CustomText(
-                                          text: 'Booked'.tr,
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.black54,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: CustomText(
+                                            text: 'Booked'.tr,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.black54,
+                                          ),
                                         ),
                                       )
                                     else
@@ -646,43 +626,23 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
                               .staffDateList[selectedDateIndex].date
                           : null;
 
-                      // horizontal scrollable time chips: compact, 2 rows if >4 slots, smooth horizontal scrolling
+                      // time chips fill row by row (left to right, then next row)
                       final int slotCount = userShopBookingController
                           .staffAvailableTimeList.length;
-                      final int timeRowCount = slotCount > 4 ? 2 : 1;
-                      final double containerHeight =
-                          timeRowCount == 2 ? 116.h : 54.h;
 
-                      return ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context).copyWith(
-                          dragDevices: {
-                            PointerDeviceKind.touch,
-                            PointerDeviceKind.mouse,
-                            PointerDeviceKind.trackpad,
-                            PointerDeviceKind.stylus,
-                          },
-                        ),
-                        child: SizedBox(
-                          height: containerHeight,
-                          // vertical mouse wheel scrolls the slots sideways (macOS)
-                          child: WheelHorizontalScroll(
-                            builder: (wheelController) => GridView.builder(
-                            controller: wheelController,
-                            clipBehavior: Clip.none,
+                      return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
                             padding: EdgeInsets.symmetric(
                               horizontal: 2.w,
                               vertical: 2.h,
                             ),
-                            scrollDirection: Axis.horizontal,
-                            physics: const BouncingScrollPhysics(
-                              parent: AlwaysScrollableScrollPhysics(),
-                            ),
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: timeRowCount,
-                              crossAxisSpacing: 8.h,
-                              mainAxisSpacing: 8.w,
-                              mainAxisExtent: 96.w,
+                              crossAxisCount: 4,
+                              crossAxisSpacing: 8.w,
+                              mainAxisSpacing: 8.h,
+                              mainAxisExtent: 52.h,
                             ),
                             itemCount: slotCount,
                           itemBuilder: (context, index) {
@@ -783,10 +743,7 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
                               ),
                             );
                           },
-                        ),
-                          ),
-                      ),
-                    );
+                      );
                   }),
                   ],
                 ),

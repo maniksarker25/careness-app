@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:intl/intl.dart';
 
 class MessagingScreen extends StatefulWidget {
   const MessagingScreen({super.key});
@@ -60,6 +61,41 @@ class _MessagingScreenState extends State<MessagingScreen> {
     super.dispose();
   }
 
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  String _dayLabel(DateTime day) {
+    final now = DateTime.now();
+    if (_sameDay(day, now)) return "Today".tr;
+    if (_sameDay(day, now.subtract(const Duration(days: 1)))) {
+      return "Yesterday".tr;
+    }
+    return DateFormat('dd.MM.yyyy').format(day);
+  }
+
+  Widget _dateSeparator(DateTime day) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 10.h),
+      child: Center(
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: Text(
+            _dayLabel(day),
+            style: TextStyle(
+              fontSize: 12.w,
+              fontWeight: FontWeight.w500,
+              color: Colors.grey[700],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// screen build method
   @override
   Widget build(BuildContext context) {
@@ -97,10 +133,33 @@ class _MessagingScreenState extends State<MessagingScreen> {
                       final String? receiverPic =
                           controller.receiverUser.value?.profileImage;
 
-                      return MessageBubbleItem(
+                      final bubble = MessageBubbleItem(
                         message: message,
                         isMe: isMe,
                         receiverProfilePic: receiverPic,
+                      );
+
+                      // the list is reversed: the next index is the older message
+                      final items =
+                          controller.massagePageController.itemList ?? [];
+                      final DateTime? day = message.createdAt?.toLocal();
+                      final DateTime? olderDay = index + 1 < items.length
+                          ? items[index + 1].createdAt?.toLocal()
+                          : null;
+                      final bool isOldest = index + 1 >= items.length &&
+                          controller.massagePageController.nextPageKey == null;
+                      final bool showSeparator = day != null &&
+                          (isOldest ||
+                              (olderDay != null && !_sameDay(day, olderDay)));
+                      if (!showSeparator) return bubble;
+
+                      // the first day message of each day gets a chip above it
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _dateSeparator(day),
+                          bubble,
+                        ],
                       );
                     },
                     noItemsFoundIndicatorBuilder: (_) =>

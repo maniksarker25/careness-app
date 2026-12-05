@@ -455,7 +455,7 @@ class ProfileController extends GetxController {
         "country": userCountryController.text,
         "gender": formattedUserGender,
         "address": addressController.text,
-        "age": userAgeController.text,
+        "age": userAgeController.text.trim(),
       };
 
       var response = await ApiClient.patchMultipartData(

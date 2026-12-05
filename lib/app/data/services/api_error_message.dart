@@ -14,6 +14,9 @@ class ApiErrorMessage {
         'The new time must be at least 2 hours from now.',
     'BOOKING_SLOT_CONFLICT':
         'This time slot is no longer available. Please choose another time.',
+    'RESCHEDULE_SAME_TIME':
+        'Please choose a time that differs from your current appointment.',
+    'RESCHEDULE_INVALID_SLOT': 'Please choose a valid date and time.',
     'BOOKING_OUTSIDE_BUSINESS_HOURS':
         'The salon is closed at the selected time.',
     'BOOKING_REQUEST_PENDING':

@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/rating_text.dart';
 import 'dart:async';
 
 import 'package:carenes/app/controller/user_controller/home_controller.dart';
@@ -145,6 +146,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 text: query.isNotEmpty
                                     ? "${'No salons found for'.tr} \"$query\""
                                     : "Search for your favorite salon".tr,
+                                maxLines: 3,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16.sp,
                                 color: AppColors.black,
@@ -195,7 +197,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 '${ApiUrl.baseUrl}/${data.shopImages != null && data.shopImages!.isNotEmpty ? data.shopImages![0] : ''}',
                             title: data.shopName ?? "Unnamed Shop",
                             subtitle:
-                                "${data.totalRating?.toString() ?? "0"} ★ (${data.totalRatingCount?.toString() ?? "0"})",
+                                RatingText.format(data.totalRating, data.totalRatingCount),
                             location: addressDisplay,
                             discount: data.discountPercentage != null &&
                                     data.discountPercentage! > 0

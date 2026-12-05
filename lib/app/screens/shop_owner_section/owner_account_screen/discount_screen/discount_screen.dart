@@ -66,6 +66,17 @@ class DiscountScreen extends StatelessWidget {
     );
   }
 
+  String _statusLabel(String status) {
+    switch (status) {
+      case 'expired':
+        return "Expired".tr;
+      case 'scheduled':
+        return "Scheduled".tr;
+      default:
+        return "Active".tr;
+    }
+  }
+
   Widget _buildDateDetailTile(
       {required String title, required DateTime? dateString}) {
     return Column(
@@ -256,7 +267,7 @@ class DiscountScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: CustomText(
-                                    text: "Active".tr,
+                                    text: _statusLabel(data.scheduleStatus),
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.primaryColor,

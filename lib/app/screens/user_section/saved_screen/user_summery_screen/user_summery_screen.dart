@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/rating_text.dart';
 import 'package:carenes/app/controller/user_controller/saved_controller.dart';
 import 'package:carenes/app/controller/user_controller/user_shop_booking_controller.dart';
 import 'package:carenes/app/data/models/user/single_shop_model.dart';
@@ -246,12 +247,8 @@ class UserSummeryScreen extends StatelessWidget {
                                   ),
                                   SizedBox(width: 4.w),
                                   CustomText(
-                                    text: (totalRatingCount != null &&
-                                            totalRatingCount > 0 &&
-                                            totalRating != null)
-                                        ? (totalRating / totalRatingCount)
-                                            .toStringAsFixed(1)
-                                        : 'No ratings yet'.tr,
+                                    text: RatingText.format(
+                                        totalRating, totalRatingCount),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.amber[800]!,

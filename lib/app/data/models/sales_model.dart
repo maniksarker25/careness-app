@@ -35,6 +35,17 @@ class SalesDataMap {
   num? totalPendingSales;
   num? totalProfit;
   List<ServiceDetail>? serviceDetails;
+  SalesBucket? realised;
+  SalesBucket? scheduled;
+  List<ServiceDetail> scheduledServiceDetails;
+
+  /// Realised revenue (falls back to the legacy total on old backends).
+  num get realisedTotal => realised?.total ?? totalSales ?? 0;
+
+  /// Realised booking count (falls back to the sum of service counts).
+  int get realisedBookingCount =>
+      realised?.bookingCount ??
+      (serviceDetails ?? []).fold<int>(0, (a, e) => a + (e.serviceCount ?? 0));
 
   SalesDataMap({
     this.totalSales,
@@ -42,6 +53,9 @@ class SalesDataMap {
     this.totalPendingSales,
     this.totalProfit,
     this.serviceDetails,
+    this.realised,
+    this.scheduled,
+    this.scheduledServiceDetails = const [],
   });
 
   factory SalesDataMap.fromRawJson(String str) =>
@@ -58,6 +72,16 @@ class SalesDataMap {
             ? []
             : List<ServiceDetail>.from(
                 json["serviceDetails"]!.map((x) => ServiceDetail.fromJson(x))),
+        realised: json["realised"] is Map<String, dynamic>
+            ? SalesBucket.fromJson(json["realised"])
+            : null,
+        scheduled: json["scheduled"] is Map<String, dynamic>
+            ? SalesBucket.fromJson(json["scheduled"])
+            : null,
+        scheduledServiceDetails: json["scheduledServiceDetails"] is List
+            ? List<ServiceDetail>.from(json["scheduledServiceDetails"]
+                .map((x) => ServiceDetail.fromJson(x)))
+            : const [],
       );
 
   Map<String, dynamic> toJson() => {
@@ -71,10 +95,23 @@ class SalesDataMap {
       };
 }
 
+class SalesBucket {
+  num total;
+  int bookingCount;
+
+  SalesBucket({this.total = 0, this.bookingCount = 0});
+
+  factory SalesBucket.fromJson(Map<String, dynamic> json) => SalesBucket(
+        total: json["total"] is num ? json["total"] : 0,
+        bookingCount:
+            json["bookingCount"] is num ? (json["bookingCount"] as num).toInt() : 0,
+      );
+}
+
 class ServiceDetail {
   String? id;
   int? serviceCount;
-  int? totalSales;
+  num? totalSales;
   String? serviceName;
 
   ServiceDetail({

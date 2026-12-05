@@ -54,14 +54,10 @@ class DeleteAccount extends StatelessWidget {
                 hintText: AppStrings.enterCurrentPassword.tr,
                 //textEditingController: authController.oldPasswordController,
                 validator: (value) {
-                  if (value!.isEmpty) {
-                    return AppStrings.passwordMustHaveEightWith.tr;
-                  } else if (value.length < 8 ||
-                      !AppStrings.passRegexp.hasMatch(value)) {
-                    return AppStrings.passwordLengthAndContain.tr;
-                  } else {
-                    return null;
+                  if (value == null || value.isEmpty) {
+                    return AppStrings.fieldCantBeEmpty.tr;
                   }
+                  return null;
                 },
               ),
 

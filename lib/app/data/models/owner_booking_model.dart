@@ -360,7 +360,7 @@ class CustomerInfo {
         firstName: json["firstName"],
         lastName: json["lastName"],
         email: json["email"],
-        phoneNumber: json["phoneNumber"],
+        phoneNumber: (json["phoneNumber"] ?? json["phone"])?.toString(),
         profileImage: json["profile_image"],
       );
 

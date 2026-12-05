@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/helper/rating_text.dart';
 import 'dart:developer';
 
 import 'package:carenes/app/controller/chat_controller/chat_controller.dart';
@@ -298,21 +299,11 @@ class _UserShopBookingState extends State<UserShopBooking> {
                                 ),
                                 SizedBox(width: 4.w),
                                 CustomText(
-                                  text: () {
-                                    final count = savedController.singleShopData
-                                            .value.totalRatingCount ??
-                                        0;
-                                    final label =
-                                        count == 1 ? 'Rating'.tr : 'Ratings'.tr;
-                                    final rating = (savedController
-                                                .singleShopData
-                                                .value
-                                                .totalRating
-                                                ?.toDouble() ??
-                                            0.0)
-                                        .toStringAsFixed(1);
-                                    return "$rating ($count $label)";
-                                  }(),
+                                  text: RatingText.format(
+                                      savedController
+                                          .singleShopData.value.totalRating,
+                                      savedController.singleShopData.value
+                                          .totalRatingCount),
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                   color: AppColors.bodyGrayMedium,

@@ -56,7 +56,8 @@ class _UserEditProfileState extends State<UserEditProfile> {
         gender.toLowerCase() == 'others') {
       gender = 'Others';
     }
-    profileController.userGenderController.text = gender;
+    // shown translated; the controller maps Männlich/Weiblich/Divers back
+    profileController.userGenderController.text = gender.tr;
     profileController.userAgeController.text = data.age ?? "";
     profileController.addressController.text = data.address ?? "";
 
@@ -102,21 +103,28 @@ class _UserEditProfileState extends State<UserEditProfile> {
                 ListTile(
                   title: Text('Male'.tr),
                   onTap: () {
-                    profileController.userGenderController.text = 'Male';
+                    profileController.userGenderController.text = 'Male'.tr;
                     Navigator.pop(context);
                   },
                 ),
                 ListTile(
                   title: Text('Female'.tr),
                   onTap: () {
-                    profileController.userGenderController.text = 'Female';
+                    profileController.userGenderController.text = 'Female'.tr;
                     Navigator.pop(context);
                   },
                 ),
                 ListTile(
                   title: Text('Others'.tr),
                   onTap: () {
-                    profileController.userGenderController.text = 'Others';
+                    profileController.userGenderController.text = 'Others'.tr;
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  title: Text('Not specified'.tr),
+                  onTap: () {
+                    profileController.userGenderController.clear();
                     Navigator.pop(context);
                   },
                 ),
@@ -293,7 +301,7 @@ class _UserEditProfileState extends State<UserEditProfile> {
 
                   /// Gender
                   CustomFromCard(
-                    title: AppStrings.gender.tr,
+                    title: "${AppStrings.gender.tr} (${'optional'.tr})",
                     controller: profileController.userGenderController,
                     isRead: true,
                     suffixIcon: const Icon(Icons.arrow_drop_down_outlined,
@@ -301,7 +309,8 @@ class _UserEditProfileState extends State<UserEditProfile> {
                     onTap: () {
                       _showGenderPicker(context);
                     },
-                    validator: (v) => v!.isEmpty ? "Gender is required." : null,
+                    // optional: not needed to book (GDPR data minimisation)
+                    validator: (_) => null,
                   ),
                   Gap(12.h),
 
@@ -379,13 +388,12 @@ class _UserEditProfileState extends State<UserEditProfile> {
 
                   /// Age
                   CustomFromCard(
-                    title: AppStrings.age.tr,
+                    title: "${AppStrings.age.tr} (${'optional'.tr})",
                     controller: profileController.userAgeController,
                     keyboardType: TextInputType.number,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) {
-                        return "Age is required.".tr;
-                      }
+                      // optional: not needed to book (GDPR data minimisation)
+                      if (v == null || v.trim().isEmpty) return null;
                       final age = int.tryParse(v.trim());
                       if (age == null || age < 1 || age > 120) {
                         return "Please enter a valid age (1-120).".tr;

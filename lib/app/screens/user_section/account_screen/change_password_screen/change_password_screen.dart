@@ -45,14 +45,11 @@ class ChangePasswordScreen extends StatelessWidget {
                   hintText: AppStrings.enterCurrentPassword.tr,
                   textEditingController: authController.oldPasswordController,
                   validator: (value) {
-                    if (value!.isEmpty) {
-                      return AppStrings.passwordMustHaveEightWith.tr;
-                    } else if (value.length < 8 ||
-                        !AppStrings.passRegexp.hasMatch(value)) {
-                      return AppStrings.passwordLengthAndContain.tr;
-                    } else {
-                      return null;
+                    // existing passwords may predate the current rule
+                    if (value == null || value.isEmpty) {
+                      return AppStrings.fieldCantBeEmpty.tr;
                     }
+                    return null;
                   },
                 ),
                 const SizedBox(height: 20),
@@ -61,6 +58,12 @@ class ChangePasswordScreen extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
                   color: Colors.grey[700]!,
+                  bottom: 4,
+                ),
+                CustomText(
+                  text: AppStrings.passwordRuleHint.tr,
+                  fontSize: 12,
+                  color: Colors.grey[600]!,
                   bottom: 8,
                 ),
                 CustomTextField(
@@ -68,14 +71,12 @@ class ChangePasswordScreen extends StatelessWidget {
                   hintText: AppStrings.enterNewPassword.tr,
                   textEditingController: authController.newPasswordController,
                   validator: (value) {
-                    if (value!.isEmpty) {
-                      return AppStrings.passwordMustHaveEightWith.tr;
-                    } else if (value.length < 8 ||
-                        !AppStrings.passRegexp.hasMatch(value)) {
-                      return AppStrings.passwordLengthAndContain.tr;
-                    } else {
-                      return null;
+                    if (value == null || value.isEmpty) {
+                      return AppStrings.fieldCantBeEmpty.tr;
+                    } else if (value.length < 8) {
+                      return AppStrings.passwordMinLength.tr;
                     }
+                    return null;
                   },
                 ),
                 const SizedBox(height: 20),

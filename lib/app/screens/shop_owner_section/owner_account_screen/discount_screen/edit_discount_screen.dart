@@ -12,7 +12,6 @@ import 'package:carenes/app/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class EditDiscountScreen extends StatefulWidget {
   const EditDiscountScreen({super.key});
@@ -40,9 +39,12 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
     discountController.discountPercentageController.text =
         data.discountPercentage?.toString() ?? '';
     discountController.startDateController.text =
-        (data.discountStartDate ?? '').toString();
-    discountController.endController.text =
-        (data.discountEndDate ?? '').toString();
+        data.discountStartDate == null
+            ? ''
+            : DiscountController.formatDisplayDate(data.discountStartDate!);
+    discountController.endController.text = data.discountEndDate == null
+        ? ''
+        : DiscountController.formatDisplayDate(data.discountEndDate!);
 
     // Prefill service dropdown
     final dynamic services = data.services;
@@ -75,7 +77,7 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
     );
 
     if (pickedDate != null) {
-      String formattedDate = DateFormat('yyyy-MM-dd').format(pickedDate);
+      String formattedDate = DiscountController.formatPickedDate(pickedDate);
       setState(() {
         controller.text = formattedDate;
       });

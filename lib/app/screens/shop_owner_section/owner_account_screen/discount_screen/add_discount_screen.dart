@@ -12,7 +12,6 @@ import 'package:carenes/app/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class AddDiscountScreen extends StatefulWidget {
   const AddDiscountScreen({super.key});
@@ -42,7 +41,7 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
     );
 
     if (pickedDate != null) {
-      String formattedDate = DateFormat('yyyy-MM-dd').format(pickedDate);
+      String formattedDate = DiscountController.formatPickedDate(pickedDate);
       setState(() {
         controller.text = formattedDate;
       });

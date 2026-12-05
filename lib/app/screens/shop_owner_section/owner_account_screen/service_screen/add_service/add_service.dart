@@ -344,6 +344,7 @@ class _AddServiceState extends State<AddService> {
                               style: const TextStyle(
                                   color: AppColors.secondaryDark),
                               decoration: InputDecoration(
+                                errorMaxLines: 3,
                                 hintText: 'Dauer (in Minuten)'.tr,
                                 hintStyle: const TextStyle(
                                     color: AppColors.bodyGrayMedium,
@@ -431,6 +432,7 @@ class _AddServiceState extends State<AddService> {
                               style: const TextStyle(
                                   color: AppColors.secondaryDark),
                               decoration: InputDecoration(
+                                errorMaxLines: 3,
                                 hintText: '0,00',
                                 hintStyle: const TextStyle(
                                     color: AppColors.bodyGrayMedium),
