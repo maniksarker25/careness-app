@@ -849,4 +849,8 @@ Map<String, String> german = {
   "Password must be at least 8 characters long.": "Das Passwort muss mindestens 8 Zeichen lang sein.",
   "At least 8 characters.": "Mindestens 8 Zeichen.",
   "Not specified": "Keine Angabe",
+  "Earlier": "Früher",
+  "@count unread": "@count ungelesen",
+  "You're all caught up": "Sie sind auf dem neuesten Stand",
+  "New updates about your appointments will appear here.": "Neuigkeiten zu Ihren Terminen erscheinen hier.",
 };
