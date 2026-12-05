@@ -56,4 +56,7 @@ android/key.properties
 
 # Local analysis output
 analysis_output.txt
-CLAUDE.md
+
+# Platform build output
+/android/build/
+/ios/build/
