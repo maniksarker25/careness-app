@@ -31,6 +31,8 @@ class BookingBottomShet extends StatelessWidget {
   final String? walkInCustomerName;
   final String? walkInCustomerPhone;
   final PendingRequest? pendingRequest;
+  final int customerNoShows;
+  final int customerShortNoticeCancellations;
   // called after a pending request was accepted, declined or withdrawn
   final VoidCallback? onChanged;
 
@@ -46,12 +48,24 @@ class BookingBottomShet extends StatelessWidget {
     this.customerInfo,
     this.walkInCustomerName,
     this.walkInCustomerPhone,
+    this.customerNoShows = 0,
+    this.customerShortNoticeCancellations = 0,
     this.pendingRequest,
     this.onChanged,
   });
 
   final OwnerHomeController ownerHomeController =
       Get.find<OwnerHomeController>();
+
+  // the salon may mark a no-show once the appointment has started; cancel /
+  // reschedule requests are possible until then (no 2 hour limit for salons)
+  bool hasStarted() {
+    try {
+      return DateTime.now().isAfter(DateTime.parse(date));
+    } catch (_) {
+      return false;
+    }
+  }
 
   // checks whether booking end time has already elapsed
   bool isEndTimeOver() {
@@ -379,6 +393,37 @@ class BookingBottomShet extends StatelessWidget {
                                   value: customerInfo!.email!,
                                 ),
                               ),
+                            if (customerNoShows > 0 ||
+                                customerShortNoticeCancellations > 0)
+                              Padding(
+                                padding: EdgeInsets.only(top: 10.h),
+                                child: Wrap(
+                                  spacing: 6.w,
+                                  runSpacing: 6.h,
+                                  children: [
+                                    if (customerNoShows > 0)
+                                      _ReliabilityChip(
+                                        text: (customerNoShows == 1
+                                                ? "1 no-show"
+                                                : "@count no-shows")
+                                            .trParams({
+                                          'count': '$customerNoShows'
+                                        }),
+                                      ),
+                                    if (customerShortNoticeCancellations > 0)
+                                      _ReliabilityChip(
+                                        text: (customerShortNoticeCancellations ==
+                                                    1
+                                                ? "1 short-notice cancellation"
+                                                : "@count short-notice cancellations")
+                                            .trParams({
+                                          'count':
+                                              '$customerShortNoticeCancellations'
+                                        }),
+                                      ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -610,7 +655,7 @@ class BookingBottomShet extends StatelessWidget {
                         viewerIsCustomer: false,
                         onChanged: onChanged ?? () {},
                       ),
-                    ] else if (!isSelf) ...[
+                    ] else if (!isSelf && !hasStarted()) ...[
                       // stacked full width so long German labels never truncate
                       ownerHomeController.isCancelBooking.value
                           ? const Center(child: CustomLoader())
@@ -646,7 +691,7 @@ class BookingBottomShet extends StatelessWidget {
 
                     // Mark No-Show Button
                     Visibility(
-                      visible: isEndTimeOver(),
+                      visible: hasStarted(),
                       child: ownerHomeController.isMark.value
                           ? const Center(child: CustomLoader())
                           : SizedBox(
@@ -683,6 +728,38 @@ class BookingBottomShet extends StatelessWidget {
                 );
               }),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Orange chip with a customer reliability count (no-shows, short-notice cancellations)
+class _ReliabilityChip extends StatelessWidget {
+  final String text;
+  const _ReliabilityChip({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: Colors.orange.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.warning_amber_rounded,
+              size: 13.r, color: Colors.orange[800]),
+          SizedBox(width: 4.w),
+          CustomText(
+            text: text,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: Colors.orange[900]!,
           ),
         ],
       ),

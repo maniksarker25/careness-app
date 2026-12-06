@@ -20,7 +20,6 @@ import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/disc
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/discount_screen/discount_screen.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/discount_screen/edit_discount_screen.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/owner_account_screen.dart';
-import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/pay_on_shop/pay_on_shop.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/pay_on_shop/payment_screen/payment_screen.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/self_booking/barber_shop_screen.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/self_booking/live_location_screen/live_location_screen.dart';
@@ -103,7 +102,6 @@ class AppRoute {
   static const String editProfile = "/editProfile";
   static const String editShopProfile = "/EditShopProfile";
   static const String reviewScreen = "/ReviewScreen";
-  static const String payOnShop = "/PayOnShop";
   static const String serviceScreen = "/ServiceScreen";
   static const String staffScreen = "/StaffScreen";
   static const String discountScreen = "/DiscountScreen";
@@ -276,10 +274,6 @@ class AppRoute {
     GetPage(
       name: reviewScreen,
       page: () => ReviewScreen(),
-    ),
-    GetPage(
-      name: payOnShop,
-      page: () => const PayOnShop(),
     ),
     GetPage(
       name: serviceScreen,

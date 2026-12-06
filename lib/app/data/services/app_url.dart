@@ -57,8 +57,8 @@ class ApiUrl {
   static staffUpdate(String staffId) => "/staff/update/$staffId";
   static String staffDelete(String staffId) => "/staff/delete/$staffId";
   static const myStaff = "/staff/my-staff";
-  static const payOnShop = "/booking/pay-on-shop-bookings";
   static const getShopTransaction = "/transaction/get-shop-transaction";
+  static const shopSettings = "/client/settings";
 
   //booking
   static const getShopBookings = "/booking/get-shop-bookings";

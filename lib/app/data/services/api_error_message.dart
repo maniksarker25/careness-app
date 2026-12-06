@@ -6,7 +6,12 @@ class ApiErrorMessage {
   static const Map<String, String> _codeToKey = {
     'BOOKING_NOT_FOUND': 'Booking not found.',
     'BOOKING_CANCEL_TOO_LATE':
-        'Bookings can only be cancelled up to 2 hours before the start.',
+        'Online-paid bookings can only be cancelled up to 2 hours before the start.',
+    'BOOKING_ALREADY_STARTED': 'This appointment has already started.',
+    'BOOKING_SLOT_IN_PAST': 'The selected time is in the past.',
+    'BOOKING_INVALID_SLOT': 'Invalid booking date or time.',
+    'BOOKING_ONLINE_TOO_SOON':
+        'Online payment is only available for appointments at least 2 hours from now.',
     'BOOKING_RESCHEDULE_TOO_LATE':
         'Bookings can only be rescheduled up to 2 hours before the start.',
     'BOOKING_NEW_SLOT_IN_PAST': 'The selected time is in the past.',

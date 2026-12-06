@@ -74,6 +74,21 @@ class UserSummeryScreen extends StatelessWidget {
       }
     } catch (_) {}
 
+    // online payment is not offered inside the 2 hour window (checked
+    // server-side as well); pay at the salon stays possible
+    bool onlineTooSoon = false;
+    try {
+      if (parsedDate != null && time != null) {
+        final parts = time.split(':');
+        final slot = DateTime(parsedDate.year, parsedDate.month,
+            parsedDate.day, int.parse(parts[0]), int.parse(parts[1]));
+        onlineTooSoon = slot
+                .difference(DateConverter.toSalonTime(DateTime.now()))
+                .inMinutes <
+            120;
+      }
+    } catch (_) {}
+
     final formattedDate = parsedDate != null
         ? DateFormat('EEEE, dd. MMMM yyyy', locale).format(parsedDate)
         : date ?? "No Date Selected".tr;
@@ -536,8 +551,12 @@ class UserSummeryScreen extends StatelessWidget {
                           _paymentOption(
                             value: 'online',
                             title: "Online payment".tr,
-                            subtitle: "Pay with Credit or Debit card".tr,
+                            subtitle: onlineTooSoon
+                                ? "Online payment is only available for appointments at least 2 hours from now."
+                                    .tr
+                                : "Pay with Credit or Debit card".tr,
                             icon: Icons.credit_card_rounded,
+                            enabled: !onlineTooSoon,
                           ),
                           _paymentOption(
                             value: 'shop',
@@ -824,15 +843,20 @@ class UserSummeryScreen extends StatelessWidget {
     required String title,
     required String subtitle,
     required IconData icon,
+    bool enabled = true,
   }) {
-    final bool selected = selectedPayment.value == value;
+    final bool selected = enabled && selectedPayment.value == value;
     return InkWell(
       borderRadius: BorderRadius.circular(12.r),
-      onTap: () {
-        selectedPayment.value = value;
-        showPaymentError.value = false;
-      },
-      child: Padding(
+      onTap: enabled
+          ? () {
+              selectedPayment.value = value;
+              showPaymentError.value = false;
+            }
+          : null,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: Padding(
         padding: EdgeInsets.symmetric(vertical: 8.h),
         child: Row(
           children: [
@@ -870,6 +894,7 @@ class UserSummeryScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

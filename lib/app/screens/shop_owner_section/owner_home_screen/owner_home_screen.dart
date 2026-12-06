@@ -832,6 +832,11 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                       .walkInCustomerName,
                                                   walkInCustomerPhone: booking
                                                       .walkInCustomerPhone,
+                                                  customerNoShows:
+                                                      booking.noShows,
+                                                  customerShortNoticeCancellations:
+                                                      booking
+                                                          .shortNoticeCancellations,
                                                   pendingRequest:
                                                       booking.pendingRequest,
                                                   onChanged: () {

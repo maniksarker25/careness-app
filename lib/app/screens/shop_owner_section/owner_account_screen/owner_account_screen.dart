@@ -9,6 +9,7 @@ import 'package:carenes/app/global/widgets/custom_loader/custom_loader.dart';
 import 'package:carenes/app/global/widgets/custom_network_image/custom_network_image.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/global/widgets/owner_nav_bar/owner_nav_bar.dart';
+import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/transaction_screen/pay_on_shop_log_setting.dart';
 import 'package:carenes/app/utils/app_colors.dart';
 import 'package:carenes/app/utils/app_constants.dart';
 import 'package:carenes/app/utils/app_strings.dart';
@@ -287,15 +288,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                         },
                       ),
                       _buildAccountRow(
-                        text: AppStrings.payOnShopDetails.tr,
-                        icon: Assets.icons.pay.svg(
-                            colorFilter: const ColorFilter.mode(
-                                AppColors.primaryColor, BlendMode.srcIn)),
-                        onTap: () {
-                          Get.toNamed(AppRoute.payOnShop);
-                        },
-                      ),
-                      _buildAccountRow(
                         text: AppStrings.services.tr,
                         icon: Assets.icons.service.svg(
                             colorFilter: const ColorFilter.mode(
@@ -339,6 +331,7 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                           Get.toNamed(AppRoute.transactionScreen);
                         },
                       ),
+                      const PayOnShopLogSetting(),
                     ]),
 
                     const SizedBox(height: 20),

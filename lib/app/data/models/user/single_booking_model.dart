@@ -103,7 +103,7 @@ class SingleBookingData {
         status: json["status"],
         totalPrice: json["totalPrice"],
         totalDuration: json["totalDuration"],
-        bookingPaymentType: json["bookingPaymentType"],
+        bookingPaymentType: json["paymentType"] ?? json["bookingPaymentType"],
         paymentStatus: json["paymentStatus"],
         shopCategoryId: json["shopCategoryId"],
         // Extract address from root or embedded shop payload to prevent null fallback to salon name

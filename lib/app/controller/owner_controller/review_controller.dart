@@ -1,6 +1,5 @@
 import 'package:carenes/app/controller/profile_controller.dart';
 import 'package:carenes/app/global/helper/local_db/local_db.dart';
-import 'package:carenes/app/data/models/pay_on_shop_model.dart';
 import 'package:carenes/app/data/models/review_model.dart';
 import 'package:carenes/app/data/models/shop_transaction_model.dart';
 import 'package:carenes/app/data/services/api_check.dart';
@@ -51,26 +50,6 @@ class ReviewController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡GetPayOnShop💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-  Rx<PayOnShopData> payOnShopData = PayOnShopData().obs;
-  getPayOnShop() async {
-    setRxRequestStatus(Status.loading);
-    refresh();
-    var response = await ApiClient.getData(ApiUrl.payOnShop);
-
-    if (response.statusCode == 200) {
-      payOnShopData.value = PayOnShopData.fromJson(response.body["data"]);
-      setRxRequestStatus(Status.completed);
-      refresh();
-    } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
-        setRxRequestStatus(Status.internetError);
-      } else {
-        setRxRequestStatus(Status.error);
-      }
-      ApiChecker.checkApi(response);
-    }
-  }
 
   ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getTransactionModel💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   Rx<TransactionData> transactionData = TransactionData().obs;
@@ -135,7 +114,6 @@ class ReviewController extends GetxController {
   @override
   void onInit() {
     getReview();
-    getPayOnShop();
     getShopTransaction();
     super.onInit();
   }

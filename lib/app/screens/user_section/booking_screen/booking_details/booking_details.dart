@@ -283,11 +283,20 @@ class _BookingDetailsState extends State<BookingDetails> {
 
             case Status.completed:
               final booking = bookingController.singleBookingData.value;
-              // changes are blocked inside the 2-hour window before start
-              final bool tooLate = booking.startTime != null &&
-                  booking.startTime!
-                      .difference(DateTime.now())
-                      .inMinutes < 120;
+              // Customer rules (checked server-side too): pay-at-salon
+              // bookings can be cancelled any time before start, online ones
+              // up to 2 hours before; rescheduling up to 2 hours before.
+              final bool isPayOnShop =
+                  booking.bookingPaymentType == 'pay-on-shop';
+              final int minutesToStart = booking.startTime == null
+                  ? 0
+                  : booking.startTime!.difference(DateTime.now()).inMinutes;
+              final bool started =
+                  booking.startTime != null && minutesToStart <= 0;
+              final bool withinCutoff = minutesToStart < 120;
+              final bool cancelBlocked =
+                  started || (withinCutoff && !isPayOnShop);
+              final bool rescheduleBlocked = withinCutoff;
               return SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,8 +602,10 @@ class _BookingDetailsState extends State<BookingDetails> {
                           SizedBox(width: 8.w),
                           Expanded(
                             child: CustomText(
-                              text:
-                                  "Cancellation & Reschedule Policy: Appointments can be cancelled or rescheduled up to 2 hours before start time."
+                              text: isPayOnShop
+                                  ? "Cancellation & Reschedule Policy: You can cancel this appointment at any time. Rescheduling is possible up to 2 hours before start time."
+                                      .tr
+                                  : "Cancellation & Reschedule Policy: Appointments can be cancelled or rescheduled up to 2 hours before start time."
                                       .tr,
                               fontSize: 11.sp,
                               color: const Color(0xFF5D4037),
@@ -756,15 +767,46 @@ class _BookingDetailsState extends State<BookingDetails> {
                                   ? const CustomLoader()
                                   : CustomButton(
                                       fillColor: Colors.white,
-                                      textColor: tooLate
+                                      textColor: cancelBlocked
                                           ? Colors.grey
                                           : Colors.red,
-                                      borderColor: tooLate
+                                      borderColor: cancelBlocked
                                           ? Colors.grey.shade400
                                           : Colors.red,
                                       isRadius: true,
-                                      onTap: () {
-                                        if (tooLate) return;
+                                      onTap: () async {
+                                        if (cancelBlocked) return;
+                                        if (withinCutoff) {
+                                          // pay-at-salon inside 2h: allowed,
+                                          // but recorded for the salon
+                                          final ok = await Get.dialog<bool>(
+                                            AlertDialog(
+                                              title: Text(
+                                                  "Short-notice cancellation"
+                                                      .tr),
+                                              content: Text(
+                                                  "Your appointment starts in less than 2 hours. You can still cancel, but the salon will see this as a short-notice cancellation."
+                                                      .tr),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () =>
+                                                      Get.back(result: false),
+                                                  child: Text("Back".tr),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () =>
+                                                      Get.back(result: true),
+                                                  child: Text(
+                                                    AppStrings.cancelBooking.tr,
+                                                    style: const TextStyle(
+                                                        color: Colors.red),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                          if (ok != true) return;
+                                        }
                                         bookingController.cancelBooking(
                                             id: bookingId);
                                       },
@@ -777,12 +819,12 @@ class _BookingDetailsState extends State<BookingDetails> {
                             Expanded(
                               flex: 5,
                               child: CustomButton(
-                                fillColor: tooLate
+                                fillColor: rescheduleBlocked
                                     ? Colors.grey.shade400
                                     : AppColors.black,
                                 isRadius: true,
                                 onTap: () async {
-                                  if (tooLate) return;
+                                  if (rescheduleBlocked) return;
                                   var staffId = booking.staffId?.id;
                                   await Get.toNamed(
                                       AppRoute.userRescheduleScreen,
@@ -801,12 +843,14 @@ class _BookingDetailsState extends State<BookingDetails> {
                           ],
                         ),
                       ),
-                      if (tooLate)
+                      if (withinCutoff && !started)
                         Padding(
                           padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
                           child: CustomText(
-                            text:
-                                "Changes are no longer possible less than 2 hours before the appointment. Please call the salon."
+                            text: isPayOnShop
+                                ? "Rescheduling is no longer possible less than 2 hours before the appointment. You can still cancel it."
+                                    .tr
+                                : "Changes are no longer possible less than 2 hours before the appointment. Please call the salon."
                                     .tr,
                             fontSize: 12.sp,
                             color: Colors.red,

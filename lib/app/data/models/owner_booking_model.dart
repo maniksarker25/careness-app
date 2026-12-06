@@ -119,6 +119,9 @@ class Result {
   String? walkInCustomerPhone;
   PendingRequest? pendingRequest;
   String? displayStatus;
+  // this customer's no-shows / short-notice cancellations at this salon
+  int noShows;
+  int shortNoticeCancellations;
 
   Result({
     this.id,
@@ -140,6 +143,8 @@ class Result {
     this.v,
     this.walkInCustomerName,
     this.walkInCustomerPhone,
+    this.noShows = 0,
+    this.shortNoticeCancellations = 0,
     this.pendingRequest,
     this.displayStatus,
   });
@@ -191,6 +196,11 @@ class Result {
       walkInCustomerPhone: json["walkInCustomerPhone"],
       pendingRequest: PendingRequest.fromJson(json["pendingRequest"]),
       displayStatus: json["displayStatus"]?.toString(),
+      noShows: (json["customerStats"]?["noShows"] as num?)?.toInt() ?? 0,
+      shortNoticeCancellations:
+          (json["customerStats"]?["shortNoticeCancellations"] as num?)
+                  ?.toInt() ??
+              0,
     );
   }
 
