@@ -49,7 +49,6 @@ dev_info/
 *.pem
 
 # Secrets (never commit)
-.env
 android/key.properties
 *.jks
 *.keystore
@@ -60,3 +59,5 @@ analysis_output.txt
 # Platform build output
 /android/build/
 /ios/build/
+config.bat
+node_modules
