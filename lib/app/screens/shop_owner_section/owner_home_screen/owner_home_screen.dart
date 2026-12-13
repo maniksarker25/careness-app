@@ -1,3 +1,5 @@
+import 'package:carenes/app/data/services/app_url.dart';
+import 'package:carenes/app/data/services/api_client.dart';
 import 'package:carenes/app/controller/owner_controller/owner_payment_controller.dart';
 import 'package:carenes/app/controller/profile_controller.dart';
 import 'package:carenes/app/controller/user_controller/notification_controller.dart';
@@ -57,10 +59,36 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
   final NotificationController notificationController =
       Get.find<NotificationController>();
 
+  /// Weekdays ("Monday" ...) on which the salon is closed.
+  final RxSet<String> closedWeekdays = <String>{}.obs;
+
+  Future<void> _loadClosedDays(String shopId) async {
+    final response = await ApiClient.getData(ApiUrl.getBusinessHour(shopId));
+    if (response.statusCode != 200 || response.body is! Map) return;
+    final data = response.body['data'];
+    if (data is! List) return;
+    closedWeekdays.assignAll(data
+        .whereType<Map>()
+        .where((h) => h['isClosed'] == true)
+        .map((h) => h['day'].toString()));
+  }
+
   String _selectedDateString() =>
       dateList.isNotEmpty && selectedDateIndex < dateList.length
           ? dateList[selectedDateIndex].day
           : DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+  String _emptyDayText() {
+    final date = DateTime.tryParse(_selectedDateString());
+    if (date == null ||
+        !closedWeekdays.contains(DateFormat('EEEE', 'en_US').format(date))) {
+      return "No Data Found".tr;
+    }
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    return _selectedDateString() == today
+        ? "Closed today".tr
+        : "Closed on this day".tr;
+  }
 
   @override
   void initState() {
@@ -86,6 +114,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
         Get.offAllNamed(AppRoute.staffScreen, arguments: {'hideBack': true});
         return;
       }
+
+      if (profileData.id != null) _loadClosedDays(profileData.id!);
 
       // Hit booking and notification APIs only after all conditions pass
       await controller.getBookingSort(
@@ -720,7 +750,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                   ),
                                   SizedBox(height: 12.h),
                                   CustomText(
-                                    text: "No Data Found".tr,
+                                    // a closing day is not a loading error
+                                    text: _emptyDayText(),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.bodyGrayMedium,
@@ -811,7 +842,18 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                             .rescheduleScreen,
                                                         arguments: [
                                                           booking.id,
-                                                          booking.staffId?.id
+                                                          booking.staffId?.id,
+                                                          booking.startTime,
+                                                          booking.startTime !=
+                                                                      null &&
+                                                                  booking.endTime !=
+                                                                      null
+                                                              ? booking.endTime!
+                                                                  .difference(
+                                                                      booking
+                                                                          .startTime!)
+                                                                  .inMinutes
+                                                              : 0,
                                                         ]);
                                                   },
                                                   date: booking.startTime

@@ -129,15 +129,28 @@ class ApiUrl {
   static String bookingComplete(String bookingId) =>
       "/booking/mark-as-complete/$bookingId";
 
-  static String getAvailableDates(String staffId) =>
-      "/business-hour/get-available-dates?staffId=$staffId";
+  // public: withdrawal notice text for the checkout (empty until supplied)
+  static const String checkoutLegalTexts = "/booking/legal-texts";
+
+  static String getAvailableDates(String staffId,
+          {int? durationMinutes, String? excludeBookingId}) =>
+      "/business-hour/get-available-dates?staffId=$staffId"
+      "${_slotParams(durationMinutes, excludeBookingId)}";
+
+  // duration: only starts where the whole service fits count as free;
+  // excludeBookingId: a booking being rescheduled does not block itself
+  static String _slotParams(int? durationMinutes, String? excludeBookingId) =>
+      "${durationMinutes != null && durationMinutes > 0 ? "&duration=$durationMinutes" : ""}"
+      "${excludeBookingId != null && excludeBookingId.isNotEmpty ? "&excludeBookingId=$excludeBookingId" : ""}";
   static String bookingAccept(String notificationId) =>
       "/booking/change-cancel-booking-request-status/$notificationId";
   static String rescheduleAccept(String notificationId) =>
       "/reschedule-request/change-reschedule-request-status/$notificationId";
 
-  static String getAvailableTime(String staffId, String date) =>
-      "/business-hour/get-available-slots?staffId=$staffId&date=$date";
+  static String getAvailableTime(String staffId, String date,
+          {int? durationMinutes, String? excludeBookingId}) =>
+      "/business-hour/get-available-slots?staffId=$staffId&date=$date"
+      "${_slotParams(durationMinutes, excludeBookingId)}";
 
   static String getSingleBooking(String bookingId) =>
       "/booking/get-single-booking/$bookingId";

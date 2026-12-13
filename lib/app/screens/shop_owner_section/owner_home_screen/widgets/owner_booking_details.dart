@@ -789,12 +789,14 @@ class _CustomerInfoRow extends StatelessWidget {
         Icon(icon, size: 14.r, color: AppColors.bodyGrayMedium),
         SizedBox(width: 8.w),
         SizedBox(
-          width: 70.w,
+          width: 96.w,
           child: CustomText(
             text: label,
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: AppColors.bodyGrayMedium,
+            textAlign: TextAlign.start,
+            maxLines: 2,
           ),
         ),
         Expanded(

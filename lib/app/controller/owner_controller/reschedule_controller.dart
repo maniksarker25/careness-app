@@ -53,10 +53,14 @@ class RescheduleController extends GetxController {
 
   RxList<StaffDateList> staffDateList = <StaffDateList>[].obs;
 
-  getAvailableDate({required String staffId}) async {
+  getAvailableDate(
+      {required String staffId,
+      int? durationMinutes,
+      String? excludeBookingId}) async {
     setRxRequestStatus(Status.loading);
     refresh();
-    var response = await ApiClient.getData(ApiUrl.getAvailableDates(staffId));
+    var response = await ApiClient.getData(ApiUrl.getAvailableDates(staffId,
+        durationMinutes: durationMinutes, excludeBookingId: excludeBookingId));
 
     if (response.statusCode == 200) {
       staffDateList.value = List<StaffDateList>.from(
@@ -79,11 +83,16 @@ class RescheduleController extends GetxController {
   RxList<StaffAvailableTimeList> staffAvailableTimeList =
       <StaffAvailableTimeList>[].obs;
 
-  getTime({required String staffId, required String date}) async {
+  getTime(
+      {required String staffId,
+      required String date,
+      int? durationMinutes,
+      String? excludeBookingId}) async {
     setRxRequestStatus(Status.loading);
     refresh();
-    var response =
-        await ApiClient.getData(ApiUrl.getAvailableTime(staffId, date));
+    var response = await ApiClient.getData(ApiUrl.getAvailableTime(
+        staffId, date,
+        durationMinutes: durationMinutes, excludeBookingId: excludeBookingId));
 
     if (response.statusCode == 200) {
       staffAvailableTimeList.value = StaffAvailableTimeList.parseRawData(response.body["data"]);

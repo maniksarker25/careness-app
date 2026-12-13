@@ -42,6 +42,9 @@ class SingleShopData {
   String? shopGenderCategory;
   String? shopName;
   String? address;
+  // salon owner (contract partner shown in the checkout, Art. 246a EGBGB)
+  String? ownerFirstName;
+  String? ownerLastName;
   List<Category>? categories;
   BusinessHour? businessHour;
   // full week of opening hours, Monday first (sorted by the backend)
@@ -58,6 +61,8 @@ class SingleShopData {
     this.shopGenderCategory,
     this.shopName,
     this.address,
+    this.ownerFirstName,
+    this.ownerLastName,
     this.categories,
     this.businessHour,
     this.businessHours,
@@ -84,6 +89,8 @@ class SingleShopData {
             : ShopCategoryId.fromJson(json["shopCategoryId"]),
         shopGenderCategory: json["shopGenderCategory"],
         shopName: json["shopName"],
+        ownerFirstName: json["firstName"],
+        ownerLastName: json["lastName"],
         // Extract address from root or embedded location object to prevent missing address in salon view
         address: json["address"] ??
             json["shopAddress"] ??

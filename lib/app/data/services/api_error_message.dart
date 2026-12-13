@@ -24,6 +24,8 @@ class ApiErrorMessage {
     'RESCHEDULE_INVALID_SLOT': 'Please choose a valid date and time.',
     'BOOKING_OUTSIDE_BUSINESS_HOURS':
         'The salon is closed at the selected time.',
+    'BOOKING_SLOT_BLOCKED':
+        'This time slot is no longer available. Please choose another time.',
     'BOOKING_REQUEST_PENDING':
         'A change request for this booking is already pending.',
     'BOOKING_NO_PENDING_REQUEST': 'There is no open request for this booking.',

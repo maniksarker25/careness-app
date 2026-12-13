@@ -831,7 +831,15 @@ class _BookingDetailsState extends State<BookingDetails> {
                                       arguments: [
                                         bookingId,
                                         staffId,
-                                        booking.startTime
+                                        booking.startTime,
+                                        booking.totalDuration ??
+                                            (booking.startTime != null &&
+                                                    booking.endTime != null
+                                                ? booking.endTime!
+                                                    .difference(
+                                                        booking.startTime!)
+                                                    .inMinutes
+                                                : 0),
                                       ]);
                                   // show the new request state right away
                                   bookingController.getSingleBooking(

@@ -27,6 +27,8 @@ class UserSummeryScreen extends StatelessWidget {
       Get.find<UserShopBookingController>();
   // tracks whether the user accepted the terms and conditions on this summary screen
   final RxBool isTermsAgreed = false.obs;
+  // § 356 (5) BGB withdrawal declaration (CR-05), unticked by default
+  final RxBool isWithdrawalWaived = false.obs;
   // highlights the consent box after a tap on the disabled booking button
   final RxBool showTermsError = false.obs;
   final GlobalKey _termsKey = GlobalKey();
@@ -88,6 +90,18 @@ class UserSummeryScreen extends StatelessWidget {
             120;
       }
     } catch (_) {}
+
+    // the withdrawal declaration is needed when the appointment lies inside
+    // the 14-day withdrawal period (practically every booking)
+    bool insideWithdrawalPeriod = true;
+    if (parsedDate != null) {
+      final today = DateConverter.toSalonTime(DateTime.now());
+      insideWithdrawalPeriod = parsedDate
+              .difference(DateTime(today.year, today.month, today.day))
+              .inDays <
+          14;
+    }
+    userShopBookingController.loadCheckoutLegalTexts();
 
     final formattedDate = parsedDate != null
         ? DateFormat('EEEE, dd. MMMM yyyy', locale).format(parsedDate)
@@ -161,7 +175,16 @@ class UserSummeryScreen extends StatelessWidget {
             showPaymentError.value && selectedPayment.value == null;
         final bool isSubmitting = userShopBookingController.isSelfBooking.value ||
             userShopBookingController.isStripeBooking.value;
-        final bool canBook = isTermsAgreed.value && selectedPayment.value != null;
+        final bool needsWaiver = insideWithdrawalPeriod;
+        final bool canBook = isTermsAgreed.value &&
+            selectedPayment.value != null &&
+            (!needsWaiver || isWithdrawalWaived.value);
+        final String withdrawalNotice =
+            userShopBookingController.withdrawalNotice.value;
+        final shop = savedController.singleShopData.value;
+        final String ownerName = [shop.ownerFirstName, shop.ownerLastName]
+            .where((p) => p != null && p.trim().isNotEmpty)
+            .join(' ');
         final String compactServices =
             selectedServices.map((s) => s.serviceName ?? "").join(", ");
         final String compactTime = (time != null && time.trim().isNotEmpty)
@@ -188,6 +211,62 @@ class UserSummeryScreen extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   fontSize: 20,
                   textAlign: TextAlign.start,
+                ),
+                SizedBox(height: 16.h),
+
+                /// Contract partner: the salon, Carenes only brokers (Art. 246a EGBGB)
+                _card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomText(
+                        text: "Your contract partner".tr,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.bodyGrayMedium,
+                        textAlign: TextAlign.start,
+                      ),
+                      SizedBox(height: 2.h),
+                      CustomText(
+                        text: shop.shopName ?? "",
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.black,
+                        textAlign: TextAlign.start,
+                        maxLines: 2,
+                      ),
+                      if ((shop.address ?? "").trim().isNotEmpty) ...[
+                        SizedBox(height: 4.h),
+                        CustomText(
+                          text: shop.address!.trim(),
+                          fontSize: 13,
+                          color: AppColors.black,
+                          textAlign: TextAlign.start,
+                          maxLines: 3,
+                        ),
+                      ],
+                      if (ownerName.isNotEmpty) ...[
+                        SizedBox(height: 2.h),
+                        CustomText(
+                          text: "Owner: @name".trParams({'name': ownerName}),
+                          fontSize: 13,
+                          color: AppColors.black,
+                          textAlign: TextAlign.start,
+                          maxLines: 2,
+                        ),
+                      ],
+                      SizedBox(height: 6.h),
+                      CustomText(
+                        text:
+                            "Carenes brokers this booking and does not itself become a contract partner."
+                                .tr,
+                        fontSize: 12,
+                        color: AppColors.bodyGrayMedium,
+                        textAlign: TextAlign.start,
+                        maxLines: 3,
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(height: 16.h),
 
@@ -492,7 +571,7 @@ class UserSummeryScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 CustomText(
-                                  text: "Total (incl. VAT)".tr,
+                                  text: "Total price".tr,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.primaryColor,
@@ -515,6 +594,16 @@ class UserSummeryScreen extends StatelessWidget {
                               color: AppColors.primaryColor,
                             ),
                           ],
+                        ),
+                        SizedBox(height: 4.h),
+                        CustomText(
+                          text:
+                              "incl. 19 % VAT. No further costs are incurred."
+                                  .tr,
+                          fontSize: 12,
+                          color: AppColors.bodyGrayMedium,
+                          textAlign: TextAlign.start,
+                          maxLines: 2,
                         ),
                       ],
                     ),
@@ -568,6 +657,33 @@ class UserSummeryScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    SizedBox(height: 16.h),
+
+                    // cancellation rule of this booking (CR-03)
+                    _notice(
+                      heading: "Cancellation and changes".tr,
+                      text: selectedPayment.value == 'shop'
+                          ? "You can cancel this appointment free of charge at any time. Rescheduling is possible up to 2 hours before the start."
+                              .tr
+                          : selectedPayment.value == 'online'
+                              ? "Cancellation and rescheduling are possible up to 2 hours before the start."
+                                  .tr
+                              : "Pay at the salon: free cancellation at any time. Online payment: cancellation up to 2 hours before the start. Rescheduling is possible up to 2 hours before the start."
+                                  .tr,
+                      background: const Color(0xFFFFF8E1),
+                      border: const Color(0xFFFFE082),
+                    ),
+
+                    // withdrawal notice supplied by the client; hidden until available
+                    if (withdrawalNotice.isNotEmpty) ...[
+                      SizedBox(height: 12.h),
+                      _notice(
+                        heading: "Right of withdrawal".tr,
+                        text: withdrawalNotice,
+                        background: const Color(0xFFF6F7F7),
+                        border: Colors.grey[300]!,
+                      ),
+                    ],
                     SizedBox(height: 16.h),
                   ],
                 ),
@@ -646,7 +762,7 @@ class UserSummeryScreen extends StatelessWidget {
                               color: AppColors.primaryColor,
                             ),
                             CustomText(
-                              text: "Total (incl. VAT)".tr,
+                              text: "Total price".tr,
                               fontSize: 11,
                               fontWeight: FontWeight.w400,
                               color: AppColors.bodyGrayMedium,
@@ -655,7 +771,54 @@ class UserSummeryScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    SizedBox(height: 2.h),
+                    CustomText(
+                      text: "incl. 19 % VAT. No further costs are incurred.".tr,
+                      fontSize: 11,
+                      color: AppColors.bodyGrayMedium,
+                      textAlign: TextAlign.start,
+                      maxLines: 2,
+                    ),
                     SizedBox(height: 8.h),
+
+                    // § 356 (5) BGB declaration, only while the appointment is
+                    // inside the withdrawal period; both payment methods (CR-05)
+                    if (needsWaiver) ...[
+                      _consentBox(
+                        value: isWithdrawalWaived.value,
+                        highlight:
+                            showTermsError.value && !isWithdrawalWaived.value,
+                        onChanged: (v) => isWithdrawalWaived.value = v,
+                        text: TextSpan(
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: AppColors.black,
+                            height: 1.3,
+                          ),
+                          children: [
+                            TextSpan(
+                                text:
+                                    "I expressly request that the salon begins the service before the withdrawal period ends. I am aware that my right of withdrawal expires once the service has been fully performed."
+                                        .tr),
+                            if (withdrawalNotice.isNotEmpty) ...[
+                              const TextSpan(text: " "),
+                              TextSpan(
+                                text: "More".tr,
+                                style: const TextStyle(
+                                  color: AppColors.primaryColor,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => _showWithdrawalNotice(
+                                      withdrawalNotice),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                    ],
 
                     // terms and conditions consent linking to the full terms screen
                     Container(
@@ -782,7 +945,16 @@ class UserSummeryScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // block booking until terms are explicitly accepted
+                                // block booking until both declarations are ticked
+                                if (needsWaiver && !isWithdrawalWaived.value) {
+                                  showTermsError.value = true;
+                                  toastMessage(
+                                    message:
+                                        "Please confirm the declaration on the right of withdrawal."
+                                            .tr,
+                                  );
+                                  return;
+                                }
                                 if (!isTermsAgreed.value) {
                                   showTermsError.value = true;
                                   toastMessage(
@@ -798,6 +970,8 @@ class UserSummeryScreen extends StatelessWidget {
                                     .hasAcceptedTerms.value = true;
                                 userShopBookingController
                                     .acceptedTermsVersion = _termsVersion();
+                                userShopBookingController.hasWaivedWithdrawal =
+                                    needsWaiver && isWithdrawalWaived.value;
 
                                 // Set booking preview data for confirmation dialog
                                 userShopBookingController
@@ -834,6 +1008,127 @@ class UserSummeryScreen extends StatelessWidget {
           ],
         );
       }),
+    );
+  }
+
+  Widget _card({required Widget child}) => Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: child,
+      );
+
+  Widget _notice({
+    required String heading,
+    required String text,
+    required Color background,
+    required Color border,
+  }) =>
+      Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomText(
+              text: heading,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.black,
+              textAlign: TextAlign.start,
+            ),
+            SizedBox(height: 4.h),
+            CustomText(
+              text: text,
+              fontSize: 12,
+              color: AppColors.black,
+              textAlign: TextAlign.start,
+              maxLines: 40,
+            ),
+          ],
+        ),
+      );
+
+  Widget _consentBox({
+    required bool value,
+    required bool highlight,
+    required ValueChanged<bool> onChanged,
+    required TextSpan text,
+  }) =>
+      Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: highlight ? Colors.red : Colors.grey[200]!,
+            width: highlight ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Checkbox(
+              value: value,
+              checkColor: AppColors.white,
+              activeColor: AppColors.primaryColor,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+              onChanged: (v) => onChanged(v ?? false),
+            ),
+            SizedBox(width: 4.w),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: 6.h),
+                child: Text.rich(text),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  void _showWithdrawalNotice(String text) {
+    Get.bottomSheet(
+      SafeArea(
+        child: Container(
+          padding: EdgeInsets.all(16.w),
+          constraints: BoxConstraints(maxHeight: Get.height * 0.8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CustomText(
+                text: "Right of withdrawal".tr,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.black,
+              ),
+              SizedBox(height: 12.h),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(text,
+                      style: TextStyle(fontSize: 13.sp, height: 1.4)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      isScrollControlled: true,
     );
   }
 

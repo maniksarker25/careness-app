@@ -90,11 +90,21 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                 return;
               }
               var data = profileController.profileData.value.id;
+              // total duration: only start times where it all fits are offered
+              int durationMinutes = 0;
+              for (final category in ownerServiceController.myServiceList) {
+                for (final service in category.services ?? []) {
+                  if (selectedServiceIds.contains(service.id)) {
+                    durationMinutes += (service.durationMinutes ?? 0) as int;
+                  }
+                }
+              }
               Get.toNamed(
                 AppRoute.staffSchedule,
                 arguments: {
                   "selectedServiceIds": selectedServiceIds,
                   "data": data,
+                  "durationMinutes": durationMinutes,
                 },
               );
             },

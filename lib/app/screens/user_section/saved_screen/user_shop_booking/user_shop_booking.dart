@@ -197,11 +197,25 @@ class _UserShopBookingState extends State<UserShopBooking> {
                 return;
               }
 
+              // total duration of the chosen services: the slot list only
+              // offers start times where all of them fit (CR-01)
+              int durationMinutes = 0;
+              for (final category
+                  in savedController.singleShopData.value.categories ?? []) {
+                for (final service in category.services ?? []) {
+                  if (savedController.selectedServiceIds
+                      .contains(service.id)) {
+                    durationMinutes += (service.durationMinutes ?? 0) as int;
+                  }
+                }
+              }
+
               Get.toNamed(
                 AppRoute.userStaffSchedule,
                 arguments: {
                   "selectedServiceIds": savedController.selectedServiceIds,
                   "data": shopId,
+                  "durationMinutes": durationMinutes,
                 },
               );
             },

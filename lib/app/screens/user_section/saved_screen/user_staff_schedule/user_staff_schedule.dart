@@ -9,6 +9,7 @@ import 'package:carenes/app/global/widgets/custom_loader/custom_loader.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/global/widgets/genarel_error/genarel_error.dart';
 import 'package:carenes/app/global/widgets/no_internet_screen/no_internet_screen.dart';
+import 'package:carenes/app/global/widgets/slot_picker/slot_picker.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/self_booking/staff_schedule/inner_widgets/staff_card.dart';
 import 'package:carenes/app/utils/app_colors.dart';
@@ -39,6 +40,8 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
   final RxBool isFetchingTimes = false.obs;
   String shopId = "";
   List<String> selectedServiceIds = [];
+  // total duration of the chosen services (0 = unknown -> one slot)
+  int durationMinutes = 0;
 
   // checks whether a time slot is in the past relative to the selected date
   bool isPastSlot(String? timeStr, DateTime? date) {
@@ -77,6 +80,8 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
       if (rawServiceIds is List) {
         selectedServiceIds = rawServiceIds.map((e) => e.toString()).toList();
       }
+      final dynamic rawDuration = arguments["durationMinutes"];
+      if (rawDuration is int) durationMinutes = rawDuration;
       // sync selected services to the booking controller once without duplicate accumulation
       userShopBookingController.serviceList.assignAll(selectedServiceIds);
     } else {
@@ -108,6 +113,7 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
         isFetchingDates.value = true;
         await userShopBookingController.getAvailableDate(
           staffId: selectedStaffId!,
+          durationMinutes: durationMinutes,
         );
         isFetchingDates.value = false;
 
@@ -151,7 +157,8 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
       final String prevDateStr =
           userShopBookingController.dateController.text.trim();
 
-      await userShopBookingController.getAvailableDate(staffId: staffId);
+      await userShopBookingController.getAvailableDate(
+          staffId: staffId, durationMinutes: durationMinutes);
       isFetchingDates.value = false;
 
       if (!mounted) return;
@@ -214,10 +221,28 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
     try {
       isFetchingTimes.value = true;
       userShopBookingController.staffAvailableTimeList.clear();
-      await userShopBookingController.getTime(staffId: staffId, date: date);
+      await userShopBookingController.getTime(
+          staffId: staffId, date: date, durationMinutes: durationMinutes);
     } finally {
       isFetchingTimes.value = false;
     }
+  }
+
+  // pick a bookable day; the time must then be chosen actively
+  void _selectDate(int index) {
+    final dates = userShopBookingController.staffDateList;
+    if (index < 0 || index >= dates.length) return;
+    final data = dates[index];
+    if (data.isAvailable != true || selectedStaffId == null) return;
+    final String newDateStr =
+        DateFormat('yyyy-MM-dd').format(data.date ?? DateTime.now());
+    setState(() {
+      selectedDateIndex = index;
+      selectedTimeIndex = -1;
+      userShopBookingController.dateController.text = newDateStr;
+      userShopBookingController.startTimeController.clear();
+    });
+    _fetchTimes(selectedStaffId!, newDateStr, data.date);
   }
 
   // build widget tree for user staff and schedule selection
@@ -231,7 +256,6 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
       );
     }
 
-    final String locale = Get.locale?.toString() ?? 'de_DE';
 
     // total usable width after screen padding (16px × 2 sides)
     final double screenWidth = MediaQuery.of(context).size.width - 32;
@@ -270,6 +294,13 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
         ),
         child: CustomButton(
           isRadius: true,
+          // grey until a time has actively been chosen
+          fillColor: selectedTimeIndex >= 0
+              ? AppColors.primaryColor
+              : Colors.grey.shade400,
+          borderColor: selectedTimeIndex >= 0
+              ? AppColors.primaryColor
+              : Colors.grey.shade400,
           onTap: () {
             if (selectedStaffId == null) {
               toastMessage(message: "Please select a staff member.".tr);
@@ -435,155 +466,10 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
                         );
                       }
 
-                      // horizontal scrollable date strip: compact, sleek and thumb-friendly
-                      return SizedBox(
-                        height: 86.h,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount:
-                              userShopBookingController.staffDateList.length,
-                          separatorBuilder: (context, _) =>
-                              SizedBox(width: 8.w),
-                          itemBuilder: (context, index) {
-                            final data =
-                                userShopBookingController.staffDateList[index];
-                            final isSelected = selectedDateIndex == index;
-
-                            final now = DateConverter.toSalonTime(DateTime.now());
-                            final isToday = data.date != null &&
-                                data.date!.year == now.year &&
-                                data.date!.month == now.month &&
-                                data.date!.day == now.day;
-
-                            return GestureDetector(
-                              onTap: () {
-                                if (data.isAvailable == true) {
-                                  final String newDateStr =
-                                      DateFormat('yyyy-MM-dd')
-                                          .format(data.date ?? DateTime.now());
-                                  setState(() {
-                                    selectedDateIndex = index;
-                                    selectedTimeIndex = -1;
-                                    userShopBookingController
-                                        .dateController.text = newDateStr;
-                                    userShopBookingController
-                                        .startTimeController
-                                        .clear();
-                                  });
-
-                                  // fetch times for the selected date
-                                  _fetchTimes(
-                                    selectedStaffId!,
-                                    newDateStr,
-                                    data.date,
-                                  );
-                                }
-                              },
-                              child: Container(
-                                width: 68.w,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 6.w,
-                                  vertical: 6.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: data.isAvailable == true
-                                      ? (isSelected
-                                          ? AppColors.primaryColor
-                                          : (isToday
-                                              ? AppColors.primaryColor
-                                                  .withValues(alpha: 0.08)
-                                              : AppColors.white))
-                                      : Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(14.r),
-                                  border: Border.all(
-                                    color: data.isAvailable == false
-                                        ? Colors.grey.shade300
-                                        : (isSelected
-                                            ? AppColors.primaryColor
-                                            : (isToday
-                                                ? AppColors.primaryColor
-                                                    .withValues(alpha: 0.4)
-                                                : AppColors.gray10)),
-                                    width: isSelected ? 1.8 : 1.0,
-                                  ),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: AppColors.primaryColor
-                                                .withValues(alpha: 0.25),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    // day name
-                                    CustomText(
-                                      text: DateFormat('EEE', locale)
-                                          .format(data.date ?? DateTime.now()),
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12,
-                                      color: data.isAvailable == true
-                                          ? (isSelected
-                                              ? AppColors.white
-                                              : Colors.grey.shade600)
-                                          : Colors.grey.shade400,
-                                    ),
-                                    SizedBox(height: 3.h),
-                                    // day number
-                                    CustomText(
-                                      text: DateFormat('dd', locale)
-                                          .format(data.date ?? DateTime.now()),
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 18,
-                                      color: data.isAvailable == true
-                                          ? (isSelected
-                                              ? AppColors.white
-                                              : AppColors.black)
-                                          : Colors.grey.shade400,
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    if (data.isAvailable == false)
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 4.w,
-                                          vertical: 1.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey.shade300,
-                                          borderRadius:
-                                              BorderRadius.circular(8.r),
-                                        ),
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: CustomText(
-                                            text: 'Booked'.tr,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.black54,
-                                          ),
-                                        ),
-                                      )
-                                    else
-                                      CustomText(
-                                        text: DateFormat('MMM', locale).format(
-                                            data.date ?? DateTime.now()),
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 11,
-                                        color: isSelected
-                                            ? AppColors.white
-                                            : Colors.grey.shade500,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                      return SlotDateStrip(
+                        dates: userShopBookingController.staffDateList,
+                        selectedIndex: selectedDateIndex,
+                        onSelect: _selectDate,
                       );
                     }),
 
@@ -606,143 +492,39 @@ class _UserStaffScheduleState extends State<UserStaffSchedule> {
                         );
                       }
 
-                      if (userShopBookingController
-                          .staffAvailableTimeList.isEmpty) {
-                        return Center(
-                          child: CustomText(
-                            text: "No available times.".tr,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.black,
-                          ),
-                        );
-                      }
+                      if (selectedDateIndex < 0) return const SizedBox.shrink();
 
-                      final selectedDate = (selectedDateIndex >= 0 &&
-                              selectedDateIndex <
-                                  userShopBookingController
-                                      .staffDateList.length)
-                          ? userShopBookingController
-                              .staffDateList[selectedDateIndex].date
+                      final dates = userShopBookingController.staffDateList;
+                      final selectedDate = selectedDateIndex < dates.length
+                          ? dates[selectedDateIndex].date
                           : null;
+                      // only free start times are offered (CR-01)
+                      final freeTimes = userShopBookingController
+                          .staffAvailableTimeList
+                          .where((t) =>
+                              t.isBooked == false &&
+                              !isPastSlot(t.time, selectedDate))
+                          .map((t) => slotLabel(t.time))
+                          .toList();
+                      final nextIdx =
+                          nextAvailableDateIndex(dates, selectedDateIndex);
 
-                      // time chips fill row by row (left to right, then next row)
-                      final int slotCount = userShopBookingController
-                          .staffAvailableTimeList.length;
-
-                      return GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 2.w,
-                              vertical: 2.h,
-                            ),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 4,
-                              crossAxisSpacing: 8.w,
-                              mainAxisSpacing: 8.h,
-                              mainAxisExtent: 52.h,
-                            ),
-                            itemCount: slotCount,
-                          itemBuilder: (context, index) {
-                            final data = userShopBookingController
-                                .staffAvailableTimeList[index];
-                            final isSelected = selectedTimeIndex == index;
-                            final isPast = isPastSlot(data.time, selectedDate);
-                            final isAvailable =
-                                (data.isBooked == false) && !isPast;
-
-                            final String displayTime =
-                                data.time != null && data.time!.contains(':')
-                                    ? data.time!.split(':').take(2).join(':')
-                                    : data.time ?? "";
-
-                            return GestureDetector(
-                              onTap: () {
-                                if (!isAvailable) return;
-                                if (selectedDateIndex == -1) {
-                                  toastMessage(
-                                      message:
-                                          "Please select a date first.".tr);
-                                  return;
-                                }
-                                setState(() {
-                                  selectedTimeIndex = index;
-                                  userShopBookingController.startTimeController
-                                      .text = data.time ?? "";
-                                });
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 6.w,
-                                  vertical: 4.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isAvailable
-                                      ? (isSelected
-                                          ? AppColors.primaryColor
-                                          : AppColors.white)
-                                      : Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  border: Border.all(
-                                    color: isAvailable
-                                        ? (isSelected
-                                            ? AppColors.primaryColor
-                                            : AppColors.gray10)
-                                        : Colors.grey.shade300,
-                                    width: isSelected ? 1.5 : 1.0,
-                                  ),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: AppColors.primaryColor
-                                                .withValues(alpha: 0.25),
-                                            blurRadius: 5,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CustomText(
-                                      text: displayTime,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                      color: isAvailable
-                                          ? (isSelected
-                                              ? AppColors.white
-                                              : AppColors.black)
-                                          : Colors.grey.shade400,
-                                    ),
-                                    if (!isAvailable) ...[
-                                      SizedBox(height: 2.h),
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 5.w,
-                                          vertical: 1.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey.shade300,
-                                          borderRadius:
-                                              BorderRadius.circular(8.r),
-                                        ),
-                                        child: CustomText(
-                                          text: isPast ? 'Past'.tr : 'Booked'.tr,
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.black54,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                      return FreeSlotGrid(
+                        freeTimes: freeTimes,
+                        selectedTime: selectedTimeIndex >= 0
+                            ? userShopBookingController.startTimeController.text
+                            : null,
+                        onSelect: (time) {
+                          setState(() {
+                            selectedTimeIndex = 0;
+                            userShopBookingController.startTimeController
+                                .text = time;
+                          });
+                        },
+                        nextFreeDate:
+                            nextIdx == null ? null : dates[nextIdx].date,
+                        onNextFreeDate:
+                            nextIdx == null ? null : () => _selectDate(nextIdx),
                       );
                   }),
                   ],
