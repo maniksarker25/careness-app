@@ -113,7 +113,10 @@ class OwnerHomeController extends GetxController {
   ///: <<<<<<=== N-02: mark a pay-at-salon booking as cancelled ===>>>>>>>
   RxBool isMarkCanceled = false.obs;
 
-  Future<bool> markBookingCanceled(
+  /// Returns null on failure; otherwise which channels informed a walk-in
+  /// customer (`email`, `sms`; both false for account customers, who get
+  /// push + e-mail anyway).
+  Future<Map<String, bool>?> markBookingCanceled(
       {required String bookingId, String? reason}) async {
     isMarkCanceled.value = true;
     try {
@@ -124,7 +127,12 @@ class OwnerHomeController extends GetxController {
           ApiUrl.markBookingCanceled(bookingId), jsonEncode(body));
       if (response.statusCode == 200) {
         toastMessage(message: "The appointment was marked as cancelled.".tr);
-        return true;
+        final data = response.body is Map ? response.body["data"] : null;
+        final notified = data is Map ? data["walkInNotified"] : null;
+        return {
+          "email": notified is Map && notified["email"] == true,
+          "sms": notified is Map && notified["sms"] == true,
+        };
       }
       if (response.statusCode == 400 || response.statusCode == 409) {
         toastMessage(message: ApiErrorMessage.from(response));
@@ -136,7 +144,7 @@ class OwnerHomeController extends GetxController {
     } finally {
       isMarkCanceled.value = false;
     }
-    return false;
+    return null;
   }
 
   ///: <<<<<<=== N-01: refunds of online bookings ===>>>>>>>

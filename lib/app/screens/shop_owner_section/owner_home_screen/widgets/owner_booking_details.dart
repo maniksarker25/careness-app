@@ -31,6 +31,7 @@ class BookingBottomShet extends StatelessWidget {
   // walk-in customer details on self-bookings (entered by the shop)
   final String? walkInCustomerName;
   final String? walkInCustomerPhone;
+  final String? walkInCustomerEmail;
   final PendingRequest? pendingRequest;
   final int customerNoShows;
   final int customerShortNoticeCancellations;
@@ -52,6 +53,7 @@ class BookingBottomShet extends StatelessWidget {
     this.customerInfo,
     this.walkInCustomerName,
     this.walkInCustomerPhone,
+    this.walkInCustomerEmail,
     this.customerNoShows = 0,
     this.customerShortNoticeCancellations = 0,
     this.pendingRequest,
@@ -65,19 +67,52 @@ class BookingBottomShet extends StatelessWidget {
 
   // N-02: optional reason, then the booking is cancelled at once (no money
   // passed through the platform) and the customer is informed
+  bool get _hasWalkInPhone => walkInCustomerPhone?.trim().isNotEmpty ?? false;
+  bool get _hasWalkInEmail => walkInCustomerEmail?.trim().isNotEmpty ?? false;
+
   Future<void> _confirmMarkCanceled() async {
     final reason = TextEditingController();
+    final isWalkIn = customerId.isEmpty;
+    // Q7b: walk-in without any contact data → required warning (verbatim)
+    final noContact = isWalkIn && !_hasWalkInPhone && !_hasWalkInEmail;
     final confirmed = await Get.dialog<bool>(AlertDialog(
       title: Text("Mark as cancelled".tr),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(customerId.isEmpty
-              ? "The appointment will be cancelled and the time slot becomes free again."
+          Text(!isWalkIn
+              ? "The appointment will be cancelled and the customer will be informed. The time slot becomes free again."
                   .tr
-              : "The appointment will be cancelled and the customer will be informed. The time slot becomes free again."
-                  .tr),
+              : _hasWalkInEmail
+                  ? "The appointment will be cancelled and the customer will be informed by e-mail. The time slot becomes free again."
+                      .tr
+                  : "The appointment will be cancelled and the time slot becomes free again."
+                      .tr),
+          if (noContact) ...[
+            SizedBox(height: 10.h),
+            Container(
+              padding: EdgeInsets.all(10.w),
+              decoration: BoxDecoration(
+                color: Colors.orange.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: Colors.orange.withOpacity(0.4)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.warning_amber_rounded,
+                      color: Colors.orange[800], size: 18.r),
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: Text("walkin_no_contact_warning".tr,
+                        style: TextStyle(
+                            color: Colors.orange[900], fontSize: 13.sp)),
+                  ),
+                ],
+              ),
+            ),
+          ],
           SizedBox(height: 8.h),
           TextField(
             controller: reason,
@@ -99,9 +134,34 @@ class BookingBottomShet extends StatelessWidget {
     final text = reason.text;
     reason.dispose();
     if (confirmed != true) return;
-    final ok = await ownerHomeController.markBookingCanceled(
+    final notified = await ownerHomeController.markBookingCanceled(
         bookingId: id, reason: text);
-    if (ok) (onChanged ?? () => Get.back())();
+    if (notified == null) return;
+    (onChanged ?? () => Get.back())();
+    // walk-in with contact data that could not be reached automatically
+    // (e.g. phone only and no SMS service): the salon has to tell them
+    if (isWalkIn && !noContact && notified["email"] != true &&
+        notified["sms"] != true) {
+      await Get.dialog(AlertDialog(
+        title: Text("Please inform the customer".tr),
+        content: Text(_hasWalkInPhone
+            ? "The customer could not be notified automatically. Please call them: @phone"
+                .trParams({'phone': walkInCustomerPhone!.trim()})
+            : "The customer could not be notified automatically. Please inform them yourself."
+                .tr),
+        actions: [
+          if (_hasWalkInPhone)
+            TextButton(
+              onPressed: () {
+                Get.back();
+                _callPhone(walkInCustomerPhone!);
+              },
+              child: Text("Call".tr),
+            ),
+          TextButton(onPressed: () => Get.back(), child: Text("OK".tr)),
+        ],
+      ));
+    }
   }
 
   final OwnerHomeController ownerHomeController =

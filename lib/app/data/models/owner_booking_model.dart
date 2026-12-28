@@ -117,6 +117,7 @@ class Result {
   // walk-in customer entered by the shop on a self-booking (no customer account)
   String? walkInCustomerName;
   String? walkInCustomerPhone;
+  String? walkInCustomerEmail;
   PendingRequest? pendingRequest;
   String? displayStatus;
   // this customer's no-shows / short-notice cancellations at this salon
@@ -144,6 +145,7 @@ class Result {
     this.v,
     this.walkInCustomerName,
     this.walkInCustomerPhone,
+    this.walkInCustomerEmail,
     this.noShows = 0,
     this.shortNoticeCancellations = 0,
     this.isNoShow = false,
@@ -197,6 +199,7 @@ class Result {
       v: json["__v"],
       walkInCustomerName: json["walkInCustomerName"],
       walkInCustomerPhone: json["walkInCustomerPhone"],
+      walkInCustomerEmail: json["walkInCustomerEmail"],
       pendingRequest: PendingRequest.fromJson(json["pendingRequest"]),
       displayStatus: json["displayStatus"]?.toString(),
       noShows: (json["customerStats"]?["noShows"] as num?)?.toInt() ?? 0,

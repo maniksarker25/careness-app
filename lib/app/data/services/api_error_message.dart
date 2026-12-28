@@ -20,6 +20,8 @@ class ApiErrorMessage {
         'The payment is being updated. Please try again in a moment.',
     'BOOKING_PAYMENT_MISSING':
         'The payment for this booking could not be found. Please contact support.',
+    'BOOKING_INVALID_EMAIL':
+        'Please enter a valid e-mail address for the customer.',
     'BOOKING_MARK_CANCELED_NOT_ALLOWED':
         'Only booked pay-at-salon appointments can be marked as cancelled.',
     'BOOKING_ALREADY_STARTED': 'This appointment has already started.',

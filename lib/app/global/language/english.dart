@@ -907,4 +907,13 @@ Map<String, String> english = {
   "The payment is being updated. Please try again in a moment.": "The payment is being updated. Please try again in a moment.",
   "The payment for this booking could not be found. Please contact support.": "The payment for this booking could not be found. Please contact support.",
   "Only booked pay-at-salon appointments can be marked as cancelled.": "Only booked pay-at-salon appointments can be marked as cancelled.",
+  "walkin_no_contact_warning": "There are no contact details for this booking. The customer cannot be notified through the app. Please inform them yourself.",
+  "The appointment will be cancelled and the customer will be informed by e-mail. The time slot becomes free again.": "The appointment will be cancelled and the customer will be informed by e-mail. The time slot becomes free again.",
+  "Please inform the customer": "Please inform the customer",
+  "The customer could not be notified automatically. Please call them: @phone": "The customer could not be notified automatically. Please call them: @phone",
+  "The customer could not be notified automatically. Please inform them yourself.": "The customer could not be notified automatically. Please inform them yourself.",
+  "Call": "Call",
+  "E-mail (optional)": "E-mail (optional)",
+  "For a notice if the appointment is cancelled": "For a notice if the appointment is cancelled",
+  "Please enter a valid e-mail address for the customer.": "Please enter a valid e-mail address for the customer.",
 };

@@ -21,6 +21,8 @@ class SelfBookingController extends GetxController {
   // walk-in customer attribution controllers
   final customerNameController = TextEditingController();
   final customerPhoneController = TextEditingController();
+  // optional: lets the salon send a cancellation e-mail later (Q7b)
+  final customerEmailController = TextEditingController();
   final customerNotesController = TextEditingController();
 
   RxBool isSelfBooking = false.obs;
@@ -31,6 +33,7 @@ class SelfBookingController extends GetxController {
     startTimeController.dispose();
     customerNameController.dispose();
     customerPhoneController.dispose();
+    customerEmailController.dispose();
     customerNotesController.dispose();
     super.onClose();
   }
@@ -58,6 +61,14 @@ class SelfBookingController extends GetxController {
 
     final customerName = customerNameController.text.trim();
     final customerPhone = customerPhoneController.text.trim();
+    final customerEmail = customerEmailController.text.trim();
+    if (customerEmail.isNotEmpty &&
+        !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(customerEmail)) {
+      toastMessage(
+          message: "Please enter a valid e-mail address for the customer.".tr);
+      isSelfBooking.value = false;
+      return;
+    }
     final customerNotes = customerNotesController.text.trim();
 
     // build payload with customer contact info so the appointment is attributed to the walk-in customer
@@ -74,6 +85,7 @@ class SelfBookingController extends GetxController {
       // fields the backend stores on the booking (max 100 / 30 characters)
       if (customerName.isNotEmpty) "walkInCustomerName": customerName,
       if (customerPhone.isNotEmpty) "walkInCustomerPhone": customerPhone,
+      if (customerEmail.isNotEmpty) "walkInCustomerEmail": customerEmail,
       if (customerNotes.isNotEmpty) "note": customerNotes,
     };
 
@@ -95,6 +107,7 @@ class SelfBookingController extends GetxController {
         // clear input fields upon successful booking
         customerNameController.clear();
         customerPhoneController.clear();
+        customerEmailController.clear();
         customerNotesController.clear();
       } else {
         ApiChecker.checkApi(response);

@@ -399,6 +399,21 @@ class SummaryScreen extends StatelessWidget {
                           fieldBorderRadius: 10.r,
                         ),
                         SizedBox(height: 12.h),
+                        _plainLabel("E-mail (optional)".tr),
+                        SizedBox(height: 6.h),
+                        CustomTextField(
+                          textEditingController:
+                              selfBookingController.customerEmailController,
+                          hintText: "For a notice if the appointment is cancelled".tr,
+                          keyboardType: TextInputType.emailAddress,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(254),
+                          ],
+                          fieldBorderColor: Colors.grey[300]!,
+                          fillColor: const Color(0xFFF9FAFB),
+                          fieldBorderRadius: 10.r,
+                        ),
+                        SizedBox(height: 12.h),
                         _plainLabel("Notes".tr),
                         SizedBox(height: 6.h),
                         CustomTextField(

@@ -929,4 +929,13 @@ Map<String, String> german = {
   "The payment is being updated. Please try again in a moment.": "Die Zahlung wird gerade aktualisiert. Bitte versuchen Sie es gleich noch einmal.",
   "The payment for this booking could not be found. Please contact support.": "Die Zahlung zu dieser Buchung wurde nicht gefunden. Bitte wenden Sie sich an den Support.",
   "Only booked pay-at-salon appointments can be marked as cancelled.": "Nur gebuchte Termine mit Zahlung im Salon können als storniert markiert werden.",
+  "walkin_no_contact_warning": "Für diese Buchung liegen keine Kontaktdaten vor. Der Kunde kann über die App nicht benachrichtigt werden. Bitte informieren Sie ihn selbst.",
+  "The appointment will be cancelled and the customer will be informed by e-mail. The time slot becomes free again.": "Der Termin wird storniert und der Kunde wird per E-Mail informiert. Der Zeitraum wird wieder frei.",
+  "Please inform the customer": "Bitte informieren Sie den Kunden",
+  "The customer could not be notified automatically. Please call them: @phone": "Der Kunde konnte nicht automatisch benachrichtigt werden. Bitte rufen Sie ihn an: @phone",
+  "The customer could not be notified automatically. Please inform them yourself.": "Der Kunde konnte nicht automatisch benachrichtigt werden. Bitte informieren Sie ihn selbst.",
+  "Call": "Anrufen",
+  "E-mail (optional)": "E-Mail (optional)",
+  "For a notice if the appointment is cancelled": "Für eine Nachricht, falls der Termin storniert wird",
+  "Please enter a valid e-mail address for the customer.": "Bitte geben Sie eine gültige E-Mail-Adresse für den Kunden ein.",
 };
