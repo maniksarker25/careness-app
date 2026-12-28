@@ -35,24 +35,6 @@ class UserShopBookingController extends GetxController {
   // sent with the booking so the backend can record when the terms were accepted
   RxBool hasAcceptedTerms = false.obs;
   String? acceptedTermsVersion;
-  // § 356 (5) BGB declaration ticked in the checkout (CR-05)
-  bool hasWaivedWithdrawal = false;
-
-  // withdrawal notice supplied by the client (empty = not available yet)
-  final RxString withdrawalNotice = "".obs;
-  bool _legalTextsRequested = false;
-
-  Future<void> loadCheckoutLegalTexts() async {
-    if (_legalTextsRequested) return;
-    _legalTextsRequested = true;
-    final response = await ApiClient.getData(ApiUrl.checkoutLegalTexts);
-    if (response.statusCode == 200 && response.body is Map) {
-      withdrawalNotice.value =
-          (response.body['data']?['withdrawalNotice'] ?? '').toString().trim();
-    } else {
-      _legalTextsRequested = false; // try again next time
-    }
-  }
 
   // Reads the acceptance once and clears it, so every booking needs a fresh
   // tick on the summary screen.
@@ -62,12 +44,10 @@ class UserShopBookingController extends GetxController {
             "termsAccepted": true,
             if (acceptedTermsVersion != null)
               "termsVersion": acceptedTermsVersion,
-            if (hasWaivedWithdrawal) "withdrawalWaiver": true,
           }
         : <String, dynamic>{};
     hasAcceptedTerms.value = false;
     acceptedTermsVersion = null;
-    hasWaivedWithdrawal = false;
     return fields;
   }
 

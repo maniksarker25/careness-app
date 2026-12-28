@@ -236,7 +236,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                     Expanded(
                       child: CustomText(
                         text:
-                            "Appointments can only be rescheduled up to 2 hours before the start time."
+                            "Appointments can only be rescheduled up to 24 hours before the start time."
                                 .tr,
                         fontSize: 12,
                         color: const Color(0xFF5D4037),

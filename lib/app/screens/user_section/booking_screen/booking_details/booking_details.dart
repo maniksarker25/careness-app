@@ -20,6 +20,7 @@ import 'package:carenes/app/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:carenes/app/data/models/booking_payment_info.dart';
 
 class BookingDetails extends StatefulWidget {
   const BookingDetails({super.key});
@@ -85,6 +86,68 @@ class _BookingDetailsState extends State<BookingDetails> {
       coordinates: booking.shopId?.location?.coordinates,
       address: resolved == "Address not available".tr ? null : resolved,
       label: booking.shopId?.shopName,
+    );
+  }
+
+  Widget _refundSummary(BookingPaymentInfo payment) {
+    final succeeded = payment.refunds.where((r) => r.succeeded).toList();
+    final inProgress =
+        payment.refunds.where((r) => !r.succeeded && !r.failed).toList();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: Colors.green.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: Colors.green.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomText(
+              text: "Refund".tr,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColors.black,
+            ),
+            SizedBox(height: 4.h),
+            if (succeeded.isNotEmpty)
+              CustomText(
+                text: "@amount have been refunded to your original payment method."
+                    .trParams({
+                  'amount': DateConverter.formatPrice(
+                      succeeded.fold<double>(0, (sum, r) => sum + r.amount))
+                }),
+                fontSize: 12.sp,
+                color: AppColors.black,
+                textAlign: TextAlign.start,
+                maxLines: 3,
+              ),
+            if (inProgress.isNotEmpty)
+              CustomText(
+                text: "A refund of @amount is being processed.".trParams({
+                  'amount': DateConverter.formatPrice(
+                      inProgress.fold<double>(0, (sum, r) => sum + r.amount))
+                }),
+                fontSize: 12.sp,
+                color: AppColors.black,
+                textAlign: TextAlign.start,
+                maxLines: 3,
+              ),
+            SizedBox(height: 4.h),
+            CustomText(
+              text: "It can take a few business days until the amount appears on your account."
+                  .tr,
+              fontSize: 11.sp,
+              color: AppColors.bodyGrayMedium,
+              textAlign: TextAlign.start,
+              maxLines: 3,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -283,9 +346,10 @@ class _BookingDetailsState extends State<BookingDetails> {
 
             case Status.completed:
               final booking = bookingController.singleBookingData.value;
-              // Customer rules (checked server-side too): pay-at-salon
-              // bookings can be cancelled any time before start, online ones
-              // up to 2 hours before; rescheduling up to 2 hours before.
+              // Customer rules (checked server-side too): free cancellation
+              // and rescheduling up to 24 hours before the start. Later a
+              // cancellation is still possible until the start: online-paid
+              // 50 % refund, pay-at-salon amount owed per T&C.
               final bool isPayOnShop =
                   booking.bookingPaymentType == 'pay-on-shop';
               final int minutesToStart = booking.startTime == null
@@ -293,9 +357,8 @@ class _BookingDetailsState extends State<BookingDetails> {
                   : booking.startTime!.difference(DateTime.now()).inMinutes;
               final bool started =
                   booking.startTime != null && minutesToStart <= 0;
-              final bool withinCutoff = minutesToStart < 120;
-              final bool cancelBlocked =
-                  started || (withinCutoff && !isPayOnShop);
+              final bool withinCutoff = minutesToStart < 24 * 60;
+              final bool cancelBlocked = started;
               final bool rescheduleBlocked = withinCutoff;
               return SingleChildScrollView(
                 child: Column(
@@ -603,10 +666,8 @@ class _BookingDetailsState extends State<BookingDetails> {
                           Expanded(
                             child: CustomText(
                               text: isPayOnShop
-                                  ? "Cancellation & Reschedule Policy: You can cancel this appointment at any time. Rescheduling is possible up to 2 hours before start time."
-                                      .tr
-                                  : "Cancellation & Reschedule Policy: Appointments can be cancelled or rescheduled up to 2 hours before start time."
-                                      .tr,
+                                  ? "policy_pay_on_shop".tr
+                                  : "policy_online".tr,
                               fontSize: 11.sp,
                               color: const Color(0xFF5D4037),
                               textAlign: TextAlign.start,
@@ -616,6 +677,11 @@ class _BookingDetailsState extends State<BookingDetails> {
                         ],
                       ),
                     ),
+
+                    // N-01: refunds the customer received for this booking
+                    if (booking.payment != null &&
+                        booking.payment!.refunds.isNotEmpty)
+                      _refundSummary(booking.payment!),
 
                     /// Selected Services Section
                     Padding(
@@ -777,15 +843,18 @@ class _BookingDetailsState extends State<BookingDetails> {
                                       onTap: () async {
                                         if (cancelBlocked) return;
                                         if (withinCutoff) {
-                                          // pay-at-salon inside 2h: allowed,
-                                          // but recorded for the salon
+                                          // inside 24h: allowed, recorded for
+                                          // the salon; online 50 % refund,
+                                          // pay-at-salon amount owed
                                           final ok = await Get.dialog<bool>(
                                             AlertDialog(
                                               title: Text(
                                                   "Short-notice cancellation"
                                                       .tr),
-                                              content: Text(
-                                                  "Your appointment starts in less than 2 hours. You can still cancel, but the salon will see this as a short-notice cancellation."
+                                              content: Text(isPayOnShop
+                                                  ? "short_notice_cancel_text"
+                                                      .tr
+                                                  : "short_notice_cancel_online_text"
                                                       .tr),
                                               actions: [
                                                 TextButton(
@@ -856,9 +925,9 @@ class _BookingDetailsState extends State<BookingDetails> {
                           padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
                           child: CustomText(
                             text: isPayOnShop
-                                ? "Rescheduling is no longer possible less than 2 hours before the appointment. You can still cancel it."
+                                ? "Rescheduling is no longer possible less than 24 hours before the appointment. You can still cancel it, but the full amount remains owed to the salon."
                                     .tr
-                                : "Changes are no longer possible less than 2 hours before the appointment. Please call the salon."
+                                : "Rescheduling is no longer possible less than 24 hours before the appointment. If you cancel now, 50 % of the amount is refunded."
                                     .tr,
                             fontSize: 12.sp,
                             color: Colors.red,

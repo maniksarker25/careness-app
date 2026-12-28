@@ -40,6 +40,7 @@ class _NotificationSettingsScreenState
         'reviews': 'Review requests'.tr,
         'payouts': 'Payouts'.tr,
         'chat': 'Chat'.tr,
+        'marketing': 'Offers & news'.tr,
       };
 
   @override
@@ -59,19 +60,27 @@ class _NotificationSettingsScreenState
           case Status.error:
             return GeneralErrorScreen(onTap: controller.load);
           case Status.completed:
+            final bool isOwner = controller.prefs.containsKey('payouts');
             return ListView(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               children: [
                 for (final c in controller.visibleCategories)
                   _section(
                     c,
-                    // Owners get their own wording for the shared review key.
-                    c == 'reviews' && controller.prefs.containsKey('payouts')
+                    // Owners get their own wording for the shared keys.
+                    c == 'reviews' && isOwner
                         ? 'New reviews'.tr
-                        : _titles[c] ?? c,
-                    note: c == 'bookings'
-                        ? 'The booking confirmation e-mail is always sent.'.tr
-                        : null,
+                        : c == 'requests' && !isOwner
+                            ? 'Answers to your requests'.tr
+                            : _titles[c] ?? c,
+                    note: c == 'bookings' && !isOwner
+                        ? 'Booking confirmation e-mails and cancellations by the salon are always sent.'
+                            .tr
+                        : c == 'bookings'
+                            ? 'The booking confirmation e-mail is always sent.'.tr
+                            : c == 'marketing'
+                                ? 'Off unless you switch it on.'.tr
+                                : null,
                   ),
               ],
             );

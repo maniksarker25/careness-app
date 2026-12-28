@@ -7,6 +7,7 @@ import 'package:carenes/app/core/app_routes.dart';
 import 'package:carenes/app/data/models/owner_booking_model.dart';
 import 'package:carenes/app/data/models/pending_request.dart';
 import 'package:carenes/app/global/widgets/pending_request/pending_request_panel.dart';
+import 'package:carenes/app/screens/shop_owner_section/owner_home_screen/widgets/owner_payment_panel.dart';
 import 'package:carenes/app/global/widgets/custom_loader/custom_loader.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
@@ -35,6 +36,9 @@ class BookingBottomShet extends StatelessWidget {
   final int customerShortNoticeCancellations;
   // called after a pending request was accepted, declined or withdrawn
   final VoidCallback? onChanged;
+  // booking status ('booked' / 'completed') and payment type ('online' / 'pay-on-shop')
+  final String? status;
+  final String? paymentType;
 
   BookingBottomShet({
     super.key,
@@ -52,7 +56,53 @@ class BookingBottomShet extends StatelessWidget {
     this.customerShortNoticeCancellations = 0,
     this.pendingRequest,
     this.onChanged,
+    this.status,
+    this.paymentType,
   });
+
+  bool get isCompleted => status == 'completed';
+  bool get isPayOnShop => paymentType == 'pay-on-shop';
+
+  // N-02: optional reason, then the booking is cancelled at once (no money
+  // passed through the platform) and the customer is informed
+  Future<void> _confirmMarkCanceled() async {
+    final reason = TextEditingController();
+    final confirmed = await Get.dialog<bool>(AlertDialog(
+      title: Text("Mark as cancelled".tr),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(customerId.isEmpty
+              ? "The appointment will be cancelled and the time slot becomes free again."
+                  .tr
+              : "The appointment will be cancelled and the customer will be informed. The time slot becomes free again."
+                  .tr),
+          SizedBox(height: 8.h),
+          TextField(
+            controller: reason,
+            maxLength: 300,
+            decoration: InputDecoration(labelText: "Reason (optional)".tr),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Get.back(result: false), child: Text("Back".tr)),
+        TextButton(
+          onPressed: () => Get.back(result: true),
+          child: Text("Mark as cancelled".tr,
+              style: const TextStyle(color: Colors.red)),
+        ),
+      ],
+    ));
+    final text = reason.text;
+    reason.dispose();
+    if (confirmed != true) return;
+    final ok = await ownerHomeController.markBookingCanceled(
+        bookingId: id, reason: text);
+    if (ok) (onChanged ?? () => Get.back())();
+  }
 
   final OwnerHomeController ownerHomeController =
       Get.find<OwnerHomeController>();
@@ -173,6 +223,10 @@ class BookingBottomShet extends StatelessWidget {
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
               child: Obx(() {
+                // read every flag up front: Obx needs an observable on each
+                // build, also for completed bookings that show no buttons
+                ownerHomeController.isMarkComplete.value;
+                ownerHomeController.isMarkCanceled.value;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -608,6 +662,25 @@ class BookingBottomShet extends StatelessWidget {
 
                     // ═══════ Action Buttons ═══════
 
+                    // completed: no actions, only the payment / refund block
+                    if (isCompleted) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(vertical: 10.h),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: CustomText(
+                          text: "status_done".tr,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.green[700]!,
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      if (!isPayOnShop) OwnerPaymentPanel(bookingId: id),
+                    ] else ...[
                     // mark as complete button (always visible; styled disabled if end time has not arrived)
                     ownerHomeController.isMarkComplete.value
                         ? const Center(child: CustomLoader())
@@ -710,6 +783,24 @@ class BookingBottomShet extends StatelessWidget {
                             ),
                     ),
 
+                    // N-02: pay-at-salon (incl. walk-ins): cancel directly
+                    if (isPayOnShop) ...[
+                      SizedBox(height: 10.h),
+                      ownerHomeController.isMarkCanceled.value
+                          ? const Center(child: CustomLoader())
+                          : SizedBox(
+                              width: double.infinity,
+                              child: _ActionButton(
+                                label: "Mark as cancelled".tr,
+                                icon: Icons.event_busy_outlined,
+                                backgroundColor: Colors.red.withOpacity(0.04),
+                                foregroundColor: Colors.red[700]!,
+                                borderColor: Colors.red.withOpacity(0.15),
+                                onTap: _confirmMarkCanceled,
+                              ),
+                            ),
+                    ],
+
                     if (isEndTimeOver()) ...[
                       SizedBox(height: 8.h),
                       Padding(
@@ -723,6 +814,7 @@ class BookingBottomShet extends StatelessWidget {
                           overflow: TextOverflow.visible,
                         ),
                       ),
+                    ],
                     ],
                   ],
                 );

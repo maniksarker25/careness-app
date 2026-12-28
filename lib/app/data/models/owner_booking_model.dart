@@ -122,6 +122,7 @@ class Result {
   // this customer's no-shows / short-notice cancellations at this salon
   int noShows;
   int shortNoticeCancellations;
+  bool isNoShow;
 
   Result({
     this.id,
@@ -145,6 +146,7 @@ class Result {
     this.walkInCustomerPhone,
     this.noShows = 0,
     this.shortNoticeCancellations = 0,
+    this.isNoShow = false,
     this.pendingRequest,
     this.displayStatus,
   });
@@ -185,6 +187,7 @@ class Result {
       totalPrice: json["totalPrice"]?.toDouble(),
       totalDuration: json["totalDuration"],
       bookingPaymentType: json["paymentType"],
+      isNoShow: json["isNoShow"] == true,
       paymentStatus: json["paymentStatus"],
       shopCategoryId: json["shopCategoryId"],
       createdAt:

@@ -67,8 +67,9 @@ class ApiUrl {
   // static String getShopDateShort(String date) =>
   //     "/booking/get-shop-bookings?startTime=$date";
 
+  // booked + completed bookings of the day (completed: refund window)
   static String getShopDateShort(String date) =>
-      "/booking/get-shop-bookings?startTime=$date&status=booked";
+      "/booking/get-shop-bookings?startTime=$date&limit=100";
 
   //get sales
   static const getSales = "/booking/get-sales-services-data";
@@ -130,7 +131,6 @@ class ApiUrl {
       "/booking/mark-as-complete/$bookingId";
 
   // public: withdrawal notice text for the checkout (empty until supplied)
-  static const String checkoutLegalTexts = "/booking/legal-texts";
 
   static String getAvailableDates(String staffId,
           {int? durationMinutes, String? excludeBookingId}) =>
@@ -156,6 +156,11 @@ class ApiUrl {
       "/booking/get-single-booking/$bookingId";
   static String markNoSHow(String bookingId) =>
       "/booking/mark-no-show/$bookingId";
+  // N-01: salon refund of an online booking within 48h after the appointment
+  static String salonRefund(String bookingId) => "/booking/$bookingId/refunds";
+  // N-02: salon marks a pay-at-salon booking as cancelled
+  static String markBookingCanceled(String bookingId) =>
+      "/booking/$bookingId/mark-canceled";
   static const getShopBookmark = "/shop-bookmark/my-bookmark-shops";
   static String pendingRequest(String bookingId) =>
       "/booking/$bookingId/pending-request";

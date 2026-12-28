@@ -881,6 +881,9 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                           .shortNoticeCancellations,
                                                   pendingRequest:
                                                       booking.pendingRequest,
+                                                  status: booking.status,
+                                                  paymentType: booking
+                                                      .bookingPaymentType,
                                                   onChanged: () {
                                                     Get.back();
                                                     controller.getBookingSort(
@@ -1021,6 +1024,34 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                               ),
                                               SizedBox(height: 10.h),
 
+                                              // completed: refund possible for 48h (online)
+                                              if (booking.status ==
+                                                  'completed') ...[
+                                                Container(
+                                                  padding: EdgeInsets
+                                                      .symmetric(
+                                                          horizontal: 10.w,
+                                                          vertical: 4.h),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.green
+                                                        .withValues(
+                                                            alpha: 0.08),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            8.r),
+                                                  ),
+                                                  child: CustomText(
+                                                    text: booking.isNoShow
+                                                        ? "No-show".tr
+                                                        : "status_done".tr,
+                                                    fontSize: 12,
+                                                    fontWeight:
+                                                        FontWeight.w600,
+                                                    color: Colors.green[700]!,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 8.h),
+                                              ],
                                               // Pending change request (reschedule / cancel)
                                               if (booking.pendingRequest !=
                                                   null) ...[

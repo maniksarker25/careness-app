@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:carenes/app/data/models/booking_payment_info.dart';
 import 'package:carenes/app/data/models/pending_request.dart';
 
 class SingleBookingModel {
@@ -51,6 +52,8 @@ class SingleBookingData {
   String? address;
   PendingRequest? pendingRequest;
   String? displayStatus;
+  // refunds / refund window / payout of online bookings (null for pay at salon)
+  BookingPaymentInfo? payment;
   DateTime? createdAt;
   DateTime? updatedAt;
   int? v;
@@ -72,6 +75,7 @@ class SingleBookingData {
     this.address,
     this.pendingRequest,
     this.displayStatus,
+    this.payment,
     this.createdAt,
     this.updatedAt,
     this.v,
@@ -112,6 +116,7 @@ class SingleBookingData {
             (json["shopId"] is Map ? json["shopId"]["address"] : null),
         pendingRequest: PendingRequest.fromJson(json["pendingRequest"]),
         displayStatus: json["displayStatus"]?.toString(),
+        payment: BookingPaymentInfo.fromJson(json["payment"]),
         createdAt: json["createdAt"] == null
             ? null
             : DateTime.parse(json["createdAt"]),

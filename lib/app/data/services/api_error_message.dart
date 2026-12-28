@@ -5,15 +5,30 @@ import 'package:get/get.dart';
 class ApiErrorMessage {
   static const Map<String, String> _codeToKey = {
     'BOOKING_NOT_FOUND': 'Booking not found.',
-    'BOOKING_CANCEL_TOO_LATE':
-        'Online-paid bookings can only be cancelled up to 2 hours before the start.',
+    'BOOKING_CANCEL_TOO_LATE': 'This appointment has already started.',
+    'REFUND_INVALID_AMOUNT': 'Please enter a valid refund amount.',
+    'REFUND_EXCEEDS_REMAINING':
+        'The refund exceeds the amount that can still be refunded.',
+    'REFUND_WINDOW_CLOSED':
+        'Refunds are only possible within 48 hours after the appointment.',
+    'REFUND_DISPUTE_OPEN':
+        'The customer has disputed this payment. It cannot be refunded in the app.',
+    'REFUND_NOT_AVAILABLE': 'This booking cannot be refunded in the app.',
+    'REFUND_NOT_COMPLETED':
+        'Refunds are possible once the appointment is marked as done.',
+    'BOOKING_PAYMENT_BUSY':
+        'The payment is being updated. Please try again in a moment.',
+    'BOOKING_PAYMENT_MISSING':
+        'The payment for this booking could not be found. Please contact support.',
+    'BOOKING_MARK_CANCELED_NOT_ALLOWED':
+        'Only booked pay-at-salon appointments can be marked as cancelled.',
     'BOOKING_ALREADY_STARTED': 'This appointment has already started.',
     'BOOKING_SLOT_IN_PAST': 'The selected time is in the past.',
     'BOOKING_INVALID_SLOT': 'Invalid booking date or time.',
     'BOOKING_ONLINE_TOO_SOON':
         'Online payment is only available for appointments at least 2 hours from now.',
     'BOOKING_RESCHEDULE_TOO_LATE':
-        'Bookings can only be rescheduled up to 2 hours before the start.',
+        'Bookings can only be rescheduled up to 24 hours before the start.',
     'BOOKING_NEW_SLOT_IN_PAST': 'The selected time is in the past.',
     'BOOKING_NEW_SLOT_TOO_SOON':
         'The new time must be at least 2 hours from now.',
@@ -24,6 +39,8 @@ class ApiErrorMessage {
     'RESCHEDULE_INVALID_SLOT': 'Please choose a valid date and time.',
     'BOOKING_OUTSIDE_BUSINESS_HOURS':
         'The salon is closed at the selected time.',
+    'BOOKING_TERMS_NOT_ACCEPTED':
+        'Please accept the terms and conditions and the privacy policy.',
     'BOOKING_SLOT_BLOCKED':
         'This time slot is no longer available. Please choose another time.',
     'BOOKING_REQUEST_PENDING':
@@ -33,6 +50,10 @@ class ApiErrorMessage {
         'You cannot perform this action on this request.',
     'BOOKING_REQUEST_EXPIRED': 'This request has expired.',
     'SHOP_NOT_FOUND': 'Salon not found.',
+    'AUTH_INVALID_CREDENTIALS': 'E-mail or password is incorrect.',
+    'AUTH_ACCOUNT_DELETED': 'This account has been deleted.',
+    'AUTH_ACCOUNT_BLOCKED': 'This account has been blocked. Please contact support.',
+    'AUTH_NOT_VERIFIED': 'Please verify your e-mail address first.',
   };
 
   /// Translated message for a response body (Map) or a full [Response].

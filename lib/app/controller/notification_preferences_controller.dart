@@ -18,6 +18,7 @@ class NotificationPreferencesController extends GetxController {
     'reviews',
     'payouts',
     'chat',
+    'marketing',
   ];
   static const List<String> channels = ['push', 'email'];
 
