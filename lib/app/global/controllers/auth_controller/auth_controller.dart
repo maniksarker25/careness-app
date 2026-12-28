@@ -10,7 +10,7 @@ import 'package:carenes/app/global/helper/local_db/local_db.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_constants.dart';
 import 'package:carenes/app/utils/app_strings.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'dart:io';
@@ -879,21 +879,79 @@ class AuthController extends GetxController {
   }
 
   RxBool isDeleteLoading = false.obs;
+  final deletePasswordController = TextEditingController();
 
+  /// L-06 (Art. 17 GDPR): deletes the account after the password check.
+  /// Records kept under § 147 AO are blocked on the server; the user is told.
   Future<void> deleteAccount() async {
+    final password = deletePasswordController.text;
+    if (password.isEmpty) {
+      Get.back();
+      toastMessage(message: "Please enter your password.".tr);
+      return;
+    }
     isDeleteLoading.value = true;
     refresh();
+    try {
+      final response = await ApiClient.patchData(
+          ApiUrl.deleteAccount, jsonEncode({"password": password}));
+      if (response.statusCode == 200) {
+        deletePasswordController.clear();
+        Get.back(); // confirmation popup
+        await Get.dialog(
+          AlertDialog(
+            title: Text("Account deleted".tr),
+            content: Text("account_deleted_text".tr),
+            actions: [
+              TextButton(onPressed: () => Get.back(), child: Text("OK".tr)),
+            ],
+          ),
+          barrierDismissible: false,
+        );
+        await ApiChecker.handleLogout(showMessage: false);
+        return;
+      }
+      Get.back();
+      if (response.statusCode == 400 ||
+          response.statusCode == 403 ||
+          response.statusCode == 404) {
+        toastMessage(message: ApiErrorMessage.from(response));
+      } else {
+        ApiChecker.checkApi(response);
+      }
+    } catch (_) {
+      Get.back();
+      toastMessage(message: "Something went wrong. Please try again.".tr);
+    } finally {
+      isDeleteLoading.value = false;
+      refresh();
+    }
+  }
 
-    var response = await ApiClient.deleteData("/user/delete-my-account");
+  RxBool isExportLoading = false.obs;
 
-    isDeleteLoading.value = false;
-    refresh();
-
-    if (response.statusCode == 200 || response.statusCode == 204) {
-      toastMessage(message: 'Delete Account Successfully'.tr);
-      await ApiChecker.handleLogout(showMessage: false);
-    } else {
-      ApiChecker.checkApi(response);
+  /// L-06 (Art. 15/20 GDPR): all account data as JSON, sent by e-mail.
+  Future<void> exportMyData() async {
+    if (isExportLoading.value) return;
+    isExportLoading.value = true;
+    try {
+      final response = await ApiClient.postData(ApiUrl.exportMyData, jsonEncode({}));
+      if (response.statusCode == 200) {
+        final email = response.body is Map && response.body["data"] is Map
+            ? (response.body["data"]["email"] ?? "").toString()
+            : "";
+        toastMessage(
+            message: "We have sent your data to @email."
+                .trParams({'email': email}));
+      } else if (response.statusCode == 429 || response.statusCode == 400) {
+        toastMessage(message: ApiErrorMessage.from(response));
+      } else {
+        ApiChecker.checkApi(response);
+      }
+    } catch (_) {
+      toastMessage(message: "Something went wrong. Please try again.".tr);
+    } finally {
+      isExportLoading.value = false;
     }
   }
 

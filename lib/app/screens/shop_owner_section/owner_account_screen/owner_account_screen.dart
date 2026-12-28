@@ -18,6 +18,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:carenes/app/global/controllers/auth_controller/auth_controller.dart';
 
 class OwnerAccountScreen extends StatefulWidget {
   const OwnerAccountScreen({super.key});
@@ -390,6 +391,13 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                     _buildSectionHeader("Actions"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
+                      // L-06 (Art. 15/20 GDPR): all account data as JSON by e-mail
+                      _buildAccountRow(
+                        text: "Export my data".tr,
+                        icon: const Icon(Icons.download_outlined,
+                            color: AppColors.primaryColor),
+                        onTap: () => Get.find<AuthController>().exportMyData(),
+                      ),
                       _buildAccountRow(
                         text: "Delete Account".tr,
                         icon: const Icon(Icons.delete_outline,

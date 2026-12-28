@@ -172,6 +172,9 @@ class ApiUrl {
   static const notificationPreferences = "/notification/preferences";
   static const notificationUnreadCount = "/notification/unread-count";
   static const deviceLogout = "/device/logout";
+  // L-06 (GDPR): account deletion with password, JSON export by e-mail
+  static const deleteAccount = "/user/delete-account";
+  static const exportMyData = "/user/export-data";
   static const seeNotification = "/notification/see-notifications";
   static const createBooking = "/booking/create-booking";
   static const getAvailableStaff = "/staff/get-available-staff";

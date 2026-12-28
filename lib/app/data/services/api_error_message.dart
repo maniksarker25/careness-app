@@ -20,6 +20,13 @@ class ApiErrorMessage {
         'The payment is being updated. Please try again in a moment.',
     'BOOKING_PAYMENT_MISSING':
         'The payment for this booking could not be found. Please contact support.',
+    'ACCOUNT_HAS_UPCOMING_BOOKINGS':
+        'Please cancel your upcoming appointments before deleting your account.',
+    'ACCOUNT_HAS_PENDING_PAYOUTS':
+        'Some booking payments have not been paid out to your bank account yet. Please try again after the payout.',
+    'AUTH_INVALID_PASSWORD': 'The password is incorrect.',
+    'DATA_EXPORT_TOO_SOON':
+        'Your data export was just sent. Please check your inbox or try again in a few minutes.',
     'BOOKING_INVALID_EMAIL':
         'Please enter a valid e-mail address for the customer.',
     'BOOKING_MARK_CANCELED_NOT_ALLOWED':

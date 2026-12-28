@@ -39,6 +39,23 @@ class DeleteAccount extends StatelessWidget {
               SizedBox(
                 height: controller.size.value.toDouble(),
               ),
+              // L-06: what is deleted and what has to be kept (§ 147 AO)
+              Container(
+                width: double.infinity,
+                margin: EdgeInsets.only(top: 12.h, bottom: 20.h),
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                ),
+                child: CustomText(
+                  text: "delete_account_info".tr,
+                  fontSize: 13.sp,
+                  textAlign: TextAlign.start,
+                  maxLines: 12,
+                ),
+              ),
               CustomText(
                 text: AppStrings.password.tr,
                 fontSize: 16.h,
@@ -52,7 +69,7 @@ class DeleteAccount extends StatelessWidget {
               CustomTextField(
                 isPassword: true,
                 hintText: AppStrings.enterCurrentPassword.tr,
-                //textEditingController: authController.oldPasswordController,
+                textEditingController: controller.deletePasswordController,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return AppStrings.fieldCantBeEmpty.tr;
