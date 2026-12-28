@@ -162,6 +162,17 @@ class _NavBarState extends State<NavBar> {
     );
   }
 
+  // Tabs replace each other above the home route instead of stacking up:
+  // the stack stays [home, tab], back from a tab goes home, and a language
+  // change (Get.updateLocale rebuilds every route) no longer hits dozens of
+  // stale tab pages.
+  void _openTab(Widget Function() page) {
+    Get.offUntil(
+      GetPageRoute(page: page),
+      (route) => route.isFirst,
+    );
+  }
+
   // navigate to selected screen when tab is tapped
   void onTap(int index) {
     if (index == 0) {
@@ -170,15 +181,15 @@ class _NavBarState extends State<NavBar> {
       }
     } else if (index == 1) {
       if (!(widget.currentIndex == 1)) {
-        Get.to(() => const BookingScreen());
+        _openTab(() => const BookingScreen());
       }
     } else if (index == 2) {
       if (!(widget.currentIndex == 2)) {
-        Get.to(() => SavedScreen());
+        _openTab(() => SavedScreen());
       }
     } else if (index == 3) {
       if (!(widget.currentIndex == 3)) {
-        Get.to(() => const AccountScreen());
+        _openTab(() => const AccountScreen());
       }
     }
   }
