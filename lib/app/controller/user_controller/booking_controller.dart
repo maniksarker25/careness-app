@@ -112,11 +112,27 @@ class BookingController extends GetxController {
   getPreviousBooking() async {
     setRxRequestStatus(Status.loading);
     refresh();
-    var response = await ApiClient.getData(ApiUrl.getPreviousBooking);
+    final responses = await Future.wait([
+      ApiClient.getData(ApiUrl.getPreviousBooking),
+      ApiClient.getData(ApiUrl.getCancelledBooking),
+    ]);
+    var response = responses[0];
 
     if (response.statusCode == 200) {
+      final completed = PreviousBookingData.fromJson(response.body["data"]);
+      // Q7a: cancelled bookings (12 months) sit in the same history list;
+      // an older backend without the filter simply returns none
+      final cancelledResponse = responses[1];
+      final cancelled = cancelledResponse.statusCode == 200
+          ? (PreviousBookingData.fromJson(cancelledResponse.body["data"])
+                  .result ??
+              [])
+          : <PreviousResultList>[];
+      final merged = [...(completed.result ?? []), ...cancelled]
+        ..sort((a, b) => (b.startTime ?? DateTime(0))
+            .compareTo(a.startTime ?? DateTime(0)));
       previousBookingData.value =
-          PreviousBookingData.fromJson(response.body["data"]);
+          PreviousBookingData(meta: completed.meta, result: merged);
       _mergePastBookings();
 
       setRxRequestStatus(Status.completed);

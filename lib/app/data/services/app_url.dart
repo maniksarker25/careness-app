@@ -118,6 +118,9 @@ class ApiUrl {
       "/booking/get-customer-bookings?status=booked";
   static const getPreviousBooking =
       "/booking/get-customer-bookings?status=completed";
+  // Q7a: cancelled bookings of the last 12 months (server-side window)
+  static const getCancelledBooking =
+      "/booking/get-customer-bookings?status=canceled&sort=-startTime&limit=100";
   static const cancelBooking = "/booking/create-cancel-booking-request";
   static const ratingCreate = "/rating/create";
 

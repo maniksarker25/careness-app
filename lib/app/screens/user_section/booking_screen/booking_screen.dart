@@ -1,5 +1,6 @@
 import 'package:carenes/app/controller/user_controller/booking_controller.dart';
 import 'package:carenes/app/core/app_routes.dart';
+import 'package:carenes/app/global/helper/cancel_info.dart';
 import 'package:carenes/app/data/services/app_url.dart';
 import 'package:carenes/app/global/helper/date_converter/date_converter.dart';
 import 'package:carenes/app/global/widgets/booking_card/booking_card.dart';
@@ -234,6 +235,12 @@ class _BookingScreenState extends State<BookingScreen> {
                                   data.totalPrice?.toDouble() ?? 0.0),
                               imagePath: imageUrl,
                               isComment: (data.status ?? "").toLowerCase() == "completed",
+                              statusLabel:
+                                  data.isCanceled ? "Cancelled".tr : null,
+                              statusDetail: data.isCanceled
+                                  ? CancelInfo.line(
+                                      data.canceledBy, data.canceledAt)
+                                  : null,
                             ),
                           );
                         },

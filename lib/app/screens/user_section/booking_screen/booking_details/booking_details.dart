@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:carenes/app/data/models/booking_payment_info.dart';
+import 'package:carenes/app/global/helper/cancel_info.dart';
 
 class BookingDetails extends StatefulWidget {
   const BookingDetails({super.key});
@@ -86,6 +87,52 @@ class _BookingDetailsState extends State<BookingDetails> {
       coordinates: booking.shopId?.location?.coordinates,
       address: resolved == "Address not available".tr ? null : resolved,
       label: booking.shopId?.shopName,
+    );
+  }
+
+  Widget _cancelInfo(SingleBookingData booking) {
+    final reason = booking.cancelReason?.trim() ?? '';
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: Colors.red.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: Colors.red.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomText(
+              text: "Cancelled".tr,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: Colors.red[700]!,
+            ),
+            SizedBox(height: 4.h),
+            CustomText(
+              text: CancelInfo.line(booking.canceledBy, booking.canceledAt),
+              fontSize: 12.sp,
+              color: AppColors.black,
+              textAlign: TextAlign.start,
+              maxLines: 2,
+            ),
+            // the salon's reason is shown; customers know their own
+            if (booking.canceledBy == 'client' && reason.isNotEmpty) ...[
+              SizedBox(height: 4.h),
+              CustomText(
+                text: "Reason: @reason".trParams({'reason': reason}),
+                fontSize: 12.sp,
+                color: AppColors.black,
+                textAlign: TextAlign.start,
+                maxLines: 4,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -359,6 +406,9 @@ class _BookingDetailsState extends State<BookingDetails> {
                   booking.startTime != null && minutesToStart <= 0;
               final bool withinCutoff = minutesToStart < 24 * 60;
               final bool cancelBlocked = started;
+              final bool isCanceled =
+                  booking.status?.toLowerCase() == 'canceled' ||
+                      booking.status?.toLowerCase() == 'cancelled';
               final bool rescheduleBlocked = withinCutoff;
               return SingleChildScrollView(
                 child: Column(
@@ -645,7 +695,8 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ],
 
-                    /// Cancellation Policy Notice
+                    /// Cancellation Policy Notice (not for cancelled bookings)
+                    if (!isCanceled)
                     Container(
                       margin:
                           EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -677,6 +728,9 @@ class _BookingDetailsState extends State<BookingDetails> {
                         ],
                       ),
                     ),
+
+                    // Q7a: who cancelled, when and (salon) why
+                    if (isCanceled) _cancelInfo(booking),
 
                     // N-01: refunds the customer received for this booking
                     if (booking.payment != null &&
@@ -810,6 +864,19 @@ class _BookingDetailsState extends State<BookingDetails> {
                           title: "Write a Review".tr,
                         ),
                       ),
+                    ] else if (isCanceled) ...[
+                      // Q7a: the one place a cancellation can recover revenue
+                      if ((booking.shopId?.id ?? '').isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: CustomButton(
+                            fillColor: AppColors.primaryColor,
+                            isRadius: true,
+                            onTap: () => Get.toNamed(AppRoute.userShopBooking,
+                                arguments: booking.shopId!.id),
+                            title: "Book again".tr,
+                          ),
+                        ),
                     ] else if (booking.pendingRequest != null &&
                         booking.status?.toLowerCase() != 'cancelled' &&
                         booking.status?.toLowerCase() != 'canceled') ...[

@@ -942,4 +942,8 @@ Map<String, String> german = {
   "Completed appointments": "Erledigte Termine",
   "Refunds": "Erstattungen",
   "Platform fees": "Vermittlungsgebühren",
+  "Cancelled by you": "Von Ihnen storniert",
+  "Cancelled by the salon": "Vom Salon storniert",
+  "Book again": "Erneut buchen",
+  "Reason: @reason": "Grund: @reason",
 };

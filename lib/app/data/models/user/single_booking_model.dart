@@ -54,6 +54,10 @@ class SingleBookingData {
   String? displayStatus;
   // refunds / refund window / payout of online bookings (null for pay at salon)
   BookingPaymentInfo? payment;
+  // Q7a: who cancelled ('customer' | 'client' | 'system'), when and why
+  String? canceledBy;
+  DateTime? canceledAt;
+  String? cancelReason;
   DateTime? createdAt;
   DateTime? updatedAt;
   int? v;
@@ -76,6 +80,9 @@ class SingleBookingData {
     this.pendingRequest,
     this.displayStatus,
     this.payment,
+    this.canceledBy,
+    this.canceledAt,
+    this.cancelReason,
     this.createdAt,
     this.updatedAt,
     this.v,
@@ -117,6 +124,11 @@ class SingleBookingData {
         pendingRequest: PendingRequest.fromJson(json["pendingRequest"]),
         displayStatus: json["displayStatus"]?.toString(),
         payment: BookingPaymentInfo.fromJson(json["payment"]),
+        canceledBy: json["canceledBy"],
+        // older cancellations have no canceledAt: the last update is the cancel
+        canceledAt: DateTime.tryParse(
+            (json["canceledAt"] ?? json["updatedAt"])?.toString() ?? ""),
+        cancelReason: json["cancelReason"],
         createdAt: json["createdAt"] == null
             ? null
             : DateTime.parse(json["createdAt"]),

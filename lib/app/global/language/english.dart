@@ -920,4 +920,8 @@ Map<String, String> english = {
   "Completed appointments": "Completed appointments",
   "Refunds": "Refunds",
   "Platform fees": "Platform fees",
+  "Cancelled by you": "Cancelled by you",
+  "Cancelled by the salon": "Cancelled by the salon",
+  "Book again": "Book again",
+  "Reason: @reason": "Reason: @reason",
 };

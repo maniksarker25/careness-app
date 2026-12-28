@@ -12,6 +12,9 @@ class BookingCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onComment;
   final bool isComment;
+  // Q7a: cancelled bookings show a red label and "who · when" under the title
+  final String? statusLabel;
+  final String? statusDetail;
 
   const BookingCard({
     super.key,
@@ -23,6 +26,8 @@ class BookingCard extends StatelessWidget {
     this.onTap,
     required this.isComment,
     this.onComment,
+    this.statusLabel,
+    this.statusDetail,
   });
 
   @override
@@ -74,8 +79,36 @@ class BookingCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (statusLabel != null) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.red.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              statusLabel!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.red[700],
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
+                    if (statusDetail != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        statusDetail!,
+                        style: TextStyle(fontSize: 12, color: Colors.red[700]),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Row(
                       children: [

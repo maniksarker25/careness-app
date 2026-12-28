@@ -112,6 +112,12 @@ class PreviousResultList {
   DateTime? createdAt;
   DateTime? updatedAt;
   int? v;
+  // Q7a: who cancelled ('customer' | 'client' | 'system'), when and why
+  String? canceledBy;
+  DateTime? canceledAt;
+  String? cancelReason;
+
+  bool get isCanceled => status == 'canceled' || status == 'cancelled';
 
   PreviousResultList({
     this.id,
@@ -130,6 +136,9 @@ class PreviousResultList {
     this.createdAt,
     this.updatedAt,
     this.v,
+    this.canceledBy,
+    this.canceledAt,
+    this.cancelReason,
   });
 
   factory PreviousResultList.fromRawJson(String str) =>
@@ -165,6 +174,9 @@ class PreviousResultList {
             ? null
             : DateTime.parse(json["updatedAt"]),
         v: json["__v"],
+        canceledBy: json["canceledBy"],
+        canceledAt: DateTime.tryParse(json["canceledAt"]?.toString() ?? ""),
+        cancelReason: json["cancelReason"],
       );
 
   Map<String, dynamic> toJson() => {
