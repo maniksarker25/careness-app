@@ -192,7 +192,7 @@ class _SalesScreenState extends State<SalesScreen> {
               children: [
                 Expanded(
                   child: _buildRevenueCard(
-                    title: "Realised revenue".tr,
+                    title: "Recognised revenue".tr,
                     amount: salesData.realisedTotal,
                     bookingCount: salesData.realisedBookingCount,
                     primary: true,
@@ -211,6 +211,8 @@ class _SalesScreenState extends State<SalesScreen> {
             ),
           ),
         ),
+        if (salesData.recognised != null)
+          _buildReconciliation(salesData.recognised!),
         _buildFilterChips(),
         _buildTableHeader(),
         if (realisedDetails.isEmpty && scheduledDetails.isEmpty)
@@ -294,6 +296,62 @@ class _SalesScreenState extends State<SalesScreen> {
               salesController.getSalesTimeRange(timRange: value);
             }
           },
+        ),
+      ),
+    );
+  }
+
+  /// Q5: how the recognised revenue is made up, platform fee as its own line.
+  Widget _buildReconciliation(RecognisedRevenue r) {
+    Widget line(String label, String value,
+            {bool bold = false, Color? color}) =>
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 3.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: CustomText(
+                  text: label,
+                  fontSize: 13,
+                  fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                  color: color ?? AppColors.black,
+                  textAlign: TextAlign.start,
+                ),
+              ),
+              CustomText(
+                text: value,
+                fontSize: 13,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+                color: color ?? AppColors.black,
+              ),
+            ],
+          ),
+        );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+      child: Container(
+        padding: EdgeInsets.all(14.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: Column(
+          children: [
+            if (r.refunds > 0) ...[
+              line("Completed appointments".tr,
+                  DateConverter.formatPrice(r.gross.toDouble())),
+              line("Refunds".tr,
+                  "− ${DateConverter.formatPrice(r.refunds.toDouble())}"),
+              Divider(height: 12.h),
+            ],
+            line("Recognised revenue".tr,
+                DateConverter.formatPrice(r.total.toDouble()),
+                bold: true),
+            line("Platform fees".tr,
+                DateConverter.formatPrice(r.platformFee.toDouble()),
+                color: AppColors.bodyGrayMedium),
+          ],
         ),
       ),
     );

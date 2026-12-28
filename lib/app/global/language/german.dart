@@ -938,4 +938,8 @@ Map<String, String> german = {
   "E-mail (optional)": "E-Mail (optional)",
   "For a notice if the appointment is cancelled": "Für eine Nachricht, falls der Termin storniert wird",
   "Please enter a valid e-mail address for the customer.": "Bitte geben Sie eine gültige E-Mail-Adresse für den Kunden ein.",
+  "Recognised revenue": "Anerkannter Umsatz",
+  "Completed appointments": "Erledigte Termine",
+  "Refunds": "Erstattungen",
+  "Platform fees": "Vermittlungsgebühren",
 };

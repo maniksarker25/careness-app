@@ -138,10 +138,9 @@ class BookingBottomShet extends StatelessWidget {
         bookingId: id, reason: text);
     if (notified == null) return;
     (onChanged ?? () => Get.back())();
-    // walk-in with contact data that could not be reached automatically
-    // (e.g. phone only and no SMS service): the salon has to tell them
-    if (isWalkIn && !noContact && notified["email"] != true &&
-        notified["sms"] != true) {
+    // walk-in with contact data but no e-mail sent (e.g. phone only; there
+    // is no SMS): the salon has to tell them
+    if (isWalkIn && !noContact && notified["email"] != true) {
       await Get.dialog(AlertDialog(
         title: Text("Please inform the customer".tr),
         content: Text(_hasWalkInPhone

@@ -916,4 +916,8 @@ Map<String, String> english = {
   "E-mail (optional)": "E-mail (optional)",
   "For a notice if the appointment is cancelled": "For a notice if the appointment is cancelled",
   "Please enter a valid e-mail address for the customer.": "Please enter a valid e-mail address for the customer.",
+  "Recognised revenue": "Recognised revenue",
+  "Completed appointments": "Completed appointments",
+  "Refunds": "Refunds",
+  "Platform fees": "Platform fees",
 };

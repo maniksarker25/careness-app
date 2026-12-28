@@ -36,6 +36,8 @@ class SalesDataMap {
   num? totalProfit;
   List<ServiceDetail>? serviceDetails;
   SalesBucket? realised;
+  // Q5: recognised revenue with refunds and platform fee (null on old backends)
+  RecognisedRevenue? recognised;
   SalesBucket? scheduled;
   List<ServiceDetail> scheduledServiceDetails;
 
@@ -54,6 +56,7 @@ class SalesDataMap {
     this.totalProfit,
     this.serviceDetails,
     this.realised,
+    this.recognised,
     this.scheduled,
     this.scheduledServiceDetails = const [],
   });
@@ -75,6 +78,9 @@ class SalesDataMap {
         realised: json["realised"] is Map<String, dynamic>
             ? SalesBucket.fromJson(json["realised"])
             : null,
+        recognised: json["recognised"] is Map<String, dynamic>
+            ? RecognisedRevenue.fromJson(json["recognised"])
+            : null,
         scheduled: json["scheduled"] is Map<String, dynamic>
             ? SalesBucket.fromJson(json["scheduled"])
             : null,
@@ -93,6 +99,33 @@ class SalesDataMap {
             ? []
             : List<dynamic>.from(serviceDetails!.map((x) => x.toJson())),
       };
+}
+
+class RecognisedRevenue {
+  final num gross;
+  final num refunds;
+  final num total;
+  final num platformFee;
+  final int bookingCount;
+
+  const RecognisedRevenue({
+    this.gross = 0,
+    this.refunds = 0,
+    this.total = 0,
+    this.platformFee = 0,
+    this.bookingCount = 0,
+  });
+
+  static num _n(dynamic v) => v is num ? v : 0;
+
+  factory RecognisedRevenue.fromJson(Map<String, dynamic> json) =>
+      RecognisedRevenue(
+        gross: _n(json["gross"]),
+        refunds: _n(json["refunds"]),
+        total: _n(json["total"]),
+        platformFee: _n(json["platformFee"]),
+        bookingCount: _n(json["bookingCount"]).toInt(),
+      );
 }
 
 class SalesBucket {
