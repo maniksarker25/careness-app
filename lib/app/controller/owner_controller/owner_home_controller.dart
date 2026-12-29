@@ -8,7 +8,6 @@ import 'package:carenes/app/data/services/app_url.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_constants.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class OwnerHomeController extends GetxController {
   final rxRequestStatus = Status.loading.obs;
@@ -64,7 +63,9 @@ class OwnerHomeController extends GetxController {
 
   RxBool isMark = false.obs;
 
-  markAdd({required String id}) async {
+  /// Returns true on success; the caller closes the sheet and reloads the
+  /// selected day.
+  Future<bool> markAdd({required String id}) async {
     isMark.value = true;
 
     Map<String, dynamic> body = {};
@@ -72,24 +73,24 @@ class OwnerHomeController extends GetxController {
       var response =
           await ApiClient.patchData(ApiUrl.markNoSHow(id), jsonEncode(body));
       if (response.statusCode == 200) {
-        Get.back();
-        // bookingDateList.refresh();
-        getBookingSort(date: DateFormat('yyyy-MM-dd').format(DateTime.now()));
         toastMessage(message: ApiErrorMessage.from(response));
-      } else {
-        ApiChecker.checkApi(response);
+        return true;
       }
+      ApiChecker.checkApi(response);
     } catch (e) {
       toastMessage(message: "Something went wrong. Please try again.".tr);
     } finally {
       isMark.value = false;
     }
+    return false;
   }
 
   ///: <<<<<<=== Mark as Complete ===>>>>>>>
   RxBool isMarkComplete = false.obs;
 
-  markComplete({required String bookingId}) async {
+  /// Returns true on success; the caller closes the sheet and reloads the
+  /// selected day.
+  Future<bool> markComplete({required String bookingId}) async {
     isMarkComplete.value = true;
 
     Map<String, dynamic> body = {};
@@ -97,17 +98,16 @@ class OwnerHomeController extends GetxController {
       var response = await ApiClient.patchData(
           ApiUrl.bookingComplete(bookingId), jsonEncode(body));
       if (response.statusCode == 200) {
-        Get.back();
-        getBookingSort(date: DateFormat('yyyy-MM-dd').format(DateTime.now()));
         toastMessage(message: "Booking marked as complete!".tr);
-      } else {
-        ApiChecker.checkApi(response);
+        return true;
       }
+      ApiChecker.checkApi(response);
     } catch (e) {
       toastMessage(message: "Something went wrong. Please try again.".tr);
     } finally {
       isMarkComplete.value = false;
     }
+    return false;
   }
 
   ///: <<<<<<=== N-02: mark a pay-at-salon booking as cancelled ===>>>>>>>

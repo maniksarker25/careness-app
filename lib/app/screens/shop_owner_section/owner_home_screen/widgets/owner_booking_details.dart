@@ -758,12 +758,12 @@ class BookingBottomShet extends StatelessWidget {
                               borderColor: isEndTimeOver()
                                   ? Colors.green.withValues(alpha: 0.2)
                                   : AppColors.bodyGrayLight,
-                              onTap: () {
+                              onTap: () async {
                                 if (isEndTimeOver()) {
                                   // mark complete because the scheduled booking end time has passed
-                                  ownerHomeController.markComplete(
-                                    bookingId: id,
-                                  );
+                                  final ok = await ownerHomeController
+                                      .markComplete(bookingId: id);
+                                  if (ok) (onChanged ?? () => Get.back())();
                                 } else {
                                   // alert shop owner that appointment must reach its scheduled time first
                                   toastMessage(
@@ -835,8 +835,10 @@ class BookingBottomShet extends StatelessWidget {
                                     Colors.orange.withOpacity(0.08),
                                 foregroundColor: Colors.orange[800]!,
                                 borderColor: Colors.orange.withOpacity(0.2),
-                                onTap: () {
-                                  ownerHomeController.markAdd(id: id);
+                                onTap: () async {
+                                  final ok =
+                                      await ownerHomeController.markAdd(id: id);
+                                  if (ok) (onChanged ?? () => Get.back())();
                                 },
                               ),
                             ),

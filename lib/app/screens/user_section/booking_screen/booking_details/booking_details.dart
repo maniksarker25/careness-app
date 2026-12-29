@@ -695,8 +695,9 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ],
 
-                    /// Cancellation Policy Notice (not for cancelled bookings)
-                    if (!isCanceled)
+                    /// Cancellation Policy Notice (only while the booking can still change)
+                    if (!isCanceled &&
+                        booking.status?.toLowerCase() != 'completed')
                     Container(
                       margin:
                           EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),

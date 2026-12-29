@@ -235,7 +235,7 @@ class _SalesScreenState extends State<SalesScreen> {
             ),
           ),
         if (realisedDetails.isNotEmpty) ...[
-          _buildSectionTitle("Realised revenue".tr),
+          _buildSectionTitle("Recognised revenue".tr),
           ...realisedDetails.map(_buildServiceRow),
         ],
         if (scheduledDetails.isNotEmpty) ...[

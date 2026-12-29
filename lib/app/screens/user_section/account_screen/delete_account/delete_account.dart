@@ -26,7 +26,9 @@ class DeleteAccount extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Obx(() {
-          return Column(
+          // scrollable: the info box + keyboard do not fit on small screens
+          return SingleChildScrollView(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // CustomText(
@@ -93,8 +95,10 @@ class DeleteAccount extends StatelessWidget {
                       });
                 },
                 title: "Delete Account".tr,
-              )
+              ),
+              SizedBox(height: 24.h),
             ],
+          ),
           );
         }),
       ),

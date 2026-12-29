@@ -128,7 +128,10 @@ class BookingController extends GetxController {
                   .result ??
               [])
           : <PreviousResultList>[];
-      final merged = [...(completed.result ?? []), ...cancelled]
+      final merged = <PreviousResultList>[
+        ...(completed.result ?? <PreviousResultList>[]),
+        ...cancelled,
+      ]
         ..sort((a, b) => (b.startTime ?? DateTime(0))
             .compareTo(a.startTime ?? DateTime(0)));
       previousBookingData.value =
