@@ -10,6 +10,9 @@ class ApiUrl {
   ///================================= User Authentication url==========================
   static const login = "/auth/login";
   static const changePassword = "/auth/change-password";
+  // R-05 Google / Apple sign-in
+  static const socialLogin = "/auth/social-login";
+  static const loginMethods = "/auth/login-methods";
   static const forgetPassword = "/auth/forget-password";
   static const forgetOtp = "/auth/verify-reset-otp";
   static const verifyCode = "/user/verify-code";

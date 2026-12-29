@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:carenes/app/data/services/social_auth_service.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:carenes/app/core/app_routes.dart';
@@ -100,6 +101,9 @@ class ApiChecker {
       } catch (e) {
         debugPrint("🚨 [LOGOUT] Device logout error: $e");
       }
+
+      // forget the Google account choice, so the next sign-in asks again
+      await SocialAuthService.signOut();
 
       // 1. Completely wipe ALL data from local storage without preserving any keys
       // Clearing every local storage entry guarantees no user credentials, session tokens,

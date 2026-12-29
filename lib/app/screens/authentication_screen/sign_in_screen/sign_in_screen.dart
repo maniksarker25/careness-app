@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/widgets/social_sign_in/social_sign_in_buttons.dart';
 import 'package:carenes/app/core/app_routes.dart';
 import 'package:carenes/app/global/controllers/auth_controller/auth_controller.dart';
 import 'package:carenes/app/global/widgets/custom_button/custom_button.dart';
@@ -174,6 +175,9 @@ class SignInScreen extends StatelessWidget {
                           },
                           title: AppStrings.signIn.tr,
                         ),
+
+                  ///: Google / Apple (R-05): existing accounts sign in, new ones choose a role
+                  SocialSignInButtons(),
                   Gap(15.h),
 
                   ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Rich Text💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========

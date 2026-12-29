@@ -63,6 +63,24 @@ class ApiErrorMessage {
     'AUTH_ACCOUNT_DELETED': 'This account has been deleted.',
     'AUTH_ACCOUNT_BLOCKED': 'This account has been blocked. Please contact support.',
     'AUTH_NOT_VERIFIED': 'Please verify your e-mail address first.',
+    'AUTH_USE_SOCIAL_LOGIN':
+        'This account uses Google or Apple sign-in. Please use that button, or set a password via "Forgot password".',
+    'AUTH_ROLE_MISMATCH':
+        'This e-mail address is already registered with another account type.',
+    'AUTH_SOCIAL_TOKEN_INVALID': 'Sign-in failed. Please try again.',
+    'AUTH_SOCIAL_PROVIDER_UNAVAILABLE':
+        'The sign-in service is not reachable right now. Please try again later.',
+    'AUTH_SOCIAL_NOT_CONFIGURED':
+        'This sign-in method is not available right now.',
+    'AUTH_SOCIAL_EMAIL_MISSING':
+        'Your account did not share an e-mail address. Please allow e-mail access and try again.',
+    'AUTH_SOCIAL_EMAIL_UNVERIFIED':
+        'The e-mail address of this account is not verified.',
+    'AUTH_SOCIAL_ALREADY_LINKED':
+        'Another account of this provider is already linked to this e-mail address.',
+    'AUTH_REAUTH_REQUIRED': 'Please confirm again with Google or Apple.',
+    'AUTH_REAUTH_MISMATCH':
+        'Please confirm with the Google or Apple account you use for Carenes.',
   };
 
   /// Translated message for a response body (Map) or a full [Response].

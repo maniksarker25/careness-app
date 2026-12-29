@@ -6,6 +6,8 @@ import 'package:carenes/app/data/services/api_check.dart';
 import 'package:carenes/app/data/services/api_error_message.dart';
 import 'package:carenes/app/data/services/api_client.dart';
 import 'package:carenes/app/data/services/app_url.dart';
+import 'package:carenes/app/data/services/social_auth_service.dart';
+import 'package:carenes/app/global/widgets/social_sign_in/social_sign_in_dialogs.dart';
 import 'package:carenes/app/global/helper/local_db/local_db.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_constants.dart';
@@ -159,20 +161,6 @@ class AuthController extends GetxController {
       jsonEncode(body),
     );
     if (response.statusCode == 200) {
-      // Clear any previous user profile and session data to prevent cross-account identity bleed
-      await SharePrefsHelper.remove(AppConstants.profileID);
-      await SharePrefsHelper.remove(AppConstants.shopId);
-      await SharePrefsHelper.remove(AppConstants.staffId);
-      await SharePrefsHelper.remove(AppConstants.userId);
-
-      // Reset in-memory chat session and profile state before loading new account data
-      if (Get.isRegistered<SocketChatController>()) {
-        Get.find<SocketChatController>().clearSession();
-      }
-      if (Get.isRegistered<ProfileController>()) {
-        Get.find<ProfileController>().clearProfile();
-      }
-
       // Only persist email when user explicitly enables remember me; never persist passwords in local storage
       if (isRemember.value) {
         await SharePrefsHelper.setString(
@@ -181,100 +169,9 @@ class AuthController extends GetxController {
         await SharePrefsHelper.remove(AppConstants.email);
         await SharePrefsHelper.remove(AppConstants.password);
       }
-
+      SharePrefsHelper.setBool(AppConstants.rememberMe, isRemember.value);
       resetTextFiledClear();
-      // log("ajay @@@@@>>>>>${response.body["data"]['accessToken']}");
-
-      Map<String, dynamic> decodedToken =
-          JwtDecoder.decode(response.body["data"]['accessToken']);
-      String role = decodedToken['role'];
-
-      final String newAccessToken = response.body['data']["accessToken"];
-      ApiClient.bearerToken = newAccessToken;
-      await SharePrefsHelper.setString(
-          AppConstants.bearerToken, newAccessToken);
-      await SharePrefsHelper.setString(AppConstants.userId, decodedToken['id']);
-
-      debugPrint('========================================================');
-      debugPrint(
-          '🔐 [AUTH] ${role == "client" ? "Owner" : "Customer"} Signed In Successfully!');
-      debugPrint('🔐 [AUTH] User ID: ${decodedToken['id']}');
-      debugPrint('🔌 [AUTH] Connecting Socket Now...');
-      debugPrint('========================================================');
-
-      // Connect socket immediately with newly received access token and user ID
-      await SocketApi.init(token: newAccessToken);
-
-      // Sync fresh credentials to SocketChatController and reconnect
-      if (Get.isRegistered<SocketChatController>()) {
-        final chat = Get.find<SocketChatController>();
-        chat.clearSession();
-        chat.userId.value = decodedToken['id'];
-        await chat.reconnectSocket(token: newAccessToken);
-      }
-
-      // Eagerly refresh active profile so profileID is immediately ready for chat routing
-      if (Get.isRegistered<ProfileController>()) {
-        Get.find<ProfileController>().getProfile();
-      }
-
-      // Tell OneSignal this user is logged in
-      NotificationService().loginUser(decodedToken['id']);
-
-      if (role == 'client') {
-        SharePrefsHelper.setBool(AppConstants.isOwner, false);
-      } else if (role == 'customer') {
-        SharePrefsHelper.setBool(AppConstants.isOwner, true);
-      }
-
-      if (isRemember.value) {
-        SharePrefsHelper.setBool(AppConstants.rememberMe, true);
-      } else {
-        SharePrefsHelper.setBool(AppConstants.rememberMe, false);
-      }
-      if (role == 'client') {
-        bool isShopInfoProvided = true;
-        int totalStaff = 1;
-        var data = response.body['data'];
-        if (data != null) {
-          var user = data['user'];
-          if (user != null && user is Map) {
-            isShopInfoProvided = user['isShopInfoProvided'] ?? true;
-            totalStaff = user['totalStaff'] ?? 1;
-          } else if (data is Map) {
-            isShopInfoProvided = data['isShopInfoProvided'] ?? true;
-            totalStaff = data['totalStaff'] ?? 1;
-          }
-        }
-
-        if (isShopInfoProvided == false) {
-          Get.offAllNamed(AppRoute.ownerCompleteShopProfile);
-        } else if (totalStaff == 0) {
-          Get.offAllNamed(AppRoute.staffScreen, arguments: {'hideBack': true});
-        } else {
-          Get.offAllNamed(AppRoute.ownerHomeScreen);
-        }
-      } else if (role == 'customer') {
-        bool isProfileCompleted = true;
-        var data = response.body['data'];
-        if (data != null) {
-          var user = data['user'];
-          if (user != null && user is Map) {
-            isProfileCompleted = user['isProfileCompleted'] ?? true;
-          } else if (data is Map) {
-            isProfileCompleted = data['isProfileCompleted'] ?? true;
-          }
-        }
-
-        if (isProfileCompleted == false) {
-          Get.offAllNamed(AppRoute.userCompleteProfile);
-        } else {
-          Get.offAllNamed(AppRoute.homeScreen);
-        }
-      } else {
-        return null;
-      }
-
+      await completeSignIn(response.body['data']);
       // toastMessage(
       //   message: response.body["message"],
       // );
@@ -292,6 +189,167 @@ class AuthController extends GetxController {
     }
     isSignInLoading.value = false;
     refresh();
+  }
+
+  /// Shared by e-mail and Google / Apple sign-in: stores the session,
+  /// connects socket + push and routes like before.
+  Future<void> completeSignIn(dynamic data) async {
+    // Clear any previous user profile and session data to prevent cross-account identity bleed
+    await SharePrefsHelper.remove(AppConstants.profileID);
+    await SharePrefsHelper.remove(AppConstants.shopId);
+    await SharePrefsHelper.remove(AppConstants.staffId);
+    await SharePrefsHelper.remove(AppConstants.userId);
+
+    // Reset in-memory chat session and profile state before loading new account data
+    if (Get.isRegistered<SocketChatController>()) {
+      Get.find<SocketChatController>().clearSession();
+    }
+    if (Get.isRegistered<ProfileController>()) {
+      Get.find<ProfileController>().clearProfile();
+    }
+
+
+    Map<String, dynamic> decodedToken =
+        JwtDecoder.decode(data['accessToken']);
+    String role = decodedToken['role'];
+
+    final String newAccessToken = data["accessToken"];
+    ApiClient.bearerToken = newAccessToken;
+    await SharePrefsHelper.setString(
+        AppConstants.bearerToken, newAccessToken);
+    await SharePrefsHelper.setString(AppConstants.userId, decodedToken['id']);
+
+    debugPrint('========================================================');
+    debugPrint(
+        '🔐 [AUTH] ${role == "client" ? "Owner" : "Customer"} Signed In Successfully!');
+    debugPrint('🔐 [AUTH] User ID: ${decodedToken['id']}');
+    debugPrint('🔌 [AUTH] Connecting Socket Now...');
+    debugPrint('========================================================');
+
+    // Connect socket immediately with newly received access token and user ID
+    await SocketApi.init(token: newAccessToken);
+
+    // Sync fresh credentials to SocketChatController and reconnect
+    if (Get.isRegistered<SocketChatController>()) {
+      final chat = Get.find<SocketChatController>();
+      chat.clearSession();
+      chat.userId.value = decodedToken['id'];
+      await chat.reconnectSocket(token: newAccessToken);
+    }
+
+    // Eagerly refresh active profile so profileID is immediately ready for chat routing
+    if (Get.isRegistered<ProfileController>()) {
+      Get.find<ProfileController>().getProfile();
+    }
+
+    // Tell OneSignal this user is logged in
+    NotificationService().loginUser(decodedToken['id']);
+
+    if (role == 'client') {
+      SharePrefsHelper.setBool(AppConstants.isOwner, false);
+    } else if (role == 'customer') {
+      SharePrefsHelper.setBool(AppConstants.isOwner, true);
+    }
+
+    if (role == 'client') {
+      bool isShopInfoProvided = true;
+      int totalStaff = 1;
+      if (data != null) {
+        var user = data['user'];
+        if (user != null && user is Map) {
+          isShopInfoProvided = user['isShopInfoProvided'] ?? true;
+          totalStaff = user['totalStaff'] ?? 1;
+        } else if (data is Map) {
+          isShopInfoProvided = data['isShopInfoProvided'] ?? true;
+          totalStaff = data['totalStaff'] ?? 1;
+        }
+      }
+
+      if (isShopInfoProvided == false) {
+        Get.offAllNamed(AppRoute.ownerCompleteShopProfile);
+      } else if (totalStaff == 0) {
+        Get.offAllNamed(AppRoute.staffScreen, arguments: {'hideBack': true});
+      } else {
+        Get.offAllNamed(AppRoute.ownerHomeScreen);
+      }
+    } else if (role == 'customer') {
+      bool isProfileCompleted = true;
+      if (data != null) {
+        var user = data['user'];
+        if (user != null && user is Map) {
+          isProfileCompleted = user['isProfileCompleted'] ?? true;
+        } else if (data is Map) {
+          isProfileCompleted = data['isProfileCompleted'] ?? true;
+        }
+      }
+
+      if (isProfileCompleted == false) {
+        Get.offAllNamed(AppRoute.userCompleteProfile);
+      } else {
+        Get.offAllNamed(AppRoute.homeScreen);
+      }
+    }
+  }
+
+  ///: R-05 Google / Apple sign-in (customer + shop owner)
+  /// provider currently signing in ('google' / 'apple'), '' when idle
+  RxString socialLoading = ''.obs;
+
+  Future<void> socialSignIn(String provider, {String? role}) async {
+    if (socialLoading.value.isNotEmpty) return;
+    socialLoading.value = provider;
+    try {
+      final credential = await SocialAuthService.signIn(provider);
+      if (credential == null) return; // cancelled by the user
+      await _postSocialLogin(credential, role: role);
+    } on SocialAuthException catch (e) {
+      debugPrint('[AUTH] social sign-in failed: $e');
+      toastMessage(message: "Sign-in failed. Please try again.".tr);
+    } catch (e) {
+      debugPrint('[AUTH] social sign-in error: $e');
+      toastMessage(message: "Something went wrong. Please try again.".tr);
+    } finally {
+      socialLoading.value = '';
+    }
+  }
+
+  Future<void> _postSocialLogin(SocialCredential credential,
+      {String? role, String? firstName, String? lastName}) async {
+    final body = <String, dynamic>{
+      ...credential.toJson(),
+      if (role != null) 'role': role,
+      if (firstName != null) 'firstName': firstName,
+      if (lastName != null) 'lastName': lastName,
+      'platform': Platform.isIOS ? 'ios' : 'android',
+      'playerId': OneSignal.User.pushSubscription.id ?? '',
+    };
+    final response = await ApiClient.postData(ApiUrl.socialLogin, jsonEncode(body));
+    if (response.statusCode == 200) {
+      await completeSignIn(response.body['data']);
+      return;
+    }
+    final code = response.body is Map ? response.body['code']?.toString() : null;
+    if (code == 'AUTH_SOCIAL_ROLE_REQUIRED') {
+      // first Google / Apple sign-in from the sign-in screen: new account
+      final chosen = await showSocialRoleDialog();
+      if (chosen == null) return;
+      return _postSocialLogin(credential,
+          role: chosen, firstName: firstName, lastName: lastName);
+    }
+    if (code == 'AUTH_SOCIAL_NAME_REQUIRED') {
+      final name = await showSocialNameDialog(
+          firstName: firstName ?? credential.firstName,
+          lastName: lastName ?? credential.lastName);
+      if (name == null) return;
+      return _postSocialLogin(credential,
+          role: role, firstName: name[0], lastName: name[1]);
+    }
+    debugPrint('[AUTH] social login failed ${response.statusCode}: ${response.body}');
+    final message = ApiErrorMessage.from(response);
+    toastMessage(
+        message: message.isNotEmpty
+            ? message
+            : "Something went wrong. Please try again.".tr);
   }
 
   ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Sign Up as a client💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
@@ -722,11 +780,37 @@ class AuthController extends GetxController {
   ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Change password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isChangeLoading = false.obs;
 
+  /// R-05: null = loading. Accounts created with Google / Apple have no
+  /// password until they set one (no "current password" then).
+  Rxn<bool> hasPassword = Rxn<bool>();
+  RxList<String> linkedProviders = <String>[].obs;
+
+  Future<void> loadLoginMethods() async {
+    hasPassword.value = null;
+    try {
+      final response = await ApiClient.getData(ApiUrl.loginMethods);
+      if (response.statusCode == 200 && response.body['data'] is Map) {
+        final data = response.body['data'];
+        linkedProviders.assignAll(((data['providers'] as List?) ?? [])
+            .map((p) => (p is Map ? p['provider'] : '').toString())
+            .where((p) => p.isNotEmpty));
+        hasPassword.value = data['hasPassword'] != false;
+        return;
+      }
+    } catch (e) {
+      debugPrint('[AUTH] login-methods failed: $e');
+    }
+    // older backend: every account has a password
+    linkedProviders.clear();
+    hasPassword.value = true;
+  }
+
   Future<void> changePassword() async {
     isChangeLoading.value = true;
     refresh();
     Map<String, String> body = {
-      "oldPassword": oldPasswordController.text,
+      // empty when a Google / Apple account sets its first password
+      "oldPassword": hasPassword.value == false ? "" : oldPasswordController.text,
       "newPassword": newPasswordController.text,
       "confirmNewPassword": confirmPasswordController.text
     };
@@ -737,10 +821,15 @@ class AuthController extends GetxController {
     );
     if (response.statusCode == 200) {
       oldPasswordController.clear();
-      passwordController.clear();
+      newPasswordController.clear();
       confirmPasswordController.clear();
       Get.back();
-      toastMessage(message: response.body["message"]);
+      toastMessage(
+          message: hasPassword.value == false
+              ? "Your password has been set. You can now also sign in with your e-mail address."
+                  .tr
+              : response.body["message"]);
+      hasPassword.value = true;
     } else {
       ApiChecker.checkApi(response);
     }
@@ -884,17 +973,50 @@ class AuthController extends GetxController {
   /// L-06 (Art. 17 GDPR): deletes the account after the password check.
   /// Records kept under § 147 AO are blocked on the server; the user is told.
   Future<void> deleteAccount() async {
-    final password = deletePasswordController.text;
-    if (password.isEmpty) {
-      Get.back();
-      toastMessage(message: "Please enter your password.".tr);
-      return;
+    if (isDeleteLoading.value) return;
+    Map<String, dynamic> confirmation;
+    if (hasPassword.value == false) {
+      // R-05: no password: confirm with a fresh Google / Apple sign-in
+      final provider = linkedProviders.contains('apple') &&
+              SocialAuthService.isAppleAvailable
+          ? 'apple'
+          : linkedProviders.contains('google') &&
+                  SocialAuthService.isGoogleAvailable
+              ? 'google'
+              : null;
+      if (provider == null) {
+        Get.back();
+        toastMessage(
+            message: "Please set a password first, then delete your account."
+                .tr);
+        return;
+      }
+      isDeleteLoading.value = true;
+      SocialCredential? credential;
+      try {
+        credential = await SocialAuthService.signIn(provider);
+      } catch (_) {
+        credential = null;
+      }
+      if (credential == null) {
+        isDeleteLoading.value = false;
+        return; // cancelled: popup stays open
+      }
+      confirmation = credential.toJson();
+    } else {
+      final password = deletePasswordController.text;
+      if (password.isEmpty) {
+        Get.back();
+        toastMessage(message: "Please enter your password.".tr);
+        return;
+      }
+      confirmation = {"password": password};
     }
     isDeleteLoading.value = true;
     refresh();
     try {
       final response = await ApiClient.patchData(
-          ApiUrl.deleteAccount, jsonEncode({"password": password}));
+          ApiUrl.deleteAccount, jsonEncode(confirmation));
       if (response.statusCode == 200) {
         deletePasswordController.clear();
         Get.back(); // confirmation popup

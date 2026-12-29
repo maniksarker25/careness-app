@@ -1,4 +1,5 @@
 import 'package:carenes/app/global/controllers/auth_controller/auth_controller.dart';
+import 'package:carenes/app/global/widgets/custom_loader/custom_loader.dart';
 import 'package:carenes/app/global/widgets/custom_text/custom_text.dart';
 import 'package:carenes/app/screens/user_section/account_screen/delete_account/delete_popup.dart';
 import 'package:flutter/material.dart';
@@ -10,10 +11,21 @@ import '../../../../global/widgets/custom_button/custom_button.dart';
 import '../../../../global/widgets/custom_text_field/custom_text_field.dart';
 import '../../../../utils/app_strings.dart';
 
-class DeleteAccount extends StatelessWidget {
-  DeleteAccount({super.key});
+class DeleteAccount extends StatefulWidget {
+  const DeleteAccount({super.key});
 
+  @override
+  State<DeleteAccount> createState() => _DeleteAccountState();
+}
+
+class _DeleteAccountState extends State<DeleteAccount> {
   final AuthController controller = Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    controller.loadLoginMethods();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +70,21 @@ class DeleteAccount extends StatelessWidget {
                   maxLines: 12,
                 ),
               ),
+              if (controller.hasPassword.value == null)
+                const Center(child: CustomLoader())
+              else if (controller.hasPassword.value == false)
+                // R-05: Google / Apple accounts confirm with their provider
+                CustomText(
+                  text: "delete_confirm_with_provider".trParams({
+                    'provider': controller.linkedProviders.contains('apple')
+                        ? 'Apple'
+                        : 'Google'
+                  }),
+                  fontSize: 14.sp,
+                  textAlign: TextAlign.start,
+                  maxLines: 4,
+                )
+              else ...[
               CustomText(
                 text: AppStrings.password.tr,
                 fontSize: 16.h,
@@ -79,7 +106,7 @@ class DeleteAccount extends StatelessWidget {
                   return null;
                 },
               ),
-
+              ],
               SizedBox(
                 height: 20.h,
               ),
@@ -88,6 +115,7 @@ class DeleteAccount extends StatelessWidget {
               CustomButton(
                 isRadius: true,
                 onTap: () {
+                  if (controller.hasPassword.value == null) return;
                   showDialog(
                       context: context,
                       builder: (index) {

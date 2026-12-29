@@ -1,3 +1,4 @@
+import 'package:carenes/app/global/widgets/social_sign_in/social_sign_in_buttons.dart';
 import 'package:carenes/app/core/app_routes.dart';
 import 'package:carenes/app/global/controllers/auth_controller/auth_controller.dart';
 import 'package:carenes/app/global/helper/country_detector_helper.dart';
@@ -573,6 +574,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           },
                           title: AppStrings.signUp.tr,
                         ),
+
+                  ///: <<<<<<====== Google / Apple (R-05) ======>>>>>>
+                  SocialSignInButtons(
+                    role: role == UserRole.shopOwner ? 'client' : 'customer',
+                    canStart: () {
+                      if (!isAgreedToTerms) {
+                        toastMessage(
+                          message:
+                              'Please agree to the terms and privacy policy.'.tr,
+                        );
+                        return false;
+                      }
+                      return true;
+                    },
+                  ),
                   Gap(18.h),
 
                   ///: <<<<<<====== Login Link ======>>>>>>

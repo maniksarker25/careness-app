@@ -9,11 +9,22 @@ import 'package:carenes/app/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ChangePasswordScreen extends StatelessWidget {
-  ChangePasswordScreen({super.key});
+class ChangePasswordScreen extends StatefulWidget {
+  const ChangePasswordScreen({super.key});
 
+  @override
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final AuthController authController = Get.find<AuthController>();
   final formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    authController.loadLoginMethods();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,18 +32,49 @@ class ChangePasswordScreen extends StatelessWidget {
       backgroundColor: AppColors.white,
 
       ///=======================Change Password================
-      appBar: CustomAppBar(
-        appBarContent: AppStrings.changePassword.tr,
-        iconData: Icons.arrow_back,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(64),
+        child: Obx(() => CustomAppBar(
+              appBarContent: authController.hasPassword.value == false
+                  ? 'Set password'.tr
+                  : AppStrings.changePassword.tr,
+              iconData: Icons.arrow_back,
+            )),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         child: Obx(() {
+          final hasPassword = authController.hasPassword.value;
+          if (hasPassword == null) {
+            return const Padding(
+              padding: EdgeInsets.only(top: 40),
+              child: Center(child: CustomLoader()),
+            );
+          }
+          final providers = authController.linkedProviders
+              .map((p) => p == 'apple' ? 'Apple' : 'Google')
+              .join(' / ');
           return Form(
             key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (!hasPassword) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryColor.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'set_password_info'.trParams({'provider': providers.isEmpty ? 'Google / Apple' : providers}),
+                      style: const TextStyle(fontSize: 13, height: 1.4),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+                if (hasPassword) ...[
                 CustomText(
                   text: AppStrings.enterCurrentPassword.tr,
                   fontWeight: FontWeight.w500,
@@ -53,6 +95,7 @@ class ChangePasswordScreen extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 20),
+                ],
                 CustomText(
                   text: AppStrings.enterNewPassword.tr,
                   fontWeight: FontWeight.w500,
@@ -112,7 +155,9 @@ class ChangePasswordScreen extends StatelessWidget {
                             authController.changePassword();
                           }
                         },
-                        title: AppStrings.changePassword.tr,
+                        title: hasPassword
+                            ? AppStrings.changePassword.tr
+                            : 'Set password'.tr,
                       )
               ],
             ),

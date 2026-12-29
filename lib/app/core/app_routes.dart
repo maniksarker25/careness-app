@@ -196,7 +196,7 @@ class AppRoute {
     ),
     GetPage(
       name: changePasswordScreen,
-      page: () => ChangePasswordScreen(),
+      page: () => const ChangePasswordScreen(),
       // customTransition: SlideBlurTransition()
     ),
     GetPage(
@@ -238,7 +238,7 @@ class AppRoute {
     ),
     GetPage(
       name: deleteAccount,
-      page: () => DeleteAccount(),
+      page: () => const DeleteAccount(),
     ),
 
     ///===================================Account===================
