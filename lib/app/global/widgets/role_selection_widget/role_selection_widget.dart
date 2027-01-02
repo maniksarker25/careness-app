@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class RoleSelectionWidget extends StatelessWidget {
-  final Map<UserRole, String> roles; // Mapping role values to their labels
+  final Map<UserRole, String> roles;
   final Rx<UserRole> selectedRole;
   final Function(UserRole) onChanged;
 

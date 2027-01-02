@@ -38,22 +38,15 @@ class _DeleteAccountState extends State<DeleteAccount> {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Obx(() {
-          // scrollable: the info box + keyboard do not fit on small screens
+          // Scrollable: info box + keyboard do not fit small screens
           return SingleChildScrollView(
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // CustomText(
-              //   text: AppStrings.enterNewPassword.tr,
-              //   color: AppColors.black,
-              //   fontWeight: FontWeight.w500,
-              //   fontSize: 20,
-              //   bottom: 24,
-              // ),
               SizedBox(
                 height: controller.size.value.toDouble(),
               ),
-              // L-06: what is deleted and what has to be kept (§ 147 AO)
+              // L-06: what is deleted and what is kept (§ 147 AO)
               Container(
                 width: double.infinity,
                 margin: EdgeInsets.only(top: 12.h, bottom: 20.h),
@@ -94,7 +87,6 @@ class _DeleteAccountState extends State<DeleteAccount> {
                 height: 20.h,
               ),
 
-              ///=======================Enter Current Password==============
               CustomTextField(
                 isPassword: true,
                 hintText: AppStrings.enterCurrentPassword.tr,
@@ -111,7 +103,6 @@ class _DeleteAccountState extends State<DeleteAccount> {
                 height: 20.h,
               ),
 
-              ///=============================Change Password===================
               CustomButton(
                 isRadius: true,
                 onTap: () {

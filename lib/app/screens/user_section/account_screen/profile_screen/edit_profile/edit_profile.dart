@@ -56,7 +56,7 @@ class _UserEditProfileState extends State<UserEditProfile> {
         gender.toLowerCase() == 'others') {
       gender = 'Others';
     }
-    // shown translated; the controller maps Männlich/Weiblich/Divers back
+    // Shown translated; the controller maps it back
     profileController.userGenderController.text = gender.tr;
     profileController.userAgeController.text = data.age ?? "";
     profileController.addressController.text = data.address ?? "";
@@ -152,7 +152,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
             child: Obx(() {
               return Column(
                 children: [
-                  /// Profile Image
                   Align(
                     alignment: Alignment.center,
                     child: GestureDetector(
@@ -164,14 +163,12 @@ class _UserEditProfileState extends State<UserEditProfile> {
                             width: 94.w,
                             child: ClipOval(
                               child: profileController.images.isNotEmpty
-                                  // Case 1: User just picked a new local image
                                   ? Image.file(
                                       File(profileController.images.value),
                                       fit: BoxFit.cover,
                                       width: 94.w,
                                       height: 94.h,
                                     )
-                                  // Case 2: User has an existing server profile image
                                   : (profileController.profileData.value
                                               .profileImage?.isNotEmpty ==
                                           true
@@ -191,7 +188,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
                                             fit: BoxFit.cover,
                                           ),
                                         )
-                                      // Case 3: No image at all — show placeholder asset
                                       : Image.asset(
                                           Assets.images.carenes.path,
                                           fit: BoxFit.cover,
@@ -218,7 +214,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
                     ),
                   ),
 
-                  /// First Name
                   Gap(24.h),
                   CustomFromCard(
                     title: AppStrings.firstName.tr,
@@ -228,7 +223,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Last Name
                   CustomFromCard(
                     title: AppStrings.lastName.tr,
                     controller: profileController.userLastNameController,
@@ -237,7 +231,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Country
                   CustomFromCard(
                     title: AppStrings.country.tr,
                     controller: profileController.userCountryController,
@@ -265,7 +258,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Phone Number
                   CustomFromCard(
                     title: AppStrings.phoneNumber.tr,
                     controller: profileController.userPhoneNumberController,
@@ -299,7 +291,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Gender
                   CustomFromCard(
                     title: "${AppStrings.gender.tr} (${'optional'.tr})",
                     controller: profileController.userGenderController,
@@ -309,12 +300,11 @@ class _UserEditProfileState extends State<UserEditProfile> {
                     onTap: () {
                       _showGenderPicker(context);
                     },
-                    // optional: not needed to book (GDPR data minimisation)
+                    // Optional (GDPR data minimisation)
                     validator: (_) => null,
                   ),
                   Gap(12.h),
 
-                  /// Address — Google Places Autocomplete
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -386,13 +376,12 @@ class _UserEditProfileState extends State<UserEditProfile> {
 
                   Gap(12.h),
 
-                  /// Age
                   CustomFromCard(
                     title: "${AppStrings.age.tr} (${'optional'.tr})",
                     controller: profileController.userAgeController,
                     keyboardType: TextInputType.number,
                     validator: (v) {
-                      // optional: not needed to book (GDPR data minimisation)
+                      // Optional (GDPR data minimisation)
                       if (v == null || v.trim().isEmpty) return null;
                       final age = int.tryParse(v.trim());
                       if (age == null || age < 1 || age > 120) {
@@ -404,7 +393,6 @@ class _UserEditProfileState extends State<UserEditProfile> {
 
                   Gap(24.h),
 
-                  /// Save Button
                   profileController.isCustomerProfile.value
                       ? const CustomLoader()
                       : CustomButton(

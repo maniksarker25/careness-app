@@ -19,16 +19,14 @@ import 'package:carenes/app/global/helper/local_db/local_db.dart';
 import 'package:carenes/app/global/helper/country_detector_helper.dart';
 
 class ProfileController extends GetxController {
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡 Get Profile💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final rxRequestStatus = Status.loading.obs;
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
   Rx<ProfileData> profileData = ProfileData().obs;
   RxString humanReadableAddress =
-      "Fetching address...".obs; // For storing the human-readable address
+      "Fetching address...".obs;
 
-  /// reset all cached profile information on logout
-  // Clears user model and address to avoid stale profile IDs across account switching
+  /// Clear cached profile on logout to avoid stale ids on account switch
   void clearProfile() {
     profileData.value = ProfileData();
     humanReadableAddress.value = "";
@@ -36,9 +34,8 @@ class ProfileController extends GetxController {
     SharePrefsHelper.remove(AppConstants.shopName);
   }
 
-  // fetch profile data
   Future<void> getProfile() async {
-    // Avoid making unauthenticated requests that trigger 401 unauthorized errors before login
+    // Skip when logged out to avoid 401s
     final String token =
         await SharePrefsHelper.getString(AppConstants.bearerToken);
     if (token.isEmpty) {
@@ -69,15 +66,15 @@ class ProfileController extends GetxController {
             AppConstants.shopName, profileData.value.shopName!);
       }
 
-      // Sync loaded user IDs with SocketChatController so chat sessions always use active profile
+      // Keep chat on the active profile ids
       if (Get.isRegistered<SocketChatController>()) {}
 
       setRxRequestStatus(Status.completed);
       if (profileData.value.location != null &&
           profileData.value.location!.coordinates != null) {
         await convertCoordinatesToAddress(
-          profileData.value.location!.coordinates![1], // Latitude
-          profileData.value.location!.coordinates![0], // Longitude
+          profileData.value.location!.coordinates![1],
+          profileData.value.location!.coordinates![0],
         );
       }
       refresh();
@@ -93,8 +90,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Edit owner Profile💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-  // Convert coordinates to human-readable address
   Future<void> convertCoordinatesToAddress(
       double latitude, double longitude) async {
     try {
@@ -112,28 +107,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  // Rx<ProfileData> profileData = ProfileData().obs;
-  //
-  // getProfile() async {
-  //   setRxRequestStatus(Status.loading);
-  //   refresh();
-  //   var response = await ApiClient.getData(ApiUrl.getProfile);
-  //
-  //   if (response.statusCode == 200) {
-  //     profileData.value = ProfileData.fromJson(response.body["data"]);
-  //     setRxRequestStatus(Status.completed);
-  //     refresh();
-  //   } else {
-  //     if (response.statusText == ApiClient.noInternetMessage) {
-  //       setRxRequestStatus(Status.internetError);
-  //     } else {
-  //       setRxRequestStatus(Status.error);
-  //     }
-  //     ApiChecker.checkApi(response);
-  //   }
-  // }
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Edit owner Profile💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final phoneNumberController = TextEditingController();
@@ -220,7 +193,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Edit Shop Profile💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final TextEditingController shopNameController = TextEditingController();
   final TextEditingController shopAddressController = TextEditingController();
   final TextEditingController shopCategoryController = TextEditingController();
@@ -259,15 +231,13 @@ class ProfileController extends GetxController {
     addressController.text = profileData.value.address ?? "";
   }
 
-  // list to track server-hosted images that the owner has retained
   RxList<String> existingShopImages = <String>[].obs;
 
   RxList<File> multiImageFiles =
-      <File>[].obs; // List to store multiple image files
+      <File>[].obs;
 
   RxBool isShopEdit = false.obs;
 
-  /// Method to pick multiple images respecting the 4-image maximum limit
   Future<void> selectMultipleImages() async {
     if (_isPickingImage) return;
     _isPickingImage = true;
@@ -295,7 +265,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// Method to replace an existing server image at [index] with a newly picked file
   Future<void> replaceExistingImage(int index) async {
     if (_isPickingImage) return;
     _isPickingImage = true;
@@ -316,7 +285,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// Method to replace a newly picked local image at [index] with another file
   Future<void> replaceLocalImage(int index) async {
     if (_isPickingImage) return;
     _isPickingImage = true;
@@ -336,7 +304,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// Method to edit shop profile with multi-image support
   Future<void> editShopProfile({Map<String, String>? header}) async {
     isShopEdit.value = true;
     update();
@@ -360,7 +327,6 @@ class ProfileController extends GetxController {
         data["location"] = cordinator;
       }
 
-      // Preparing multiple multipart bodies
       List<MultipartBody> multipartBodies = multiImageFiles
           .map((file) => MultipartBody("shop_image", file))
           .toList();
@@ -390,7 +356,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Edit Customer Profile💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final userFirstNameController = TextEditingController();
   final userLastNameController = TextEditingController();
   final userPhoneNumberController = TextEditingController();
@@ -447,7 +412,6 @@ class ProfileController extends GetxController {
         formattedUserGender = 'Others';
       }
 
-      // Prepare the data for the API
       var data = {
         "firstName": userFirstNameController.text,
         "lastName": userLastNameController.text,
@@ -470,9 +434,8 @@ class ProfileController extends GetxController {
       if (response.statusCode == 200) {
         isCustomerProfile.value = false;
         refresh();
-        getProfile(); // Fetch updated profile details
-        Get.back(); // Navigate back to the previous screen
-        //toastMessage(message: response.body["message"]);
+        getProfile();
+        Get.back();
       } else {
         isCustomerProfile.value = false;
         refresh();

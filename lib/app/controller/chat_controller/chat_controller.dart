@@ -20,28 +20,23 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import '../profile_controller.dart';
 
 class SocketChatController extends GetxController {
-  // User identity observables
   final RxString userId = "".obs;
   final RxString profileId = "".obs;
 
-  // Active chat session state
   final RxnString currentConversationId = RxnString();
   final RxnString currentReceiverProfileId = RxnString();
   final Rxn<UserData> receiverUser = Rxn<UserData>();
   final RxBool isMessagesLoaded = false.obs;
   final RxBool isFromShopBookingMode = false.obs;
 
-  // Unread badge count and presence
   final RxInt totalUnseenConversation = 0.obs;
   final RxSet<String> onlineUserIds = <String>{}.obs;
 
-  // Real-time typing indicators
   final RxMap<String, bool> typingUsers = <String, bool>{}.obs;
   final Map<String, Timer> _typingSafetyTimers = {};
   Timer? _typingThrottleTimer;
   Timer? _typingIdleTimer;
 
-  // Text and media input observables
   final TextEditingController messageController = TextEditingController();
   final RxBool isMessageEmpty = true.obs;
   final RxBool isSendingMessage = false.obs;
@@ -49,31 +44,25 @@ class SocketChatController extends GetxController {
   final RxList<File> multiImageFiles = <File>[].obs;
   final RxList<String> images = <String>[].obs;
 
-  // Pagination controllers for conversations list and messages history
   late PagingController<int, ChatListModel> chatListPageController;
   late PagingController<int, Message> massagePageController;
 
   static const int _chatListPageSize = 10;
   static const int _messagesPageSize = 20;
 
-  // Track if chat-level connect listener is registered to avoid duplicate triggers
+  // Avoids registering the connect listener twice
   bool _isChatConnectListenerAttached = false;
 
   @override
   void onInit() {
     super.onInit();
-    // Initialize paging controllers with page 1 as initial request key
     _initPagingControllers();
 
-    // Listen to local input text changes to update button states and manage typing throttle
     messageController.addListener(_handleMessageInputChanged);
 
-    // Initial credentials load and socket setup
     reconnectSocket();
   }
 
-  /// initialize pagination controllers
-  // Separate method to easily recreate or reset paging state cleanly
   void _initPagingControllers() {
     chatListPageController = PagingController(firstPageKey: 1);
     massagePageController = PagingController(firstPageKey: 1);
@@ -82,8 +71,7 @@ class SocketChatController extends GetxController {
     massagePageController.addPageRequestListener(fetchMessagesPage);
   }
 
-  /// handle text editing controller changes
-  // Throttles outgoing typing events to avoid flooding the socket connection per backend rate limits
+  // Throttle typing events to respect the backend rate limit
   void _handleMessageInputChanged() {
     final String text = messageController.text;
     final bool isEmpty = text.trim().isEmpty;
@@ -93,26 +81,24 @@ class SocketChatController extends GetxController {
     if (receiver == null || receiver.isEmpty) return;
 
     if (!isEmpty) {
-      // Re-emit typing: true at most once every 2.5 seconds (throttled)
+      // Throttled: at most one typing: true per 2.5s
       if (_typingThrottleTimer == null || !_typingThrottleTimer!.isActive) {
         SocketApi.sendTyping(receiverProfileId: receiver, isTyping: true);
         _typingThrottleTimer = Timer(const Duration(milliseconds: 2500), () {});
       }
 
-      // Reset the idle timer: if user stops typing for 3 seconds, emit typing: false
+      // Emit typing: false after 3s idle
       _typingIdleTimer?.cancel();
       _typingIdleTimer = Timer(const Duration(seconds: 3), () {
         SocketApi.sendTyping(receiverProfileId: receiver, isTyping: false);
       });
     } else {
-      // Input cleared: immediately notify receiver that typing stopped
       _typingIdleTimer?.cancel();
       SocketApi.sendTyping(receiverProfileId: receiver, isTyping: false);
     }
   }
 
-  /// clear active chat session and paging state on logout
-  // Purges all observables, timers, and list data to prevent state bleed into subsequent user sessions
+  /// Clear all chat state on logout so nothing leaks into the next session
   void clearSession() {
     userId.value = "";
     profileId.value = "";
@@ -141,7 +127,6 @@ class SocketChatController extends GetxController {
     update();
   }
 
-  /// load user IDs and profile IDs from local storage and ProfileController
   Future<void> loadLocalUserIds() async {
     final String storedUser =
         await SharePrefsHelper.getString(AppConstants.userId);
@@ -163,7 +148,7 @@ class SocketChatController extends GetxController {
       profileId.value = "";
     }
 
-    // Fallback: check active ProfileController instance if storage was not yet synced
+    // Fallback if storage is not synced yet
     if (Get.isRegistered<ProfileController>()) {
       final p = Get.find<ProfileController>().profileData.value;
       if (profileId.value.isEmpty && p.id != null && p.id!.isNotEmpty) {
@@ -177,8 +162,7 @@ class SocketChatController extends GetxController {
     }
   }
 
-  // reconnect socket and register all real-time listeners
-  // Connects once after login or token update and sets up event subscribers
+  // Connect once after login / token update and register listeners
   Future<void> reconnectSocket({String? token}) async {
     await loadLocalUserIds();
 
@@ -197,23 +181,20 @@ class SocketChatController extends GetxController {
     await SocketApi.init(token: activeToken);
     _registerSocketListeners();
 
-    // If socket is already connected, trigger initial data fetches immediately
     if (SocketApi.socket?.connected == true) {
       _onSocketConnected();
     }
 
-    // Attach chat-level connection listener safely without off('connect')
-    // to preserve global socket lifecycle logging in SocketApi
+    // No off('connect'): SocketApi's own lifecycle listeners must survive
     if (!_isChatConnectListenerAttached) {
       SocketApi.socket?.on('connect', (_) => _onSocketConnected());
       _isChatConnectListenerAttached = true;
     }
   }
 
-  // handle socket connection establishment
   void _onSocketConnected() {
     debugPrint("🟢 [SOCKET] ChatController: Socket connected, refreshing chat list...");
-    // Re-fetch chat list and open conversation history after (re)connect to cover events missed while offline
+    // Re-fetch after (re)connect to cover events missed while offline
     chatListPageController.refresh();
     if (currentConversationId.value != null &&
         currentConversationId.value!.isNotEmpty) {
@@ -222,13 +203,10 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// register real-time socket event listeners
-  // Attaches listeners for message:new, conversation:update, message:seen, typing, etc.
   void _registerSocketListeners() {
     final socket = SocketApi.socket;
     if (socket == null) return;
 
-    // Remove legacy listeners to avoid multiple duplicate handlers
     socket.off('message:new');
     socket.off('conversation:update');
     socket.off('message:seen');
@@ -238,47 +216,41 @@ class SocketChatController extends GetxController {
     socket.off('onlineUser');
     socket.off('socket-error');
 
-    // 1. New message arriving in a conversation
     socket.on('message:new', (dynamic data) {
       if (data == null || data is! Map) return;
       _handleIncomingNewMessage(Map<String, dynamic>.from(data));
     });
 
-    // 2. Real-time conversation list update
     socket.on('conversation:update', (dynamic data) {
       if (data == null || data is! Map) return;
       _handleConversationUpdate(Map<String, dynamic>.from(data));
     });
 
-    // 3. Counterpart read my messages in a conversation
+    // Counterpart read my messages
     socket.on('message:seen', (dynamic data) {
       if (data == null || data is! Map) return;
       _handleMessagesSeenByCounterpart(Map<String, dynamic>.from(data));
     });
 
-    // 4. Conversation marked seen by myself (e.g., on another device)
+    // Seen by myself on another device
     socket.on('conversation:seen', (dynamic data) {
       if (data == null || data is! Map) return;
       _handleConversationSeenByMe(Map<String, dynamic>.from(data));
     });
 
-    // 5. Ephemeral typing indicator event
     socket.on('typing', (dynamic data) {
       if (data == null || data is! Map) return;
       _handleIncomingTyping(Map<String, dynamic>.from(data));
     });
 
-    // 6. Global unread badge count push
     socket.on('totalUnseenConversation', (dynamic data) {
       _handleTotalUnseenBadge(data);
     });
 
-    // 7. Presence updates of online users
     socket.on('onlineUser', (dynamic data) {
       _handleOnlineUsers(data);
     });
 
-    // 8. Socket error notifications
     socket.on('socket-error', (dynamic data) {
       if (data != null && data is Map) {
         final String? msg = data['message']?.toString();
@@ -289,17 +261,16 @@ class SocketChatController extends GetxController {
     });
   }
 
-  /// handle incoming message:new event
   void _handleIncomingNewMessage(Map<String, dynamic> data) {
     try {
       final Message newMessage = Message.fromJson(data);
 
-      // Dismiss typing indicator for the sender since their message has arrived
+      // The message arrived, so drop the typing indicator
       if (newMessage.msgByUserId != null) {
         _setTypingState(newMessage.msgByUserId!, false);
       }
 
-      // Check if message belongs to the conversation currently on-screen
+      // Is this the conversation currently on screen?
       final String? activeConvId = currentConversationId.value;
       if (activeConvId != null &&
           activeConvId.isNotEmpty &&
@@ -307,14 +278,12 @@ class SocketChatController extends GetxController {
         final currentMessages =
             List<Message>.from(massagePageController.itemList ?? []);
 
-        // Deduplicate by message ID
         if (!currentMessages.any((m) => m.id == newMessage.id)) {
-          // In reverse ListView, index 0 is the newest message at the bottom
+          // Reversed ListView: index 0 is the newest message
           currentMessages.insert(0, newMessage);
           massagePageController.itemList = currentMessages;
           update();
 
-          // Mark message seen immediately if sent by the other party while chat is open
           if (!checkIsMe(newMessage.msgByUserId)) {
             SocketApi.markSeen(activeConvId);
           }
@@ -325,8 +294,7 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// handle incoming conversation:update event
-  // Updates or prepends a conversation row in the chat list without refetching
+  /// Update the chat list row from conversation:update without refetching
   void _handleConversationUpdate(Map<String, dynamic> data) {
     try {
       final String? convId = data['conversationId']?.toString();
@@ -351,7 +319,7 @@ class SocketChatController extends GetxController {
           List<ChatListModel>.from(chatListPageController.itemList ?? []);
       final int existingIndex = currentList.indexWhere((c) => c.id == convId);
 
-      // If this conversation is currently open on-screen, unread count stays 0
+      // Open conversation stays at 0 unread
       final bool isCurrentOpen = currentConversationId.value == convId;
 
       if (existingIndex != -1) {
@@ -366,11 +334,9 @@ class SocketChatController extends GetxController {
           userData: userData ?? existing.userData,
         );
 
-        // Remove any existing instance with this ID to eliminate duplicates
         currentList.removeWhere((c) => c.id == convId);
         currentList.insert(0, updatedItem);
       } else {
-        // Brand new conversation appears in the list
         final newItem = ChatListModel(
           id: convId,
           lastMessage: lastMsg,
@@ -389,8 +355,7 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// handle incoming message:seen event
-  // Marks my sent messages as read when the other party reads them
+  /// Marks my sent messages as read
   void _handleMessagesSeenByCounterpart(Map<String, dynamic> data) {
     try {
       final String? convId = data['conversationId']?.toString();
@@ -419,8 +384,7 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// handle incoming conversation:seen event
-  // Clears unread badge count for the conversation
+  /// Clears the conversation's unread badge
   void _handleConversationSeenByMe(Map<String, dynamic> data) {
     try {
       final String? convId = data['conversationId']?.toString();
@@ -440,7 +404,6 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// handle incoming typing event
   void _handleIncomingTyping(Map<String, dynamic> data) {
     try {
       final String? from = data['from']?.toString();
@@ -453,14 +416,14 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// update typing state with 5-second safety timer
+  /// Typing state with a 5s safety timer
   void _setTypingState(String profileIdKey, bool isTyping) {
     final String key = profileIdKey.toLowerCase();
     _typingSafetyTimers[key]?.cancel();
 
     if (isTyping) {
       typingUsers[key] = true;
-      // Safety timer: automatically clear typing indicator if connection dropped or app closed
+      // Auto-clear in case the stop event never arrives
       _typingSafetyTimers[key] = Timer(const Duration(seconds: 5), () {
         typingUsers[key] = false;
         update();
@@ -471,19 +434,16 @@ class SocketChatController extends GetxController {
     update();
   }
 
-  /// check if a user is currently typing
   bool isUserTyping(String? targetProfileId) {
     if (targetProfileId == null || targetProfileId.isEmpty) return false;
     return typingUsers[targetProfileId.toLowerCase()] == true;
   }
 
-  /// check if a user is currently online
   bool isUserOnline(String? targetProfileId) {
     if (targetProfileId == null || targetProfileId.isEmpty) return false;
     return onlineUserIds.contains(targetProfileId.toLowerCase());
   }
 
-  /// handle totalUnseenConversation badge count
   void _handleTotalUnseenBadge(dynamic data) {
     try {
       if (data is Map && data['totalUnseenConversation'] != null) {
@@ -500,7 +460,6 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// handle onlineUser presence array
   void _handleOnlineUsers(dynamic data) {
     try {
       if (data is List) {
@@ -516,11 +475,8 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// fetch paginated chat list via REST API
   bool _isFetchingChatList = false;
 
-  /// fetch paginated conversations list via REST API
-  // Calls GET /conversation/get-chat-list?page=$pageKey&limit=10
   Future<void> fetchChatListPage(int pageKey) async {
     if (_isFetchingChatList) return;
     _isFetchingChatList = true;
@@ -548,12 +504,10 @@ class SocketChatController extends GetxController {
         final bool isLastPage =
             pageKey >= totalPage || newItems.length < _chatListPageSize;
 
-        // When loading the first page, start fresh without concatenating to existing items
         final currentItems = pageKey == 1
             ? <ChatListModel>[]
             : List<ChatListModel>.from(chatListPageController.itemList ?? []);
 
-        // Strictly deduplicate by conversation ID
         final List<ChatListModel> deduplicatedNewItems = [];
         for (final item in newItems) {
           final String? id = item.id;
@@ -566,7 +520,7 @@ class SocketChatController extends GetxController {
         }
 
         if (pageKey == 1) {
-          // Reset itemList so appendPage/appendLastPage replaces rather than concatenates
+          // Reset so appendPage replaces instead of concatenating
           chatListPageController.itemList = null;
         }
 
@@ -593,9 +547,7 @@ class SocketChatController extends GetxController {
 
   bool _isFetchingMessages = false;
 
-  /// fetch paginated messages history via REST API
-  // Calls GET /message/get-messages-with/:otherProfileId when entering from UserShopBooking,
-  // or GET /message/get-messages/:conversationId when entering from a conversation row
+  /// Message history: by profile id (from shop booking) or by conversation id
   Future<void> fetchMessagesPage(int pageKey) async {
     if (_isFetchingMessages) return;
     _isFetchingMessages = true;
@@ -607,19 +559,19 @@ class SocketChatController extends GetxController {
     if (isFromShopBookingMode.value &&
         otherProfileId != null &&
         otherProfileId.isNotEmpty) {
-      // Direct shop booking flow explicitly fetches messages using the counterpart shop's profile ID
+      // From shop booking: fetch by the shop's profile id
       endpoint =
           "${ApiUrl.getMessagesWith(otherProfileId)}?page=$pageKey&limit=$_messagesPageSize";
     } else if (convId != null && convId.isNotEmpty) {
-      // Standard flow retrieves message history via the known conversation ID
+      // Standard: fetch by conversation id
       endpoint =
           "${ApiUrl.getMessages(convId)}?page=$pageKey&limit=$_messagesPageSize";
     } else if (otherProfileId != null && otherProfileId.isNotEmpty) {
-      // Fallback: if conversation ID is not yet available, query by recipient profile ID
+      // No conversation id yet: fetch by recipient profile id
       endpoint =
           "${ApiUrl.getMessagesWith(otherProfileId)}?page=$pageKey&limit=$_messagesPageSize";
     } else {
-      // Brand-new conversation that has no counterpart or messages yet
+      // Brand-new chat: nothing to fetch
       massagePageController.appendLastPage([]);
       isMessagesLoaded.value = true;
       _isFetchingMessages = false;
@@ -650,7 +602,7 @@ class SocketChatController extends GetxController {
         Map<String, dynamic>? responseUserData;
 
         if (rawData is Map) {
-          // Handles GET /message/get-messages-with/:otherProfileId where data is a nested Map
+          // get-messages-with: data is a Map
           responseConvId = rawData['conversationId']?.toString();
 
           if (rawData['userData'] != null && rawData['userData'] is Map) {
@@ -662,11 +614,11 @@ class SocketChatController extends GetxController {
             messageJsonList = rawData['messages'] as List<dynamic>;
           }
         } else if (rawData is List) {
-          // Handles standard GET /message/get-messages/:conversationId where data is directly a List
+          // get-messages: data is a List
           messageJsonList = rawData;
         }
 
-        // Update receiverUser info if returned by backend (e.g., from get-messages-with)
+        // Receiver info (returned by get-messages-with)
         if (responseUserData != null) {
           final UserData serverUserData = UserData.fromJson(responseUserData);
           receiverUser.value = serverUserData;
@@ -679,7 +631,6 @@ class SocketChatController extends GetxController {
           }
         }
 
-        // Update conversation ID if provided
         if (responseConvId != null &&
             responseConvId.isNotEmpty &&
             responseConvId != "null") {
@@ -695,7 +646,7 @@ class SocketChatController extends GetxController {
                 Message.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList();
 
-        // If conversation ID was not in response envelope but messages exist, extract from first message
+        // Fall back to the conversation id on the first message
         if ((currentConversationId.value == null ||
                 currentConversationId.value!.isEmpty) &&
             newItems.isNotEmpty &&
@@ -704,7 +655,7 @@ class SocketChatController extends GetxController {
           SocketApi.markSeen(newItems.first.conversationId!);
         }
 
-        // Deduce counterpart receiver profile ID if missing or mistakenly pointing to own user ID
+        // Fix a missing receiver id or one pointing to ourselves
         if (currentReceiverProfileId.value == null ||
             currentReceiverProfileId.value!.isEmpty ||
             checkIsMe(currentReceiverProfileId.value)) {
@@ -739,7 +690,6 @@ class SocketChatController extends GetxController {
             pageKey >= totalPage ||
             newItems.length < _messagesPageSize;
 
-        // Deduplicate incoming messages against existing messages
         final currentItems = pageKey == 1
             ? <Message>[]
             : (massagePageController.itemList ?? []);
@@ -771,15 +721,13 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// safely notify GetBuilder listeners outside locked widget tree phases
-  // Defers UI notification to next frame to prevent calling setState while widget tree is locked or unmounting
+  /// Defer to next frame: avoids setState while the widget tree is locked
   void safeUpdate([List<Object>? ids]) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       update(ids);
     });
   }
 
-  /// reset chat list controller
   void resetChatList() {
     if (_isFetchingChatList) return;
     try {
@@ -789,8 +737,7 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// prepare and open a messaging screen session
-  // Sets conversation IDs, loads history, emits seen, and stores active conversation pointer
+  /// Open a chat session: set ids, load history, emit seen
   void openConversation({
     String? conversationId,
     required String receiverProfileId,
@@ -800,12 +747,12 @@ class SocketChatController extends GetxController {
   }) {
     isFromShopBookingMode.value = isFromShopBooking;
 
-    // Refresh user IDs if currently unpopulated to ensure checkIsMe is accurate
+    // Needed for checkIsMe
     if (profileId.value.isEmpty || userId.value.isEmpty) {
       loadLocalUserIds();
     }
 
-    // Defensively verify receiver ID is not our own identity to avoid self-messaging
+    // Never message ourselves
     String effectiveReceiver = receiverProfileId;
     if (effectiveReceiver.isNotEmpty && checkIsMe(effectiveReceiver)) {
       if (kDebugMode) {
@@ -815,8 +762,7 @@ class SocketChatController extends GetxController {
       effectiveReceiver = "";
     }
 
-    // When navigating from UserShopBooking, do not link to an existing conversation ID upfront;
-    // query GET /message/get-messages-with/:otherProfileId instead.
+    // From shop booking: don't link a conversation id upfront, query by profile id
     String? resolvedConversationId = conversationId;
     if (!isFromShopBooking &&
         (resolvedConversationId == null || resolvedConversationId.isEmpty) &&
@@ -837,7 +783,7 @@ class SocketChatController extends GetxController {
 
     if (isSameSession &&
         (massagePageController.itemList != null || _isFetchingMessages)) {
-      // Session already active and currently fetching or loaded; avoid duplicate refresh
+      // Already active and loading/loaded: skip
       return;
     }
 
@@ -855,7 +801,6 @@ class SocketChatController extends GetxController {
     images.clear();
     multiImageFiles.clear();
 
-    // Reset messages paging controller and fetch first page
     try {
       massagePageController.refresh();
     } catch (_) {
@@ -863,10 +808,9 @@ class SocketChatController extends GetxController {
       massagePageController.addPageRequestListener(fetchMessagesPage);
     }
 
-    // Explicitly trigger page 1 fetch to guarantee immediate network dispatch
+    // Request page 1 explicitly so it is sent immediately
     fetchMessagesPage(1);
 
-    // Mark conversation seen if conversationId exists
     if (resolvedConversationId != null && resolvedConversationId.isNotEmpty) {
       SocketApi.markSeen(resolvedConversationId);
     }
@@ -874,8 +818,7 @@ class SocketChatController extends GetxController {
     safeUpdate();
   }
 
-  /// leave messaging screen session
-  // Resets active conversation tracking so incoming messages increment badges instead of auto-seen
+  /// Leaving the chat: new messages count as unread again
   void leaveMessagingScreen() {
     final String? receiver = currentReceiverProfileId.value;
     if (receiver != null && receiver.isNotEmpty) {
@@ -892,12 +835,11 @@ class SocketChatController extends GetxController {
     safeUpdate();
   }
 
-  /// send message via socket with ack callback
-  // Handles media upload beforehand if selected, then emits send-message
+  /// Upload media first, then emit send-message with ack
   Future<void> sendMessage() async {
     String? receiver = currentReceiverProfileId.value;
 
-    // Fallback: If receiver is unset or mistakenly equals self, deduce the real opponent
+    // Receiver unset or self: deduce the other party
     if (receiver == null || receiver.isEmpty || checkIsMe(receiver)) {
       if (receiverUser.value?.id != null &&
           receiverUser.value!.id!.isNotEmpty &&
@@ -947,7 +889,6 @@ class SocketChatController extends GetxController {
       return;
     }
 
-    // Upload attached images first if selected
     if (multiImageFiles.isNotEmpty && images.isEmpty) {
       await uploadFile();
     }
@@ -959,7 +900,7 @@ class SocketChatController extends GetxController {
 
     final String text = messageController.text.trim();
     if (text.isEmpty && images.isEmpty) {
-      return; // Cannot send an empty message per backend validation rules
+      return;
     }
 
     if (isSendingMessage.value) return;
@@ -969,11 +910,10 @@ class SocketChatController extends GetxController {
     try {
       final List<String> imageUrlsToSend = List<String>.from(images);
 
-      // Emit typing false since message is being dispatched
       _typingIdleTimer?.cancel();
       SocketApi.sendTyping(receiverProfileId: receiver, isTyping: false);
 
-      // Make sure the socket is connected before emitting; retry once on failure
+      // Ensure the socket is connected, retrying once
       Map<String, dynamic> savedData;
       try {
         await SocketApi.ensureConnected();
@@ -1006,7 +946,6 @@ class SocketChatController extends GetxController {
         currentConversationId.value = savedMessage.conversationId;
       }
 
-      // Add to messages list if not already inserted by message:new event
       final currentList =
           List<Message>.from(massagePageController.itemList ?? []);
       if (!currentList.any((m) => m.id == savedMessage.id)) {
@@ -1025,8 +964,6 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// upload selected images to REST file upload endpoint
-  // Calls POST /file-upload/upload-images with multipart chat_images
   Future<void> uploadFile() async {
     if (multiImageFiles.isEmpty) {
       images.clear();
@@ -1074,7 +1011,6 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// select multiple images from device gallery
   Future<void> chooseMultiImage() async {
     if (multiImageFiles.length >= 5) {
       Fluttertoast.showToast(msg: "You can select maximum 5 images".tr);
@@ -1093,7 +1029,6 @@ class SocketChatController extends GetxController {
     await uploadFile();
   }
 
-  /// delete selected image preview
   void deleteImage(int index) async {
     try {
       multiImageFiles.removeAt(index);
@@ -1108,24 +1043,20 @@ class SocketChatController extends GetxController {
     }
   }
 
-  /// check if a message was sent by the current logged-in user
-  // Compares against profileId, userId, and ProfileController IDs
+  /// Own message? Compares profile and user ids
   bool checkIsMe(String? senderId) {
     if (senderId == null || senderId.trim().isEmpty) return false;
     final String cleanId = senderId.trim().toLowerCase();
 
-    // 1. Compare against local profile ID
     if (profileId.value.isNotEmpty &&
         cleanId == profileId.value.toLowerCase()) {
       return true;
     }
 
-    // 2. Compare against local user ID
     if (userId.value.isNotEmpty && cleanId == userId.value.toLowerCase()) {
       return true;
     }
 
-    // 3. Compare against active ProfileController
     if (Get.isRegistered<ProfileController>()) {
       final p = Get.find<ProfileController>().profileData.value;
       if (p.id != null && cleanId == p.id!.toLowerCase()) {

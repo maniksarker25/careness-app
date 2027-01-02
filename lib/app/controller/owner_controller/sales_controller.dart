@@ -19,14 +19,12 @@ class SalesController extends GetxController {
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
-  /// Observable sales data
   final Rx<SalesDataMap> salesDataMap = SalesDataMap().obs;
 
   /// Active filters (period and staff can be combined).
   final RxnString selectedPeriod = RxnString();
   final RxnString selectedStaffId = RxnString();
 
-  /// Fetch overall sales data (clears all filters).
   Future<void> getSales() async {
     selectedPeriod.value = null;
     selectedStaffId.value = null;
@@ -78,7 +76,6 @@ class SalesController extends GetxController {
     }
   }
 
-  /// Handle API error response
   void handleApiError(var response) {
     if (response.statusText == ApiClient.noInternetMessage) {
       setRxRequestStatus(Status.internetError);

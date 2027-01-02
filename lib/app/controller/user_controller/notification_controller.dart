@@ -59,9 +59,8 @@ class NotificationController extends GetxController {
     } catch (_) {}
   }
 
-  // fetch notifications
   getNotification({bool isLoadMore = false}) async {
-    // Abort if unauthenticated to avoid 401 unauthorized errors on notification endpoint
+    // Skip when logged out to avoid 401
     final String token =
         await SharePrefsHelper.getString(AppConstants.bearerToken);
     if (token.isEmpty) {
@@ -117,7 +116,6 @@ class NotificationController extends GetxController {
     notificationData.refresh();
   }
 
-  /// Accept Booking
   RxBool isAcceptLoading = false.obs;
 
   acceptBooking({required String id, required String status, String? bookingId, String? reason}) async {
@@ -126,8 +124,7 @@ class NotificationController extends GetxController {
     Map<String, String> body = {"status": status};
 
     try {
-      // Declines with a booking id go through the pending-request endpoint,
-      // which stores the optional reason
+      // Decline with a booking id uses the pending-request endpoint (stores reason)
       if (status == 'reject' && bookingId != null && bookingId.isNotEmpty) {
         // the service shows the confirmation toast
         await PendingRequestService.respond(
@@ -150,7 +147,6 @@ class NotificationController extends GetxController {
     }
   }
 
-  /// seeNotification
   RxBool isSeen = false.obs;
 
   seeNotification() async {
@@ -162,7 +158,7 @@ class NotificationController extends GetxController {
       var response =
           await ApiClient.patchData(ApiUrl.seeNotification, jsonEncode(body));
       if (response.statusCode == 200) {
-        notificationCount.value = 0; // Reset count after marking as seen
+        notificationCount.value = 0;
         notificationData.value.result?.clear();
         getNotification();
         onNotification();
@@ -177,7 +173,6 @@ class NotificationController extends GetxController {
     }
   }
 
-  /// Reschedule Booking
   RxBool isRescheduleLoading = false.obs;
 
   rescheduleAc({required String id, required String status, String? bookingId, String? reason}) async {
@@ -208,10 +203,8 @@ class NotificationController extends GetxController {
     }
   }
 
-  /// Notification Count
-  var notificationCount = 0.obs; // Observable variable
+  var notificationCount = 0.obs;
 
-  /// Notification Socket
   onNotification() {
     SocketApi.socket?.on('notification', (value) {
       try {

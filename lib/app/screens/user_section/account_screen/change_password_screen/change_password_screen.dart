@@ -31,7 +31,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///=======================Change Password================
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(64),
         child: Obx(() => CustomAppBar(
@@ -87,7 +86,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   hintText: AppStrings.enterCurrentPassword.tr,
                   textEditingController: authController.oldPasswordController,
                   validator: (value) {
-                    // existing passwords may predate the current rule
+                    // Existing passwords may predate the current rule
                     if (value == null || value.isEmpty) {
                       return AppStrings.fieldCantBeEmpty.tr;
                     }

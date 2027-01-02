@@ -14,8 +14,6 @@ class ReviewController extends GetxController {
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
-  ///=============================Review =======================
-
   Rx<ReviewData> reviewList = ReviewData().obs;
   getReview() async {
     setRxRequestStatus(Status.loading);
@@ -51,7 +49,6 @@ class ReviewController extends GetxController {
   }
 
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getTransactionModel💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   Rx<TransactionData> transactionData = TransactionData().obs;
   int transactionPage = 1;
   RxBool isTransactionMoreLoading = false.obs;

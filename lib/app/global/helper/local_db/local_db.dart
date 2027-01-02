@@ -7,19 +7,13 @@ import 'package:encrypt/encrypt.dart' as enc;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharePrefsHelper {
-  // ──────────────────────────────────────────────────────────────────────────
-  // AES-256 Encryption Config
-  // Use a fixed 32-character key (256-bit) and a fixed 16-character IV (128-bit).
-  // In production, load these from a secure source (e.g. flutter_secure_storage
-  // or a remote config) rather than hard-coding them here.
-  // ──────────────────────────────────────────────────────────────────────────
+  // AES-256 key (32 chars) and IV (16 chars). TODO: move out of source
+  // (e.g. flutter_secure_storage) instead of hard-coding.
   static final enc.Key _key =
-      enc.Key.fromUtf8('C@r3n3sS3cur3K3y!!2024XyZ#Qw12=!'); // 32 chars
-  static final enc.IV _iv = enc.IV.fromUtf8('C@r3n3sIV!2024XY'); // 16 chars
+      enc.Key.fromUtf8('C@r3n3sS3cur3K3y!!2024XyZ#Qw12=!');
+  static final enc.IV _iv = enc.IV.fromUtf8('C@r3n3sIV!2024XY');
   static final enc.Encrypter _encrypter =
       enc.Encrypter(enc.AES(_key, mode: enc.AESMode.cbc));
-
-  // ──────────────── Internal helpers ────────────────────────────────────────
 
   /// Encrypts a plain-text [value] and returns a Base64 string.
   static String _encrypt(String value) {
@@ -33,14 +27,10 @@ class SharePrefsHelper {
     try {
       return _encrypter.decrypt64(value, iv: _iv);
     } catch (_) {
-      // Fallback: return raw value for data stored before encryption was added.
+      // Legacy data stored before encryption
       return value;
     }
   }
-
-  // ──────────────────────────────────────────────────────────────────────────
-  // Get Data From Shared Preference
-  // ──────────────────────────────────────────────────────────────────────────
 
   static Future<String> getString(String key) async {
     final preferences = await SharedPreferences.getInstance();
@@ -73,10 +63,6 @@ class SharePrefsHelper {
     return int.tryParse(decrypted) ?? -1;
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Save Data To Shared Preference
-  // ──────────────────────────────────────────────────────────────────────────
-
   static Future<void> setString(String key, dynamic value) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(key, _encrypt(value.toString()));
@@ -98,19 +84,12 @@ class SharePrefsHelper {
     await preferences.setString(key, _encrypt(value.toString()));
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Remove Value
-  // ──────────────────────────────────────────────────────────────────────────
-
   static Future<bool> remove(String key) async {
     final preferences = await SharedPreferences.getInstance();
     return preferences.remove(key);
   }
 
-  // clear all data from local storage
-  /// completely wipes all local storage data from shared preferences and memory caches.
-  /// purging each known key explicitly alongside dynamic keys guarantees that platform-level persistence
-  /// (such as NSUserDefaults on iOS or SharedPreferences XML on Android) does not restore cached values.
+  /// Wipes all storage; known keys are removed explicitly so nothing is restored
   static Future<bool> clearAll({bool preserveLanguage = false}) async {
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     bool? isEnglish;
@@ -118,7 +97,6 @@ class SharePrefsHelper {
       isEnglish = await getBool(AppConstants.isEnglishLanguageSelected);
     }
 
-    // Explicitly wipe all known application keys to prevent any credential or session residue
     final List<String> knownKeys = [
       AppConstants.bearerToken,
       AppConstants.resetToken,
@@ -140,7 +118,6 @@ class SharePrefsHelper {
       await preferences.remove(key);
     }
 
-    // Explicitly remove each key discovered dynamically to prevent cached entries from persisting across app restarts
     final Set<String> keys = preferences.getKeys();
     for (final String key in keys) {
       await preferences.remove(key);
@@ -149,7 +126,6 @@ class SharePrefsHelper {
     final bool success = await preferences.clear();
     await preferences.reload();
 
-    // Verify and purge any lingering keys that may have been reloaded by the native platform cache
     final Set<String> lingeringKeys = preferences.getKeys();
     if (lingeringKeys.isNotEmpty) {
       for (final String key in lingeringKeys) {
@@ -166,7 +142,7 @@ class SharePrefsHelper {
       await setBool(AppConstants.isEnglishLanguageSelected, isEnglish);
     }
 
-    // Flush Flutter image memory cache so user/shop photos do not linger in RAM
+    // Flush cached user/shop images from RAM
     try {
       PaintingBinding.instance.imageCache.clear();
       PaintingBinding.instance.imageCache.clearLiveImages();

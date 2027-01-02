@@ -49,7 +49,6 @@ class _CustomAppBarState extends State<CustomAppBar> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            // Optional back button if iconData is provided
             if (widget.iconData != null)
               IconButton(
                 icon: Icon(widget.iconData),
@@ -68,7 +67,6 @@ class _CustomAppBarState extends State<CustomAppBar> {
                   }
                 },
               ),
-            // Display custom title widget or text content
             if (widget.customTitle != null)
               Expanded(
                 child: Center(child: widget.customTitle!),
@@ -92,7 +90,6 @@ class _CustomAppBarState extends State<CustomAppBar> {
 
             if (!widget.isIcon) const Text('      '),
 
-            // Conditionally display the icon based on isIcon
             if (widget.isIcon)
               GestureDetector(
                 onTap: widget.onTrailingTap ?? widget.onTap,

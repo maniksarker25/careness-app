@@ -53,7 +53,6 @@ class CustomMessageCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar representation with optional online presence indicator
                 isImage == true
                     ? Stack(
                         clipBehavior: Clip.none,

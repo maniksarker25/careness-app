@@ -3,10 +3,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 class CustomRichTextLink extends StatelessWidget {
-  final String firstText; // The first text (e.g., "Don't have an account?")
-  final String linkText; // The clickable text (e.g., "Sign Up")
-  final Color firstTextColor; // Color of the first text
-  final Color linkTextColor; // Color of the link text
+  final String firstText;
+  final String linkText;
+  final Color firstTextColor;
+  final Color linkTextColor;
   final double fontSize;
   final VoidCallback onTap;
   final TextAlign textAlign;
@@ -22,7 +22,6 @@ class CustomRichTextLink extends StatelessWidget {
     required this.onTap,
   });
 
-  // build rich text link with configurable text alignment
   @override
   Widget build(BuildContext context) {
     final Widget textWidget = RichText(
@@ -53,7 +52,7 @@ class CustomRichTextLink extends StatelessWidget {
       ),
     );
 
-    // Center alignment is only applied when explicitly specified to prevent unwanted spacing in flex containers
+    // Center only when asked, to avoid spacing issues in flex parents
     if (textAlign == TextAlign.center) {
       return Center(
         child: textWidget,

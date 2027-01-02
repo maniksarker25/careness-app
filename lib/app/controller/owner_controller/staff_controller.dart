@@ -17,11 +17,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:carenes/app/global/helper/country_detector_helper.dart';
 
 class StaffController extends GetxController {
-  //: <<<<<<======🗄️💡 Reactive Variables 💡🗄️>>>>>>>>===========
   RxBool isServiceLoading = false.obs;
   Rx<Status> rxRequestStatus = Status.loading.obs;
 
-  //: <<<<<<======🗄️💡 My Staff 💡🗄️>>>>>>>>===========
   RxList<MyStaffData> myStaffList = <MyStaffData>[].obs;
   RxInt selectedIndex = 0.obs;
 
@@ -30,18 +28,14 @@ class StaffController extends GetxController {
     try {
       var response = await ApiClient.getData(ApiUrl.myStaff);
       if (response.statusCode == 200) {
-        // FIX 1: Updated to use MyStaffData instead of MyStaffList
-        // FIX 2: Added null safety check for response.body["data"]
         if (response.body["data"] != null && response.body["data"] is List) {
           myStaffList.value = List<MyStaffData>.from(
             response.body["data"].map((x) => MyStaffData.fromJson(x)),
           );
           rxRequestStatus.value = Status.completed;
 
-          // Optional: Log success with count
           print("✅ Successfully loaded ${myStaffList.length} staff members");
         } else {
-          // Handle case where data is null or not a list
           myStaffList.value = [];
           rxRequestStatus.value = Status.completed;
           print("⚠️ No staff data found or invalid data format");
@@ -60,8 +54,6 @@ class StaffController extends GetxController {
     }
   }
 
-  //: <<<<<<======🗄️💡 Staff Create 💡🗄️>>>>>>>>===========
-
   RxString image = "".obs;
   Rx<File> imageFile = File("").obs;
 
@@ -74,8 +66,6 @@ class StaffController extends GetxController {
       image.value = getImages.path;
     }
   }
-
-  //: <<<<<<======🗄️💡 Predefined Color 💡🗄️>>>>>>>>===========
 
   final List<Map<String, dynamic>> colorOptions = [
     {'color': const Color(0xffC7DCA7), 'label': 'Tea Green'},
@@ -91,7 +81,6 @@ class StaffController extends GetxController {
   final startDateController = TextEditingController();
   final colorController = TextEditingController();
 
-  // ✅ Simple plain variables — no Rx needed for single select
   String selectedServiceId = "";
   bool isAllSelected = false;
   final serviceController = TextEditingController();
@@ -140,7 +129,6 @@ class StaffController extends GetxController {
       if (response.statusCode == 201) {
         await getMyStaff();
 
-        // Fetch profile API again to check updated staff count
         final ProfileController profileController =
             Get.isRegistered<ProfileController>()
                 ? Get.find<ProfileController>()
@@ -199,7 +187,6 @@ class StaffController extends GetxController {
     serviceController.clear();
   }
 
-  //: <<<<<<======🗄️💡 Staff Update 💡🗄️>>>>>>>>===========
   RxBool isStaffUpdate = false.obs;
 
   Future<void> staffUpdate(
@@ -267,7 +254,6 @@ class StaffController extends GetxController {
     }
   }
 
-  //: <<<<<<======🗄️💡 Staff Delete 💡🗄️>>>>>>>>===========
   RxBool isStaffDeleteLoading = false.obs;
 
   Future<void> staffDelete(String staffId) async {

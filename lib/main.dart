@@ -26,12 +26,11 @@ void main() async {
   );
   await NotificationService().init();
   await initializeDateFormatting(
-      'de_DE', null); // Enable German locale for DateFormat
+      'de_DE', null);
   timeago.setLocaleMessages('de', timeago.DeMessages());
   DeviceUtils.lockDevicePortrait();
   await SocketApi.init();
   DependencyInjection().dependencies();
-  // Handle map/location permission at start (silent check only)
   try {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -41,7 +40,7 @@ void main() async {
     debugPrint("Failed to handle map permission: $e");
   }
 
-  // Stored language is read before the app is built; German is the default
+  // Read language before the app builds; German is default
   final bool isEnglish =
       await SharePrefsHelper.getBool(AppConstants.isEnglishLanguageSelected) ??
           false;
@@ -51,7 +50,6 @@ void main() async {
 }
 
 class AppScrollBehavior extends MaterialScrollBehavior {
-  // enable dragging across touch, mouse, trackpad, and stylus devices
   @override
   Set<PointerDeviceKind> get dragDevices => {
         PointerDeviceKind.touch,
@@ -60,7 +58,7 @@ class AppScrollBehavior extends MaterialScrollBehavior {
         PointerDeviceKind.stylus,
       };
 
-  // ensures always-scrollable bouncing physics across desktop and mobile platforms
+  // Always-scrollable bouncing physics on all platforms
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const BouncingScrollPhysics(

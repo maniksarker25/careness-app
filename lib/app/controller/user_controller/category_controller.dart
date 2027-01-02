@@ -20,12 +20,11 @@ class CategoryController extends GetxController {
   final RxString selectedTab = 'All'.obs;
   final RxString selectedCategoryId = ''.obs;
 
-  // Lists to hold nearby and top-rated shop data
   final RxList<NearbyShopUpdate> shopList = <NearbyShopUpdate>[].obs;
   final RxString searchQuery = ''.obs;
 
-  final RxBool isLoading = false.obs; // Flag to track pagination loading state
-  final RxBool hasMoreData = true.obs; // Flag to track if there's more data to load
+  final RxBool isLoading = false.obs;
+  final RxBool hasMoreData = true.obs;
 
   List<NearbyShopUpdate> get filteredShopList {
     if (searchQuery.isEmpty) {
@@ -40,12 +39,11 @@ class CategoryController extends GetxController {
     }
   }
 
-  // initialize category controller with optional route arguments
   @override
   void onInit() {
     super.onInit();
 
-    // Guard against null arguments before accessing map keys to avoid runtime type errors
+    // Arguments may be null
     if (Get.arguments != null && Get.arguments is Map) {
       final Map<dynamic, dynamic> args = Get.arguments as Map<dynamic, dynamic>;
       if (args['categoryId'] != null) {
@@ -57,9 +55,8 @@ class CategoryController extends GetxController {
     getCategoryByShop();
   }
 
-  // fetch shops for the selected category with fresh pagination
   Future<void> getCategoryByShop() async {
-    // Reset pagination counters and list to avoid appending old category results to the new selection
+    // Reset pagination so old category results are not appended
     page.value = 1;
     hasMoreData.value = true;
     isLoading.value = false;
@@ -93,7 +90,7 @@ class CategoryController extends GetxController {
         if (rawData.isEmpty) {
           hasMoreData.value = false;
         } else {
-          // Deduplicate incoming shops by unique shop ID to guarantee no duplicate cards are shown
+          // Deduplicate by shop id
           final Map<String, NearbyShopUpdate> uniqueShops = {};
           for (final dynamic x in rawData) {
             final NearbyShopUpdate shop = NearbyShopUpdate.fromMap(x);
@@ -105,11 +102,11 @@ class CategoryController extends GetxController {
 
           shopList.assignAll(uniqueShops.values.toList());
 
-          // If the backend returns fewer items than requested page size, no further pages exist
+          // Short page: no more results
           if (rawData.length < _pageSize) {
             hasMoreData.value = false;
           } else {
-            page.value = 2; // Next page to load
+            page.value = 2;
           }
         }
 
@@ -124,7 +121,6 @@ class CategoryController extends GetxController {
     }
   }
 
-  // toggle bookmark status for a salon and sync with home controller
   Future<void> toggleFav(int index) async {
     shopList[index].isBookmark = !shopList[index].isBookmark!;
     shopList.refresh();
@@ -144,9 +140,8 @@ class CategoryController extends GetxController {
     );
   }
 
-  // load subsequent page of shops when user scrolls near the list bottom
   Future<void> loadMore() async {
-    // Prevent duplicate network calls when a page fetch is already in flight or end of data reached
+    // Skip if already loading or at the end
     if (isLoading.value || !hasMoreData.value) {
       return;
     }
@@ -183,7 +178,7 @@ class CategoryController extends GetxController {
               .map((x) => NearbyShopUpdate.fromMap(x))
               .toList();
 
-          // Deduplicate against already rendered shops so duplicate API pages do not repeat cards
+          // Deduplicate against shops already shown
           final Set<String> existingIds =
               shopList.map((s) => s.id?.toString() ?? '').toSet();
 
@@ -198,11 +193,11 @@ class CategoryController extends GetxController {
             shopList.addAll(uniqueIncoming);
           }
 
-          // If fewer items than page size returned or all items were duplicates, pagination terminates
+          // Short or all-duplicate page ends pagination
           if (rawData.length < _pageSize || uniqueIncoming.isEmpty) {
             hasMoreData.value = false;
           } else {
-            page.value = currentPage + 1; // Increment page count correctly
+            page.value = currentPage + 1;
           }
         }
       } else {
@@ -215,7 +210,6 @@ class CategoryController extends GetxController {
     }
   }
 
-  // handle api errors and update reactive status
   void handleApiError(dynamic response) {
     if (response.statusText == ApiClient.noInternetMessage) {
       setRxRequestStatus(Status.internetError);

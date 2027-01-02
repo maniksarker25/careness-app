@@ -45,7 +45,6 @@ class _SelfBookingCustomServiceState extends State<SelfBookingCustomService> {
             padding: const EdgeInsets.only(bottom: 8),
             child: DayScheduleCard(
               day: service.serviceName ?? '',
-              // format service price in standard German format (25,00 €)
               timeRange:
                   '${service.durationMinutes ?? 0} ${'min'.tr} - ${DateConverter.formatPrice((service.price ?? 0).toDouble())}',
               isEdit: true,

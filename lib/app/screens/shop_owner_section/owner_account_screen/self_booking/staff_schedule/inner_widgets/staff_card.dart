@@ -1,8 +1,6 @@
 import 'package:carenes/app/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
-// staff card displayed inside the booking grid — width is controlled by the
-// parent GridView cell so no hardcoded width is needed here
 class StaffCard extends StatelessWidget {
   final String staffName;
   final String staffImage;
@@ -17,11 +15,9 @@ class StaffCard extends StatelessWidget {
     this.rating,
   });
 
-  // build widget tree for staff card in booking grid
   @override
   Widget build(BuildContext context) {
     const activeColor = AppColors.primaryColor;
-    // only display rating badge when the staff member has received actual reviews (> 0)
     final double? parsedRating = rating != null
         ? double.tryParse(rating!.trim().replaceAll(',', '.'))
         : null;
@@ -30,9 +26,6 @@ class StaffCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeInOut,
-      // no explicit width — GridView cell constrains it so the card is
-      // fully responsive across all screen sizes.
-      // clipBehavior prevents RenderFlex overflow on edge-case screen densities
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
@@ -56,7 +49,6 @@ class StaffCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // avatar with animated selection ring and checkmark badge
           Stack(
             alignment: Alignment.center,
             children: [
@@ -75,7 +67,6 @@ class StaffCard extends StatelessWidget {
                   radius: 26,
                 ),
               ),
-              // checkmark badge only visible when this staff is selected
               if (isSelected)
                 Positioned(
                   bottom: 0,
@@ -97,7 +88,6 @@ class StaffCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          // staff name — ellipsis prevents overflow in narrow cells
           Text(
             staffName,
             maxLines: 1,

@@ -66,12 +66,9 @@ class NotificationScreen extends StatelessWidget {
     );
   }
 
-  // ---------------------------------------------------------------- list
-
   Widget _list(BuildContext context, List<Result> notifications) {
     final int unread = notifications.where((n) => n.seen == false).length;
 
-    // flatten into section headers + items
     final List<Object> rows = [];
     String? lastSection;
     for (final n in notifications) {
@@ -204,8 +201,6 @@ class NotificationScreen extends StatelessWidget {
     );
   }
 
-  // ---------------------------------------------------------------- footer (status / actions)
-
   Widget? _footer(BuildContext context, Result data) {
     final status = data.requestStatus;
     if (status != null && status.isNotEmpty) {
@@ -322,8 +317,6 @@ class NotificationScreen extends StatelessWidget {
     controller.getNotification();
   }
 
-  // ---------------------------------------------------------------- helpers
-
   String _requestStatusLabel(String status) {
     switch (status) {
       case 'accepted':
@@ -437,12 +430,11 @@ class NotificationScreen extends StatelessWidget {
     return DateFormat('dd.MM.yyyy').format(d);
   }
 
-  // normalizes backend notification text and localizes dynamic or ungrammatical server messages
+  // Normalises and localises server notification text
   String _formatNotificationMessage(String message) {
     final String trimmed = message.trim();
     if (trimmed.isEmpty) return "";
 
-    // fix grammar and localize shop approval notification sent by the backend
     final RegExp approvalRegex = RegExp(
       r'congratulations.*admin\s+approved\s+your\s+shop.*connect\s+your\s+bank\s+information.*receive\s+payments',
       caseSensitive: false,
@@ -473,8 +465,6 @@ class NotificationScreen extends StatelessWidget {
     return trimmed.tr;
   }
 }
-
-// ==================================================================== widgets
 
 class _Visual {
   final IconData icon;

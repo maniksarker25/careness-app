@@ -12,8 +12,6 @@ class InfoController extends GetxController {
   final rxTermsStatus = Status.loading.obs;
   final rxImprintStatus = Status.loading.obs;
 
-  ///===================================Get Imprint (Impressum, § 5 DDG)=========================
-  // same shape as the privacy policy: { _id, description, createdAt, updatedAt }
   Rx<PrivacyData> imprintData = PrivacyData().obs;
 
   Future<void> getImprint() async {
@@ -42,10 +40,8 @@ class InfoController extends GetxController {
     }
   }
 
-  ///===================================Get Terms=========================
   Rx<TermsData> termsData = TermsData().obs;
 
-  // fetch terms and conditions from backend
   Future<void> getTerms() async {
     rxTermsStatus.value = Status.loading;
     refresh();
@@ -56,8 +52,7 @@ class InfoController extends GetxController {
         final dynamic rawData =
             (response.body is Map) ? response.body['data'] : null;
 
-        // Safely extract terms data handling null, map, or list payloads from backend
-        // Prevents _TypeError: type 'Null' is not a subtype of type 'Map<String, dynamic>' when data field is null
+        // data may be null, a map or a list
         if (rawData is Map) {
           termsData.value =
               TermsData.fromJson(Map<String, dynamic>.from(rawData));
@@ -85,11 +80,8 @@ class InfoController extends GetxController {
     }
   }
 
-  ///===========================GetPrivacy===========================
-
   Rx<PrivacyData> privacyData = PrivacyData().obs;
 
-  // fetch privacy policy from backend
   Future<void> getPrivacy() async {
     rxPrivacyStatus.value = Status.loading;
     refresh();
@@ -100,8 +92,7 @@ class InfoController extends GetxController {
         final dynamic rawData =
             (response.body is Map) ? response.body['data'] : null;
 
-        // Safely extract privacy data handling null, map, or list payloads from backend
-        // Prevents _TypeError when backend returns null or non-map payload
+        // data may be null or not a map
         if (rawData is Map) {
           privacyData.value =
               PrivacyData.fromJson(Map<String, dynamic>.from(rawData));

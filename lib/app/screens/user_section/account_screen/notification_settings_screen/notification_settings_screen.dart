@@ -27,7 +27,7 @@ class _NotificationSettingsScreenState
   @override
   void initState() {
     super.initState();
-    // Categories depend on the logged-in role, so always reload on open.
+    // Categories depend on the role, so reload on open
     WidgetsBinding.instance.addPostFrameCallback((_) => controller.load());
   }
 
@@ -67,7 +67,7 @@ class _NotificationSettingsScreenState
                 for (final c in controller.visibleCategories)
                   _section(
                     c,
-                    // Owners get their own wording for the shared keys.
+                    // Owners get their own wording for the shared keys
                     c == 'reviews' && isOwner
                         ? 'New reviews'.tr
                         : c == 'requests' && !isOwner

@@ -28,7 +28,6 @@ class RoleScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Header Section
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -46,7 +45,6 @@ class RoleScreen extends StatelessWidget {
               ),
               SizedBox(height: 100.h),
 
-              // Title Section
               CustomText(
                 text: AppStrings.chooseYourRoleIn.tr,
                 fontSize: 18,
@@ -56,7 +54,6 @@ class RoleScreen extends StatelessWidget {
               ),
               Gap(15.h),
 
-              // Role Selection
               RoleSelectionWidget(
                 roles: {
                   UserRole.customer: AppStrings.customer.tr,
@@ -68,11 +65,9 @@ class RoleScreen extends StatelessWidget {
 
               Gap(50.h),
 
-              // Continue Button
               CustomButton(
                 isRadius: true,
                 onTap: () {
-                  // Navigate directly to SignUpScreen with the selected role
                   UserRole selectedRole = _genarlController.selectedRole.value;
                   Get.toNamed(AppRoute.signUpScreen,
                       arguments: {'role': selectedRole});

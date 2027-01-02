@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-// review edit notice card widget clarifying that profile details remain editable during review
 class ReviewEditNoticeCard extends StatelessWidget {
   const ReviewEditNoticeCard({super.key});
 

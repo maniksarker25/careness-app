@@ -31,7 +31,6 @@ class MessageController extends GetxController {
 
   RxList selectedMembers = [].obs;
 
-  ///========================== Pick Image ========================
   Rx<File> imageFile = File("").obs;
   RxString imagePath = "".obs;
   selectImage() async {

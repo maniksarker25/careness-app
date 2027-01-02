@@ -8,9 +8,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
-/// Proof of identity from Google / Apple, sent to `POST /auth/social-login`
-/// (or to account deletion as re-authentication). The server verifies the
-/// signed ID token; nothing else here is trusted by the server.
+/// Google / Apple identity proof; only the server-verified ID token is trusted
 class SocialCredential {
   final String provider; // 'google' | 'apple'
   final String idToken;

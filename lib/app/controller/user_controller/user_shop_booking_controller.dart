@@ -31,13 +31,11 @@ class UserShopBookingController extends GetxController {
   RxString selectedServiceNames = "".obs;
   RxDouble selectedTotalPrice = 0.0.obs;
 
-  // set on the summary screen once the customer ticks the terms/privacy checkbox;
-  // sent with the booking so the backend can record when the terms were accepted
+  // Set when terms are accepted on the summary screen, sent with the booking
   RxBool hasAcceptedTerms = false.obs;
   String? acceptedTermsVersion;
 
-  // Reads the acceptance once and clears it, so every booking needs a fresh
-  // tick on the summary screen.
+  // Read once and clear: every booking needs a fresh tick
   Map<String, dynamic> _termsFields() {
     final fields = hasAcceptedTerms.value
         ? <String, dynamic>{
@@ -65,7 +63,7 @@ class UserShopBookingController extends GetxController {
     Map<String, dynamic> body = {
       "shopId": shopId,
       "staffId": staffId,
-      "serviceIds": serviceIds.toList(), // Convert Set to List
+      "serviceIds": serviceIds.toList(),
       "date":
           dateController.text.trim().isEmpty ? "" : dateController.text.trim(),
       "startTime": startTimeController.text.trim().isEmpty
@@ -114,8 +112,6 @@ class UserShopBookingController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getStaffAvailable💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   RxList<StaffAvailableList> staffAvailableList = <StaffAvailableList>[].obs;
   RxList<String> serviceList = <String>[].obs;
 
@@ -151,8 +147,6 @@ class UserShopBookingController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getAvailableDate💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   RxList<StaffDateList> staffDateList = <StaffDateList>[].obs;
 
   getAvailableDate({required String staffId, int? durationMinutes}) async {
@@ -176,8 +170,6 @@ class UserShopBookingController extends GetxController {
       ApiChecker.checkApi(response);
     }
   }
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getTime Available💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   RxList<StaffAvailableTimeList> staffAvailableTimeList =
       <StaffAvailableTimeList>[].obs;
@@ -208,7 +200,6 @@ class UserShopBookingController extends GetxController {
     }
   }
 
-//=======================Stripe =========================
   RxBool isStripeBooking = false.obs;
 
   Future<void> createStripeBooking(
@@ -227,7 +218,7 @@ class UserShopBookingController extends GetxController {
     Map<String, dynamic> body = {
       "shopId": shopId,
       "staffId": staffId,
-      "serviceIds": serviceIds.toList(), // Convert Set to List
+      "serviceIds": serviceIds.toList(),
       "date":
           dateController.text.trim().isEmpty ? "" : dateController.text.trim(),
       "startTime": startTimeController.text.trim().isEmpty
@@ -243,7 +234,7 @@ class UserShopBookingController extends GetxController {
           await ApiClient.postData(ApiUrl.createBooking, jsonEncode(body));
       if (response.statusCode == 200) {
         String generatedLink =
-            response.body["data"]["url"]; // Get the link from response
+            response.body["data"]["url"];
 
         Get.to(() => StripeBookingWeb(url: generatedLink));
       } else {
@@ -262,7 +253,6 @@ class UserShopBookingController extends GetxController {
     }
   }
 
-  // presents booking confirmation dialog after stripe online checkout succeeds
   void onOnlinePaymentSuccess() {
     final bookedDate = dateController.text.trim();
     final bookedTime = startTimeController.text.trim();
@@ -284,7 +274,6 @@ class UserShopBookingController extends GetxController {
     );
   }
 
-  //=======================Paypal =========================
   RxBool isPaypalBooking = false.obs;
 
   Future<void> createPaypalBooking(
@@ -303,7 +292,7 @@ class UserShopBookingController extends GetxController {
     Map<String, dynamic> body = {
       "shopId": shopId,
       "staffId": staffId,
-      "serviceIds": serviceIds.toList(), // Convert Set to List
+      "serviceIds": serviceIds.toList(),
       "date":
           dateController.text.trim().isEmpty ? "" : dateController.text.trim(),
       "startTime": startTimeController.text.trim().isEmpty
@@ -320,7 +309,7 @@ class UserShopBookingController extends GetxController {
           await ApiClient.postData(ApiUrl.createBooking, jsonEncode(body));
       if (response.statusCode == 200) {
         String generatedLink =
-            response.body["data"]["url"]; // Get the link from response
+            response.body["data"]["url"];
 
         Get.to(() => PaypalBookingWeb(url: generatedLink));
       } else {
@@ -338,8 +327,6 @@ class UserShopBookingController extends GetxController {
       isPaypalBooking.value = false;
     }
   }
-
-  ///================================PaypalOrderId===============================
 
   RxBool isPaypalId = false.obs;
 
@@ -386,17 +373,15 @@ class BookingConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Format date in German if parseable
     String displayDate = date;
     try {
       final parsed = DateTime.parse(date);
-      // A plain "yyyy-MM-dd" is already the salon's calendar day: no timezone shift.
+      // "yyyy-MM-dd" is the salon's calendar day: no timezone shift
       displayDate = date.length == 10
           ? DateFormat('dd.MM.yyyy').format(parsed)
           : DateConverter.formatDateGerman(parsed);
     } catch (_) {}
 
-    // Format time (ensure 24h format with optional "Uhr")
     String displayTime = time;
     try {
       if (time.contains(':')) {

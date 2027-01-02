@@ -20,7 +20,6 @@ class ForgetPassword extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Forgot Password Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent: AppStrings.forgotPassword.tr,
         iconData: Icons.arrow_back,
@@ -36,7 +35,6 @@ class ForgetPassword extends StatelessWidget {
                   height: 50.h,
                 ),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Forgot Password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 CustomFromCard(
                   title: "${AppStrings.enterYourEmail.tr}:",
                   hinText: AppStrings.enterNewPassword.tr,

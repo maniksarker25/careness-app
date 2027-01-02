@@ -20,7 +20,6 @@ class DiscountController extends GetxController {
   final startDateController = TextEditingController();
   final endController = TextEditingController();
 
-  // ✅ Simple plain variables — single select
   String selectedServiceId = "";
   String selectedServiceName = "";
   bool isAllSelected = false;
@@ -48,8 +47,6 @@ class DiscountController extends GetxController {
       return value;
     }
   }
-
-  ///: <<<<<<======🗄️💡 Discount Create 💡🗄️>>>>>>>>===========
 
   RxBool isDiscountLoading = false.obs;
 
@@ -94,8 +91,6 @@ class DiscountController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️💡 Get Discount 💡🗄️>>>>>>>>===========
-
   Rx<DiscountDataModel> discountDataMap = DiscountDataModel().obs;
 
   getDiscount() async {
@@ -122,8 +117,6 @@ class DiscountController extends GetxController {
       toastMessage(message: ApiErrorMessage.from(response));
     }
   }
-
-  ///: <<<<<<======🗄️💡 Discount Update 💡🗄️>>>>>>>>===========
 
   RxBool isDiscountUpdateLoading = false.obs;
 
@@ -167,8 +160,6 @@ class DiscountController extends GetxController {
       isDiscountUpdateLoading.value = false;
     }
   }
-
-  ///: <<<<<<======🗄️💡 Discount Delete 💡🗄️>>>>>>>>===========
 
   RxBool isDelete = false.obs;
 

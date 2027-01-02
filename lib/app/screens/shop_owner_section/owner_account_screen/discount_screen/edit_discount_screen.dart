@@ -35,7 +35,6 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
     final data = discountController.discountDataMap.value;
 
     discountController.clearErrors();
-    // Prefill text fields
     discountController.discountPercentageController.text =
         data.discountPercentage?.toString() ?? '';
     discountController.startDateController.text =
@@ -46,7 +45,6 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
         ? ''
         : DiscountController.formatDisplayDate(data.discountEndDate!);
 
-    // Prefill service dropdown
     final dynamic services = data.services;
     if (services is String && services == "all-services") {
       discountController.selectedServiceId = "all-services";
@@ -99,7 +97,6 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // start form fields directly below appbar without redundant title heading
                 const SizedBox(height: 16),
                 CustomFromCard(
                   hinText: AppStrings.discountPercentage.tr,
@@ -123,7 +120,6 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
                   bottom: 8,
                 ),
 
-                // ✅ Dropdown with pre-selected value guard
                 DropdownButtonFormField<String>(
                   value: discountController.selectedServiceId.isEmpty
                       ? null
@@ -157,12 +153,10 @@ class _DiscountScreenState extends State<EditDiscountScreen> {
                   ),
                   hint: Text(AppStrings.selectAService.tr),
                   items: [
-                    // "All Services" option
                     DropdownMenuItem<String>(
                       value: "all-services",
                       child: Text(AppStrings.allServices.tr),
                     ),
-                    // Individual services
                     ...ownerServiceController.myServiceList.expand((category) {
                       final services = category.services;
                       if (services == null || services.isEmpty) {

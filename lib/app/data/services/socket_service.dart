@@ -7,7 +7,7 @@ import '../../global/helper/local_db/local_db.dart';
 import 'app_url.dart';
 
 class SocketApi {
-  // Singleton pattern is used so a single persistent socket connection lives throughout the user's active session
+  // Singleton: one persistent socket per session
   factory SocketApi() {
     return _socketApi;
   }
@@ -17,11 +17,9 @@ class SocketApi {
   static io.Socket? socket;
   static String? _initializedToken;
 
-  // socket initialization with jwt access token
-  /// Initializes and establishes socket connection using JWT access token.
-  /// Passing [token] directly prevents race conditions with async storage reads.
+  /// Pass [token] directly to avoid a race with async storage reads
   static Future<void> init({String? token}) async {
-    // Read the stored JWT access token required for the backend socket handshake
+    // Token for the socket handshake
     final String accessToken = (token != null && token.isNotEmpty && token != "null")
         ? token
         : await SharePrefsHelper.getString(AppConstants.bearerToken);
@@ -31,7 +29,7 @@ class SocketApi {
       return;
     }
 
-    // Reuse existing socket instance if the token hasn't changed and connection is already active
+    // Reuse the socket if connected with the same token
     if (socket != null && _initializedToken == accessToken) {
       if (socket!.connected) {
         debugPrint('========================================================');
@@ -47,7 +45,7 @@ class SocketApi {
       }
     }
 
-    // Old socket must be disposed cleanly when refreshing credentials or switching accounts
+    // Dispose the old socket when the token or account changes
     if (socket != null) {
       debugPrint('🔄 [SOCKET] Disconnecting previous socket instance before re-initializing');
       socket!.disconnect();
@@ -59,20 +57,19 @@ class SocketApi {
 
     debugPrint('🔌 [SOCKET] Initializing Socket.IO client on: ${ApiUrl.baseUrl}');
 
-    // The backend now authenticates through the auth payload instead of query parameters
+    // Backend authenticates via the auth payload, not query params
     socket = io.io(
       ApiUrl.baseUrl,
       io.OptionBuilder()
-          .setTransports(['websocket']) // Websockets are preferred for minimal latency and strict protocol compliance
-          .setAuth({'token': accessToken}) // Auth payload with access token is mandated by new chat backend
+          .setTransports(['websocket'])
+          .setAuth({'token': accessToken})
           .setQuery({'token': accessToken})
           .setExtraHeaders({'Authorization': 'Bearer $accessToken'})
-          .enableReconnection() // Automatically recover from intermittent network drops
-          .disableAutoConnect() // Explicit connect call below guarantees all lifecycle listeners attach first
+          .enableReconnection()
+          .disableAutoConnect() // Connect manually so listeners are attached first
           .build(),
     );
 
-    // Attach core connection lifecycle listeners
     socket?.onConnect((_) {
       debugPrint('========================================================');
       debugPrint('🟢 [SOCKET] ======>>>> Socket Connected Successfully! <<<<======');
@@ -81,17 +78,14 @@ class SocketApi {
       debugPrint('========================================================');
     });
 
-    // Connection errors such as expired token or authorization rejection
     socket?.onConnectError((dynamic err) {
       debugPrint('🚨 [SOCKET] Connection Error: $err');
     });
 
-    // General socket error handler
     socket?.onError((dynamic error) {
       debugPrint('🚨 [SOCKET] Generic Error: $error');
     });
 
-    // Socket disconnection tracking
     socket?.onDisconnect((dynamic data) {
       debugPrint('🟡 [SOCKET] Disconnected: $data');
     });
@@ -102,13 +96,11 @@ class SocketApi {
       debugPrint('========================================================');
     });
 
-    // Explicitly connect to initiate the handshake
     debugPrint('⏳ [SOCKET] Initiating connection handshake...');
     socket?.connect();
   }
 
-  /// send message via socket with server acknowledgement
-  // Emits send-message and completes the future with the persisted message returned by the server ack
+  /// Emit send-message; completes with the message from the server ack
   static Future<Map<String, dynamic>> sendMessage({
     required String receiverProfileId,
     String? text,
@@ -136,7 +128,6 @@ class SocketApi {
       'send-message',
       payload,
       ack: (dynamic res) {
-        // Evaluate server response envelope
         if (res is Map && res['success'] == true && res['data'] != null) {
           completer.complete(Map<String, dynamic>.from(res['data'] as Map));
         } else {
@@ -148,7 +139,7 @@ class SocketApi {
       },
     );
 
-    // Never wait forever for an ack that may not arrive
+    // Never wait forever for an ack
     return completer.future.timeout(
       const Duration(seconds: 12),
       onTimeout: () => throw TimeoutException('Send timed out'),
@@ -182,16 +173,14 @@ class SocketApi {
     }
   }
 
-  /// mark conversation as seen
-  // Tells the server all incoming messages in the conversation have been read by the current user
+  /// Mark all incoming messages in the conversation as read
   static void markSeen(String conversationId) {
     if (socket?.connected == true) {
       socket?.emit('seen', {'conversationId': conversationId});
     }
   }
 
-  /// send typing event
-  // Relays real-time typing status to the other participant
+  /// Relay typing status to the other participant
   static void sendTyping({
     required String receiverProfileId,
     required bool isTyping,
@@ -204,9 +193,7 @@ class SocketApi {
     }
   }
 
-  // disconnect socket
-  /// Cleanly teardown socket on logout or when destroying sessions.
-  /// Nulls out the active token and instance so stale connections are never reused.
+  /// Tear down on logout so a stale token is never reused
   static void disconnect() {
     if (socket != null) {
       debugPrint('🔴 [SOCKET] Disconnecting socket on logout...');
@@ -218,8 +205,7 @@ class SocketApi {
     }
   }
 
-  /// reconnect socket
-  // Manually force reconnect if connection dropped and auto-reconnect hasn't triggered yet
+  // Manual reconnect if auto-reconnect has not run
   static void reconnect() {
     if (socket != null && socket?.connected == false) {
       if (kDebugMode) {
@@ -229,8 +215,7 @@ class SocketApi {
     }
   }
 
-  /// emit custom event
-  // Fallback utility for other subsystems needing to push arbitrary events
+  /// Generic emit for other subsystems
   static void emit(String event, dynamic data) {
     if (socket?.connected == true) {
       socket?.emit(event, data);

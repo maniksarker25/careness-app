@@ -17,7 +17,6 @@ class HomeController extends GetxController {
   final rxRequestStatus = Status.loading.obs;
   final rxRequestStatusForTop = Status.loading.obs;
 
-  // Latitude and Longitude to fetch nearby shops
   var latitude = 0.0.obs;
   var longitude = 0.0.obs;
   var page = 1.obs;
@@ -27,14 +26,17 @@ class HomeController extends GetxController {
   void setRxRequestStatusForTop(Status value) =>
       rxRequestStatusForTop.value = value;
 
-  // Lists to hold nearby and top-rated shop data
   RxList<NearbyShopUpdate> nearbyShopList = <NearbyShopUpdate>[].obs;
   RxList<NearbyShopUpdate> topRateShopList = <NearbyShopUpdate>[].obs;
 
-  var isLoading = false.obs; // Flag to track loading state
-  var hasMoreData = true.obs; // Flag to track if there's more data to load
-  var selectedTab = 'All'.obs; // Flag to track if there's more data to load
-  var selectedCategoryId = ''.obs; // Flag to track if there's more data to load
+  var isLoading = false.obs;
+  var hasMoreData = true.obs;
+  var selectedTab = 'All'.obs;
+  var selectedCategoryId = ''.obs;
+
+  // Lists younger than this are shown again without a reload
+  static const Duration _freshFor = Duration(minutes: 2);
+  DateTime? _loadedAt;
 
   Future<void> toggleBookmark(
       {required int index, bool isFromNearYou = true}) async {
@@ -72,15 +74,15 @@ class HomeController extends GetxController {
 
   Future<void> refreshLists() async {
     await Future.wait<void>([
-      getTopRateShop(),
-      getNearByShop(),
+      getTopRateShop(silent: true),
+      getNearByShop(silent: true),
     ]);
+    _loadedAt = DateTime.now();
   }
 
-  // Load more shops (either nearby or top-rated)
   loadMore(bool isTopRated) async {
     if (isLoading.isTrue || !hasMoreData.isTrue) {
-      return; // Prevent loading more if already loading or no more data
+      return;
     }
 
     isLoading(true);
@@ -107,24 +109,22 @@ class HomeController extends GetxController {
     }
   }
 
-  // Fetch top-rated shops
-  Future<void> getTopRateShop() async {
-    topRateShopList.clear();
-
-    setRxRequestStatusForTop(Status.loading);
+  Future<void> getTopRateShop({bool silent = false}) async {
+    final bool keepOld = silent && topRateShopList.isNotEmpty;
+    if (!keepOld) {
+      topRateShopList.clear();
+      setRxRequestStatusForTop(Status.loading);
+    }
 
     var query = {"topRated": 'true', "page": page.value, 'take': "1200000"};
-    // Add the category filter if selectedTab is not "All"
     if (selectedTab.value != "All") {
       query["shopCategoryId"] = selectedCategoryId.value;
     }
 
-// Convert query map to a query string
     final queryString = Uri(
         queryParameters:
             query.map((key, value) => MapEntry(key, value.toString()))).query;
 
-// Construct the final URL
     final url = "${ApiUrl.getNearbyShop}?$queryString";
 
     if (kDebugMode) debugPrint('xxx top rated endpoint: $url');
@@ -134,9 +134,10 @@ class HomeController extends GetxController {
 
       if (response.statusCode == 200) {
         if (response.body["data"].isEmpty) {
-          hasMoreData.value = false; // No more data available
+          hasMoreData.value = false;
+          topRateShopList.clear();
         } else {
-          // Deduplicate incoming shops by shop id to ensure no duplicate cards appear
+          // Deduplicate by shop id
           final Map<String, NearbyShopUpdate> uniqueShops = {};
           for (final dynamic x in response.body["data"]) {
             final shop = NearbyShopUpdate.fromMap(x);
@@ -151,23 +152,25 @@ class HomeController extends GetxController {
         }
 
         setRxRequestStatusForTop(Status.completed);
-      } else {
+      } else if (!keepOld) {
         handleApiError(response, isTopRated: true);
       }
     } catch (e) {
-      setRxRequestStatusForTop(Status.error);
+      if (!keepOld) setRxRequestStatusForTop(Status.error);
     }
   }
 
-  // fetch nearby shops based on location coordinates and active category filter
-  Future<void> getNearByShop() async {
-    nearbyShopList.clear();
-    setRxRequestStatus(Status.loading);
+  Future<void> getNearByShop({bool silent = false}) async {
+    final bool keepOld = silent && nearbyShopList.isNotEmpty;
+    if (!keepOld) {
+      nearbyShopList.clear();
+      setRxRequestStatus(Status.loading);
+    }
 
-    // Profile coordinates act as a fast fallback when GPS hardware is inaccessible
+    // Profile coordinates are the fallback when GPS is unavailable
     _applyProfileLocationFallbackIfEmpty();
 
-    // Check cached device location quickly so API calls are not delayed waiting for a satellite lock
+    // Cached location first, to not wait for a GPS fix
     if (latitude.value == 0.0 && longitude.value == 0.0) {
       try {
         final lastPosition = await Geolocator.getLastKnownPosition();
@@ -180,7 +183,7 @@ class HomeController extends GetxController {
       }
     }
 
-    // Only include lat/lng in query if we have real coordinates
+    // Only send lat/lng when real
     final bool hasLocation = latitude.value != 0.0 && longitude.value != 0.0;
     final double lat = latitude.value;
     final double lng = longitude.value;
@@ -192,17 +195,14 @@ class HomeController extends GetxController {
       query["latitude"] = lat;
       query["longitude"] = lng;
     }
-    // Add the category filter if selectedTab is not "All"
     if (selectedTab.value != "All") {
       query["shopCategoryId"] = selectedCategoryId.value;
     }
 
-// Convert query map to a query string
     final queryString = Uri(
         queryParameters:
             query.map((key, value) => MapEntry(key, value.toString()))).query;
 
-// Construct the final URL
     final url = "${ApiUrl.getNearbyShop}?$queryString";
 
     try {
@@ -210,14 +210,15 @@ class HomeController extends GetxController {
 
       if (response.statusCode == 200) {
         if (response.body["data"].isEmpty) {
-          hasMoreData.value = false; // No more data available
+          hasMoreData.value = false;
+          nearbyShopList.clear();
         } else {
           _applyProfileLocationFallbackIfEmpty();
           final bool hasLoc = latitude.value != 0.0 && longitude.value != 0.0;
           final double currentLat = latitude.value;
           final double currentLng = longitude.value;
 
-          // Deduplicate shops by unique id to prevent duplicate records from backend response
+          // Deduplicate by shop id
           final Map<String, NearbyShopUpdate> uniqueShops = {};
           for (final dynamic x in response.body["data"]) {
             final shop = NearbyShopUpdate.fromMap(x);
@@ -256,15 +257,14 @@ class HomeController extends GetxController {
         }
 
         setRxRequestStatus(Status.completed);
-      } else {
+      } else if (!keepOld) {
         handleApiError(response, isTopRated: false);
       }
     } catch (e) {
-      setRxRequestStatus(Status.error);
+      if (!keepOld) setRxRequestStatus(Status.error);
     }
   }
 
-  // Handle API errors
   void handleApiError(var response, {bool isTopRated = false}) {
     final status = response.statusText == ApiClient.noInternetMessage
         ? Status.internetError
@@ -278,7 +278,6 @@ class HomeController extends GetxController {
     ApiChecker.checkApi(response);
   }
 
-  // Search shop by name
   TextEditingController searchController = TextEditingController();
   Rx<Status> searchStatus = Status.completed.obs;
   RxList<NearbyShopUpdate> searchedShopList = <NearbyShopUpdate>[].obs;
@@ -315,36 +314,43 @@ class HomeController extends GetxController {
     }
   }
 
-  @override
-  void onInit() {
-    // Location fetch also fetches nearby and top-rated shops concurrently
-    initLocationAndFetchShops();
-    super.onInit();
+  /// Called whenever the home screen opens: cached lists show at once,
+  /// older ones are refreshed in the background.
+  Future<void> loadHome() async {
+    final bool hasData =
+        nearbyShopList.isNotEmpty || topRateShopList.isNotEmpty;
+    if (hasData &&
+        _loadedAt != null &&
+        DateTime.now().difference(_loadedAt!) < _freshFor) {
+      return;
+    }
+    if (hasData) {
+      await Future.wait<void>([
+        getTopRateShop(silent: true),
+        getNearByShop(silent: true),
+      ]);
+      _loadedAt = DateTime.now();
+      return;
+    }
+    await initLocationAndFetchShops();
   }
 
-  // initialize gps and profile location without blocking network calls indefinitely
+  // Lists load with the last known location; the GPS fix follows in the background
   Future<void> initLocationAndFetchShops() async {
+    bool hasPermission = false;
     try {
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always) {
-        // Last known position is immediate and avoids UI delays
+      hasPermission = permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+      if (hasPermission) {
         final lastPosition = await Geolocator.getLastKnownPosition();
         if (lastPosition != null) {
           latitude.value = lastPosition.latitude;
           longitude.value = lastPosition.longitude;
         }
-
-        // Limit getCurrentPosition to 3 seconds so slow GPS signals don't block subsequent API calls
-        Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.low,
-          timeLimit: const Duration(seconds: 3),
-        );
-        latitude.value = position.latitude;
-        longitude.value = position.longitude;
       }
     } catch (e) {
       debugPrint("Silent location fetch failed: $e");
@@ -354,6 +360,32 @@ class HomeController extends GetxController {
       getTopRateShop(),
       getNearByShop(),
     ]);
+    _loadedAt = DateTime.now();
+    if (hasPermission) _refineLocation();
+  }
+
+  // Re-sorts "near you" only if the real position differs by more than 1 km
+  Future<void> _refineLocation() async {
+    try {
+      final double oldLat = latitude.value;
+      final double oldLng = longitude.value;
+      final Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.low,
+        timeLimit: const Duration(seconds: 10),
+      );
+      final bool hadLocation = oldLat != 0.0 || oldLng != 0.0;
+      final double moved = hadLocation
+          ? Geolocator.distanceBetween(
+              oldLat, oldLng, position.latitude, position.longitude)
+          : double.infinity;
+      if (moved > 1000) {
+        latitude.value = position.latitude;
+        longitude.value = position.longitude;
+        await getNearByShop(silent: true);
+      }
+    } catch (e) {
+      debugPrint("Location refresh failed: $e");
+    }
   }
 
   void _applyProfileLocationFallbackIfEmpty() {
@@ -364,7 +396,6 @@ class HomeController extends GetxController {
         if (coords != null &&
             coords.length >= 2 &&
             (coords[0] != 0.0 || coords[1] != 0.0)) {
-          // GeoJSON format: [longitude, latitude]
           longitude.value = coords[0];
           latitude.value = coords[1];
         }
@@ -372,7 +403,6 @@ class HomeController extends GetxController {
     }
   }
 
-  // Show location permission explanation to the user
   Future<bool> _showLocationPermissionRationale() async {
     bool proceed = false;
     await Get.dialog(
@@ -420,7 +450,6 @@ class HomeController extends GetxController {
     return proceed;
   }
 
-  // Request location permission from the user
   Future<void> requestLocationPermission() async {
     LocationPermission permission = await Geolocator.checkPermission();
 
@@ -434,7 +463,7 @@ class HomeController extends GetxController {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      // Location is optional - just fetch shops without filtering by location
+      // Location is optional: fetch without it
       getNearByShop();
       return;
     }
@@ -442,13 +471,13 @@ class HomeController extends GetxController {
     if (permission == LocationPermission.whileInUse ||
         permission == LocationPermission.always) {
       getCurrentLocation().whenComplete(() =>
-          getNearByShop()); // Get the current location and fetch nearby shops
+          getNearByShop());
     } else {
       getNearByShop();
     }
   }
 
-  // Get the current location of the user (using LocationAccuracy.low to work with ACCESS_COARSE_LOCATION)
+  // Low accuracy works with ACCESS_COARSE_LOCATION
   Future<void> getCurrentLocation() async {
     try {
       Position position = await Geolocator.getCurrentPosition(
@@ -457,7 +486,7 @@ class HomeController extends GetxController {
       latitude.value = position.latitude;
       longitude.value = position.longitude;
     } catch (e) {
-      // Do not show blocking snackbar, handle gracefully
+      // Fail silently
       debugPrint("Failed to get location: $e");
     }
   }

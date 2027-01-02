@@ -12,7 +12,6 @@ import 'package:carenes/app/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-// transaction history screen displaying online payment logs and settlement records
 class TransactionScreen extends StatefulWidget {
   const TransactionScreen({super.key});
 
@@ -37,7 +36,6 @@ class _TransactionScreenState extends State<TransactionScreen> {
         appBarContent: AppStrings.transactionLog.tr,
         iconData: Icons.arrow_back,
       ),
-      // pull-to-refresh queries latest online transaction logs and payouts
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
@@ -151,7 +149,7 @@ class _TransactionTile extends StatelessWidget {
   String get _typeKey {
     final key = item.typeKey;
     if (key != null && key.isNotEmpty) return key;
-    // Older backend: only the raw type is available.
+    // Older backend: only the raw type is available
     return item.type == 'Booking' ? 'BOOKING_PAYMENT' : 'OTHER';
   }
 
@@ -172,8 +170,7 @@ class _TransactionTile extends StatelessWidget {
     }
   }
 
-  // Direction from the shop's point of view; without it only booking
-  // payments and payouts are treated as income.
+  // Without a direction, only booking payments and payouts count as income
   bool get _isIncome {
     final d = item.direction;
     if (d != null) return d == 'in';

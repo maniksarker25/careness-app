@@ -50,16 +50,14 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // lists load in parallel with the profile check
+      controller.loadHome();
       ownerCompleteProfileController.getMyShopCategory();
+      notificationController.getNotification();
       await profileController.getProfile();
-
       if (profileController.profileData.value.isProfileCompleted == false) {
         Get.offAllNamed(AppRoute.userCompleteProfile);
-        return;
       }
-      notificationController.getNotification();
-      // Initialize location & fetch nearby shops initially with user location / GPS
-      controller.initLocationAndFetchShops();
     });
   }
 
@@ -94,14 +92,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
 
               case Status.completed:
-                // bottom: false allows scrollable home content to flow beneath the translucent navigation bar
                 return SafeArea(
                   bottom: false,
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ///=====================Home Appbar==================
                         HomeAppBar(
                           onSearchTap: () {
                             Get.toNamed(AppRoute.searchScreen);
@@ -184,7 +180,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ///==========================Categories==================
                               CustomText(
                                 text: AppStrings.categories.tr,
                                 color: AppColors.black,
@@ -239,15 +234,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               }),
                               Gap(24.h),
 
-                              ///==========================Near You==================
-
                               SectionWithViewAll(
                                 title: AppStrings.nearYou.tr,
                                 onViewAllTap: () {
-                                  // if (controller
-                                  //         .nearbyShopList.isNotEmpty) {
-                                  //   Get.toNamed(AppRoute.nearYouScreen);
-                                  // }
 
                                   Get.toNamed(AppRoute.nearYouScreen);
                                 },
@@ -261,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     return SizedBox(
                                       height: 260.h,
                                       child: NoInternetScreen(onTap: () {
-                                        controller.onInit();
+                                        controller.initLocationAndFetchShops();
                                       }),
                                     );
                                   case Status.error:
@@ -269,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       height: 260.h,
                                       child: GeneralErrorScreen(
                                         onTap: () {
-                                          controller.onInit();
+                                          controller.initLocationAndFetchShops();
                                         },
                                       ),
                                     );
@@ -555,7 +544,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     },
                                                     title:
                                                         AppStrings.tryAgain.tr,
-                                                    // wide enough for the German label
                                                     width: 180,
                                                   )
                                                 ],
@@ -566,7 +554,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               }),
                               Gap(24.h),
 
-                              ///==========================Top Rated==================
                               SectionWithViewAll(
                                 title: AppStrings.topRated.tr,
                                 onViewAllTap: () {

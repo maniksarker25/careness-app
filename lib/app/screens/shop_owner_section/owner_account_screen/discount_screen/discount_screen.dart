@@ -130,7 +130,6 @@ class DiscountScreen extends StatelessWidget {
                     : const SizedBox.shrink()),
           ],
         ),
-        // pull-to-refresh queries latest discounts and promotion status
         body: RefreshIndicator(
           color: AppColors.primaryColor,
           onRefresh: () async {
@@ -139,7 +138,7 @@ class DiscountScreen extends StatelessWidget {
           child: Obx(() {
             switch (discountController.rxRequestStatus.value) {
               case Status.loading:
-                return const CustomLoader(); // Show loading indicator
+                return const CustomLoader();
 
               case Status.internetError:
                 return SingleChildScrollView(
@@ -220,7 +219,6 @@ class DiscountScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // active discount ticket card without redundant title below appbar
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(20),
@@ -293,7 +291,6 @@ class DiscountScreen extends StatelessWidget {
                       ),
                       const Gap(24),
 
-                      // Details Info Section Card
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
@@ -315,7 +312,6 @@ class DiscountScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Validity Dates Header
                             Row(
                               children: [
                                 const Icon(
@@ -333,7 +329,6 @@ class DiscountScreen extends StatelessWidget {
                               ],
                             ),
                             const Gap(12),
-                            // Date range fields
                             Row(
                               children: [
                                 Expanded(
@@ -362,7 +357,6 @@ class DiscountScreen extends StatelessWidget {
                                 thickness: 1,
                                 color: AppColors.gray10),
 
-                            // Applied services header
                             Row(
                               children: [
                                 const Icon(
@@ -381,7 +375,6 @@ class DiscountScreen extends StatelessWidget {
                             ),
                             const Gap(12),
 
-                            // Services list
                             appliesToAll
                                 ? Container(
                                     padding: const EdgeInsets.symmetric(
@@ -436,7 +429,6 @@ class DiscountScreen extends StatelessWidget {
                       ),
                       const Gap(32),
 
-                      // Edit Button
                       CustomButton(
                         isRadius: true,
                         onTap: () {

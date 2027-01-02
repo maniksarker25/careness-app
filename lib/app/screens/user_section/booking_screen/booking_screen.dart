@@ -43,14 +43,12 @@ class _BookingScreenState extends State<BookingScreen> {
       backgroundColor: AppColors.white,
       bottomNavigationBar: const NavBar(currentIndex: 1),
 
-        ///: <<<<<<======booking Appbar======>>>>>>
         appBar: CustomAppBar(
           appBarContent: AppStrings.booking.tr,
           iconData: Icons.arrow_back,
         ),
         body: Column(
           children: [
-            ///: <<<<<<======Booking Tab======>>>>>>
             Obx(() {
               return Container(
                 width: double.infinity,
@@ -86,7 +84,6 @@ class _BookingScreenState extends State<BookingScreen> {
               );
             }),
 
-            ///: <<<<<<======List======>>>>>>
             Expanded(
               child: Obx(
                 () {

@@ -85,7 +85,6 @@ class StaffScreen extends StatelessWidget {
           }
         },
       ),
-      // pull-to-refresh queries latest staff members, active assignments, and scheduling details
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
@@ -96,7 +95,7 @@ class StaffScreen extends StatelessWidget {
           child: Obx(() {
             switch (staffController.rxRequestStatus.value) {
               case Status.loading:
-                return const CustomLoader(); // Show loading indicator
+                return const CustomLoader();
 
               case Status.internetError:
                 return SingleChildScrollView(
@@ -117,7 +116,7 @@ class StaffScreen extends StatelessWidget {
                     child: GeneralErrorScreen(
                       onTap: () {
                         staffController
-                            .getMyStaff(); // Retry fetching data on error
+                            .getMyStaff();
                       },
                     ),
                   ),
@@ -151,7 +150,6 @@ class StaffScreen extends StatelessWidget {
                                 ),
                               ),
                               const Gap(24),
-                              // heading allows multi-line wrapping with visible overflow to avoid clipping
                               CustomText(
                                 text: "No Staff Members".tr,
                                 fontSize: 20,
@@ -162,7 +160,6 @@ class StaffScreen extends StatelessWidget {
                                 textAlign: TextAlign.center,
                               ),
                               const Gap(10),
-                              // body instruction text in German with ample line capacity to prevent clipping on small displays
                               CustomText(
                                 text:
                                     "You haven't added any staff members yet. Add staff members to manage their bookings and schedules."
@@ -182,7 +179,6 @@ class StaffScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // avoid redundant screen title below the appbar
                             const Gap(16),
                             ListView.separated(
                               shrinkWrap: true,
@@ -219,7 +215,6 @@ class StaffScreen extends StatelessWidget {
                                     padding: const EdgeInsets.all(12),
                                     child: Row(
                                       children: [
-                                        // Profile image
                                         CustomNetworkImage(
                                           imageUrl: profileImg,
                                           height: 56,
@@ -227,7 +222,6 @@ class StaffScreen extends StatelessWidget {
                                           boxShape: BoxShape.circle,
                                         ),
                                         const Gap(12),
-                                        // Details
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -274,7 +268,6 @@ class StaffScreen extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-                                        // Actions
                                         Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -326,7 +319,6 @@ class StaffScreen extends StatelessWidget {
           }),
         ),
       ),
-      // bottom navigation bar wrapped in safe area to prevent device navigation bar overlap
       bottomNavigationBar: Container(
         color: AppColors.white,
         child: SafeArea(

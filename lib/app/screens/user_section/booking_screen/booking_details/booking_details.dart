@@ -43,19 +43,16 @@ class _BookingDetailsState extends State<BookingDetails> {
     });
   }
 
-  // resolve booking address accurately and prevent falling back to salon name
+  // Resolve the address; never fall back to the salon name
   String _resolveBookingAddress(SingleBookingData booking) {
-    // 1. Check shopId.address
     final String? shopAddr = booking.shopId?.address?.trim();
     if (shopAddr != null && shopAddr.isNotEmpty) {
       return shopAddr;
     }
-    // 2. Check direct booking address
     final String? directAddr = booking.address?.trim();
     if (directAddr != null && directAddr.isNotEmpty) {
       return directAddr;
     }
-    // 3. Fallback to matching booking in controller list where the full address exists
     try {
       final upcomingList = bookingController.bookingData.value.result;
       if (upcomingList != null) {
@@ -76,11 +73,9 @@ class _BookingDetailsState extends State<BookingDetails> {
         }
       }
     } catch (_) {}
-    // Explicitly show address not available rather than printing salon name
     return "Address not available".tr;
   }
 
-  // hand the salon location over to Apple/Google Maps for navigation
   void _openRoute(SingleBookingData booking) {
     final resolved = _resolveBookingAddress(booking);
     MapLauncherHelper.openRoute(
@@ -119,7 +114,6 @@ class _BookingDetailsState extends State<BookingDetails> {
               textAlign: TextAlign.start,
               maxLines: 2,
             ),
-            // the salon's reason is shown; customers know their own
             if (booking.canceledBy == 'client' && reason.isNotEmpty) ...[
               SizedBox(height: 4.h),
               CustomText(
@@ -319,7 +313,6 @@ class _BookingDetailsState extends State<BookingDetails> {
           scrolledUnderElevation: 0,
           iconTheme: const IconThemeData(color: AppColors.black),
           actions: [
-            // direct messaging action button to contact shop owner regarding this booking
             Obx(() {
               final booking = bookingController.singleBookingData.value;
               final shop = booking.shopId;
@@ -336,7 +329,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                   size: 22.r,
                 ),
                 onPressed: () {
-                  // pre-initialize socket chat conversation state before navigating to messaging screen
                   final String firstImage =
                       (shop?.shopImages != null && shop!.shopImages!.isNotEmpty)
                           ? shop.shopImages!.first
@@ -355,11 +347,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                     receiverImage: firstImage,
                     isFromShopBooking: true,
                   );
-// [log] ajay : receiverProfileId : 6ae076e4870c33d230680d3d Name: Stylist Salon Image : uploads/images/shop_image/1793095453407-scaled_1000010018.jpg isFromShopBooking : true
-//[log] ajay : receiverProfileId : 6ae076e4870c33d230680d3d Name: Stylist Salon Image : uploads/images/shop_image/1793095453407-scaled_1000010018.jpg isFromShopBooking : true
-// [log] ajay : receiverProfileId : 6ae2d22c8134a4d8069fa06b Name: Nice Customer Image :  isFromShopBooking : true
-//[log] ajay : receiverProfileId : 6ae2d22c8134a4d8069fa06b Name: Nice Customer Image :  isFromShopBooking : true
-//
                   Get.toNamed(
                     AppRoute.messagingScreen,
                     arguments: {
@@ -377,7 +364,7 @@ class _BookingDetailsState extends State<BookingDetails> {
         body: Obx(() {
           switch (bookingController.rxRequestStatus.value) {
             case Status.loading:
-              return const CustomLoader(); // Show loading indicator
+              return const CustomLoader();
 
             case Status.internetError:
               return NoInternetScreen(onTap: () {
@@ -393,10 +380,8 @@ class _BookingDetailsState extends State<BookingDetails> {
 
             case Status.completed:
               final booking = bookingController.singleBookingData.value;
-              // Customer rules (checked server-side too): free cancellation
-              // and rescheduling up to 24 hours before the start. Later a
-              // cancellation is still possible until the start: online-paid
-              // 50 % refund, pay-at-salon amount owed per T&C.
+              // Server enforces too: free cancel/reschedule until 24h before; later
+              // online 50 % refund, pay-at-salon amount owed per T&C.
               final bool isPayOnShop =
                   booking.bookingPaymentType == 'pay-on-shop';
               final int minutesToStart = booking.startTime == null
@@ -414,7 +399,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    /// Header Image with Gradient Overlay
                     Container(
                       margin: EdgeInsets.symmetric(
                           horizontal: 16.w, vertical: 10.h),
@@ -468,7 +452,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ),
 
-                    /// Status & Payment Badges
                     Padding(
                       padding:
                           EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -496,7 +479,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ),
 
-                    /// Appointment Details Box
                     Container(
                       margin:
                           EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -515,7 +497,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                       child: Column(
                         children: [
-                          // Date & Time Row
                           Row(
                             children: [
                               Container(
@@ -554,7 +535,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                             ],
                           ),
                           Divider(height: 24.h, color: Colors.grey[100]),
-                          // Duration Row
                           Row(
                             children: [
                               Container(
@@ -590,7 +570,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                             ],
                           ),
                           Divider(height: 24.h, color: Colors.grey[100]),
-                          // Location / Live Location Button Row
                           Row(
                             children: [
                               Container(
@@ -604,7 +583,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                               ),
                               SizedBox(width: 12.w),
                               Expanded(
-                                // tapping the address hands the route to the maps app
                                 child: InkWell(
                                   onTap: () => _openRoute(booking),
                                   borderRadius: BorderRadius.circular(6.r),
@@ -651,7 +629,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ),
 
-                    /// Stylist/Staff Card
                     if (booking.staffId != null) ...[
                       Padding(
                         padding: EdgeInsets.symmetric(
@@ -695,7 +672,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ],
 
-                    /// Cancellation Policy Notice (only while the booking can still change)
                     if (!isCanceled &&
                         booking.status?.toLowerCase() != 'completed')
                     Container(
@@ -733,12 +709,11 @@ class _BookingDetailsState extends State<BookingDetails> {
                     // Q7a: who cancelled, when and (salon) why
                     if (isCanceled) _cancelInfo(booking),
 
-                    // N-01: refunds the customer received for this booking
+                    // N-01: refunds received for this booking
                     if (booking.payment != null &&
                         booking.payment!.refunds.isNotEmpty)
                       _refundSummary(booking.payment!),
 
-                    /// Selected Services Section
                     Padding(
                       padding: EdgeInsets.symmetric(
                           horizontal: 16.w, vertical: 12.h),
@@ -815,7 +790,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                       ),
                     ),
 
-                    /// Pricing Total Card
                     Container(
                       margin: EdgeInsets.symmetric(
                           horizontal: 16.w, vertical: 12.h),
@@ -847,8 +821,7 @@ class _BookingDetailsState extends State<BookingDetails> {
 
                     const SizedBox(height: 16),
 
-                    /// Customer Action Buttons based on status
-                    // Only completed appointments are eligible for review in the backend
+                    // Only completed appointments can be reviewed
                     if (booking.status?.toLowerCase() == 'completed') ...[
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -866,7 +839,7 @@ class _BookingDetailsState extends State<BookingDetails> {
                         ),
                       ),
                     ] else if (isCanceled) ...[
-                      // Q7a: the one place a cancellation can recover revenue
+                      // Q7a: rebook after a cancellation
                       if ((booking.shopId?.id ?? '').isNotEmpty)
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -894,7 +867,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Row(
                           children: [
-                            /// Cancel Button
                             Expanded(
                               flex: 5,
                               child: bookingController.isCancelBooking.value
@@ -911,8 +883,7 @@ class _BookingDetailsState extends State<BookingDetails> {
                                       onTap: () async {
                                         if (cancelBlocked) return;
                                         if (withinCutoff) {
-                                          // inside 24h: allowed, recorded for
-                                          // the salon; online 50 % refund,
+                                          // Inside 24h: allowed but recorded; online 50 % refund,
                                           // pay-at-salon amount owed
                                           final ok = await Get.dialog<bool>(
                                             AlertDialog(
@@ -952,7 +923,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                             ),
                             SizedBox(width: 16.w),
 
-                            /// Reschedule Button
                             Expanded(
                               flex: 5,
                               child: CustomButton(
@@ -978,7 +948,6 @@ class _BookingDetailsState extends State<BookingDetails> {
                                                     .inMinutes
                                                 : 0),
                                       ]);
-                                  // show the new request state right away
                                   bookingController.getSingleBooking(
                                       bookingId: bookingId);
                                 },

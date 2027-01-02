@@ -41,7 +41,6 @@ class DependencyInjection extends Bindings {
     Get.lazyPut(() => MapController(), fenix: true);
     Get.lazyPut(() => InfoController(), fenix: true);
     Get.lazyPut(() => AddressController(), fenix: true);
-    //=============owner
 
     Get.lazyPut(() => OwnerServiceController(), fenix: true);
     Get.lazyPut(() => StaffController(), fenix: true);
@@ -56,7 +55,6 @@ class DependencyInjection extends Bindings {
     Get.lazyPut(() => OwnerPaymentController(), fenix: true);
     Get.lazyPut(() => RescheduleController(), fenix: true);
 
-    //=============User
     Get.lazyPut(() => HomeController(), fenix: true);
     Get.lazyPut(() => SavedController(), fenix: true);
     Get.lazyPut(() => BookingController(), fenix: true);
@@ -65,7 +63,6 @@ class DependencyInjection extends Bindings {
     Get.lazyPut(() => NotificationController(), fenix: true);
     Get.lazyPut(() => NotificationPreferencesController(), fenix: true);
 
-    //=============Socket
     Get.lazyPut(() => SocketChatController(), fenix: true);
   }
 }

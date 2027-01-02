@@ -56,7 +56,7 @@ class _ServiceCardState extends State<ServiceCard> {
     if (address.isEmpty) return address;
     final parts = address.split(',').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
     if (parts.length <= 1) return address;
-    // Return the last two segments at most (e.g. "Mohakhali, Dhaka")
+    // Last two segments at most
     return parts.length >= 2
         ? '${parts[parts.length - 2]}, ${parts[parts.length - 1]}'
         : parts.last;
@@ -148,15 +148,6 @@ class _ServiceCardState extends State<ServiceCard> {
                       ),
                     ),
                     const Spacer(),
-                    // InkWell(
-                    //   onTap: toggleFavorite,
-                    //   child: isLove
-                    //       ? const Icon(
-                    //           Icons.favorite,
-                    //           color: Colors.red,
-                    //         ) // ❤️ ফিল্ড আইকন
-                    //       : Assets.icons.love.svg(), // 🤍 আউটলাইন আইকন
-                    // ),
                   ],
                 ),
               ],

@@ -21,7 +21,7 @@ class Message {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final int? v;
-  // Local state tracking for optimistic UI updates
+  // Local state for optimistic UI updates
   final bool isSending;
   final bool isFailed;
 
@@ -85,7 +85,7 @@ class Message {
       );
 
   factory Message.fromJson(Map<String, dynamic> json) {
-    // Robust parsing for string lists (handles single strings or string arrays)
+    // Accepts a single string or a string array
     List<String> parseStringList(dynamic raw) {
       if (raw == null) return <String>[];
       if (raw is String) {
@@ -101,7 +101,7 @@ class Message {
       return <String>[];
     }
 
-    // Resolve sender profile id across legacy and current payload representations
+    // Handles legacy and current payloads
     String? parseSenderId() {
       final raw = json["msgByUserId"] ??
           json["sender"] ??
@@ -114,7 +114,6 @@ class Message {
       return raw?.toString();
     }
 
-    // Resolve receiver profile id
     String? parseReceiverId() {
       final raw = json["receiverId"] ?? json["receiver"];
       if (raw is Map) {

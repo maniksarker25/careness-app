@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Color💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   static const Color primaryColor = Color(0xff016A70);
-  static const Color brandColor = Color(0xff2E6B70); // Official Logo brand teal
+  static const Color brandColor = Color(0xff2E6B70); // Logo brand teal
   static const Color white = Color(0xffFFFFFF);
   static const Color secondaryDark = Color(0xff3C3C3C);
   static const Color bodyGrayMedium = Color(0xff969696);

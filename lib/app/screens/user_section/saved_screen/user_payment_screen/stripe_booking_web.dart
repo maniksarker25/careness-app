@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-// webview screen dedicated to loading and monitoring stripe online checkout sessions
 class StripeBookingWeb extends StatefulWidget {
   final String url;
   final String? title;
@@ -26,13 +25,12 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
   int _loadingPercentage = 0;
   bool _isLoading = true;
 
-  // guards against executing the completion or cancellation callback multiple times
+  // Completion/cancel callback must fire only once
   bool _isHandled = false;
 
   @override
   void initState() {
     super.initState();
-    // initialize webview controller to allow navigation through stripe payment gateway
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
@@ -42,7 +40,7 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
               _isLoading = true;
               _loadingPercentage = 0;
             });
-            // catch redirects that occur via direct 302 responses without onNavigationRequest
+            // Catches 302 redirects that skip onNavigationRequest
             _evaluateUrl(url);
           },
           onProgress: (progress) {
@@ -55,7 +53,6 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
               _isLoading = false;
               _loadingPercentage = 100;
             });
-            // ensure terminal redirection state is caught once the page finishes loading
             _evaluateUrl(url);
           },
           onHttpError: (error) {
@@ -85,7 +82,6 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
       ..loadRequest(Uri.parse(widget.url));
   }
 
-  // evaluate url to check for success or cancel during lifecycle events
   void _evaluateUrl(String url) {
     if (_isHandled) return;
 
@@ -96,7 +92,6 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
     }
   }
 
-  // inspect url to determine if user cancelled checkout or payment failed
   bool _isCancelUrl(String urlString) {
     if (urlString.isEmpty) return false;
     final lower = urlString.toLowerCase();
@@ -111,11 +106,10 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
         lower.contains("failure=true");
   }
 
-  // inspect url to determine if stripe completed payment and redirected to return host
   bool _isSuccessUrl(String urlString) {
     if (urlString.isEmpty) return false;
 
-    // strip fragments to avoid matching initial checkout url
+    // Strip fragments so the initial checkout URL does not match
     final cleanCurrent = urlString.split('#').first;
     final cleanInitial = widget.url.split('#').first;
     if (cleanCurrent == cleanInitial) return false;
@@ -125,10 +119,9 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
 
     final lower = urlString.toLowerCase();
 
-    // cancel takes absolute precedence over success indicators
+    // Cancel takes precedence over success indicators
     if (_isCancelUrl(urlString)) return false;
 
-    // explicit success endpoints or params configured in backend or stripe callbacks
     if (lower.contains("payment-success") ||
         lower.contains("booking-success") ||
         lower.contains("payment-succes") ||
@@ -141,17 +134,14 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
       return true;
     }
 
-    // stripe-hosted checkout success screen
     if (uri.host.contains("stripe.com") || uri.host.contains("link.com")) {
       return uri.path.endsWith("/success") || uri.path.contains("/success");
     }
 
-    // stripe checkout session success query param
     if (uri.queryParameters.containsKey("session_id")) {
       return true;
     }
 
-    // redirected back to carenes backend/frontend domain after leaving stripe checkout
     final isCarenesHost = uri.host.contains("carenes.de") ||
         uri.host.contains("localhost") ||
         uri.host.contains("devtunnels.ms");
@@ -163,7 +153,6 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
     return false;
   }
 
-  // handle cancellation and return to payment selection screen
   void _handleCancellation() {
     if (_isHandled) return;
     _isHandled = true;
@@ -172,7 +161,6 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
     Get.back();
   }
 
-  // handle successful stripe transaction and present booking confirmation dialog
   void _handleSuccess() {
     if (_isHandled) return;
     _isHandled = true;
@@ -185,7 +173,7 @@ class _StripeBookingWebState extends State<StripeBookingWeb> {
     }
   }
 
-  // fallback dialog in the rare event the booking controller was discarded
+  // Fallback if the booking controller was disposed
   void _showFallbackSuccessDialog() {
     Get.dialog(
       Dialog(

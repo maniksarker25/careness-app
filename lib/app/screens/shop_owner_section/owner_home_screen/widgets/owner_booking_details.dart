@@ -28,16 +28,13 @@ class BookingBottomShet extends StatelessWidget {
   final List<Service> services;
   final VoidCallback? onTap;
   final CustomerInfo? customerInfo;
-  // walk-in customer details on self-bookings (entered by the shop)
   final String? walkInCustomerName;
   final String? walkInCustomerPhone;
   final String? walkInCustomerEmail;
   final PendingRequest? pendingRequest;
   final int customerNoShows;
   final int customerShortNoticeCancellations;
-  // called after a pending request was accepted, declined or withdrawn
   final VoidCallback? onChanged;
-  // booking status ('booked' / 'completed') and payment type ('online' / 'pay-on-shop')
   final String? status;
   final String? paymentType;
 
@@ -65,15 +62,14 @@ class BookingBottomShet extends StatelessWidget {
   bool get isCompleted => status == 'completed';
   bool get isPayOnShop => paymentType == 'pay-on-shop';
 
-  // N-02: optional reason, then the booking is cancelled at once (no money
-  // passed through the platform) and the customer is informed
+  // N-02: cancel at once with optional reason and inform the customer
   bool get _hasWalkInPhone => walkInCustomerPhone?.trim().isNotEmpty ?? false;
   bool get _hasWalkInEmail => walkInCustomerEmail?.trim().isNotEmpty ?? false;
 
   Future<void> _confirmMarkCanceled() async {
     final reason = TextEditingController();
     final isWalkIn = customerId.isEmpty;
-    // Q7b: walk-in without any contact data → required warning (verbatim)
+    // Q7b: walk-in without contact data needs the verbatim warning
     final noContact = isWalkIn && !_hasWalkInPhone && !_hasWalkInEmail;
     final confirmed = await Get.dialog<bool>(AlertDialog(
       title: Text("Mark as cancelled".tr),
@@ -138,8 +134,7 @@ class BookingBottomShet extends StatelessWidget {
         bookingId: id, reason: text);
     if (notified == null) return;
     (onChanged ?? () => Get.back())();
-    // walk-in with contact data but no e-mail sent (e.g. phone only; there
-    // is no SMS): the salon has to tell them
+    // No e-mail sent (and no SMS): the salon must tell the customer
     if (isWalkIn && !noContact && notified["email"] != true) {
       await Get.dialog(AlertDialog(
         title: Text("Please inform the customer".tr),
@@ -166,8 +161,7 @@ class BookingBottomShet extends StatelessWidget {
   final OwnerHomeController ownerHomeController =
       Get.find<OwnerHomeController>();
 
-  // the salon may mark a no-show once the appointment has started; cancel /
-  // reschedule requests are possible until then (no 2 hour limit for salons)
+  // Salons have no 2-hour limit; no-show possible once started
   bool hasStarted() {
     try {
       return DateTime.now().isAfter(DateTime.parse(date));
@@ -176,19 +170,16 @@ class BookingBottomShet extends StatelessWidget {
     }
   }
 
-  // checks whether booking end time has already elapsed
   bool isEndTimeOver() {
     try {
       final DateTime currentTime = DateTime.now();
       final DateTime endTime = DateTime.parse(time);
       return currentTime.isAfter(endTime);
     } catch (_) {
-      // fallback to prevent false positives if time format parsing fails
       return false;
     }
   }
 
-  // opens the phone dialer for a customer number
   Future<void> _callPhone(String phone) async {
     final cleaned = phone.replaceAll(RegExp(r'[^\d+]'), '');
     if (cleaned.isEmpty) return;
@@ -202,7 +193,6 @@ class BookingBottomShet extends StatelessWidget {
     }
   }
 
-  // opens messaging conversation screen with the customer
   void _openChatWithCustomer() {
     final String effectiveCustomerId =
         (customerInfo?.id != null && customerInfo!.id!.isNotEmpty)
@@ -267,7 +257,6 @@ class BookingBottomShet extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Handle bar
           Container(
             margin: EdgeInsets.only(top: 12.h, bottom: 4.h),
             width: 40.w,
@@ -282,14 +271,12 @@ class BookingBottomShet extends StatelessWidget {
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
               child: Obx(() {
-                // read every flag up front: Obx needs an observable on each
-                // build, also for completed bookings that show no buttons
+                // Read flags up front: Obx needs an observable on every build
                 ownerHomeController.isMarkComplete.value;
                 ownerHomeController.isMarkCanceled.value;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Header row
                     Row(
                       children: [
                         CustomText(
@@ -327,7 +314,6 @@ class BookingBottomShet extends StatelessWidget {
                     ),
                     SizedBox(height: 4.h),
 
-                    // Booking type chip
                     Container(
                       padding:
                           EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
@@ -347,7 +333,6 @@ class BookingBottomShet extends StatelessWidget {
                     ),
                     SizedBox(height: 16.h),
 
-                    // ═══════ Walk-in Customer (self-booking) ═══════
                     if (isSelf &&
                         ((walkInCustomerName?.trim().isNotEmpty ?? false) ||
                             (walkInCustomerPhone?.trim().isNotEmpty ??
@@ -417,7 +402,6 @@ class BookingBottomShet extends StatelessWidget {
                       SizedBox(height: 16.h),
                     ],
 
-                    // ═══════ Customer Information Section ═══════
                     if (!isSelf && customerInfo != null) ...[
                       Container(
                         width: double.infinity,
@@ -476,13 +460,11 @@ class BookingBottomShet extends StatelessWidget {
                               ],
                             ),
                             SizedBox(height: 10.h),
-                            // Customer Name
                             _CustomerInfoRow(
                               icon: Icons.badge_outlined,
                               label: "Name".tr,
                               value: customerInfo!.fullName,
                             ),
-                            // Phone
                             if (customerInfo!.phoneNumber != null &&
                                 customerInfo!.phoneNumber!.isNotEmpty)
                               Padding(
@@ -495,7 +477,6 @@ class BookingBottomShet extends StatelessWidget {
                                       _callPhone(customerInfo!.phoneNumber!),
                                 ),
                               ),
-                            // Email
                             if (customerInfo!.email != null &&
                                 customerInfo!.email!.isNotEmpty)
                               Padding(
@@ -570,7 +551,6 @@ class BookingBottomShet extends StatelessWidget {
                       SizedBox(height: 14.h),
                     ],
 
-                    // Info Cards Row
                     Row(
                       children: [
                         Expanded(
@@ -604,7 +584,6 @@ class BookingBottomShet extends StatelessWidget {
                     ),
                     SizedBox(height: 20.h),
 
-                    // Services Section Header
                     Row(
                       children: [
                         Icon(Icons.content_cut,
@@ -637,7 +616,6 @@ class BookingBottomShet extends StatelessWidget {
                     ),
                     SizedBox(height: 10.h),
 
-                    // Services list
                     ...services.map((service) {
                       final serviceName = service.serviceId?.serviceName ??
                           'Unknown Service'.tr;
@@ -682,7 +660,6 @@ class BookingBottomShet extends StatelessWidget {
                       );
                     }),
 
-                    // Total Row
                     Container(
                       padding: EdgeInsets.symmetric(
                           horizontal: 16.w, vertical: 14.h),
@@ -719,9 +696,6 @@ class BookingBottomShet extends StatelessWidget {
                     ),
                     SizedBox(height: 24.h),
 
-                    // ═══════ Action Buttons ═══════
-
-                    // completed: no actions, only the payment / refund block
                     if (isCompleted) ...[
                       Container(
                         width: double.infinity,
@@ -740,7 +714,6 @@ class BookingBottomShet extends StatelessWidget {
                       SizedBox(height: 12.h),
                       if (!isPayOnShop) OwnerPaymentPanel(bookingId: id),
                     ] else ...[
-                    // mark as complete button (always visible; styled disabled if end time has not arrived)
                     ownerHomeController.isMarkComplete.value
                         ? const Center(child: CustomLoader())
                         : SizedBox(
@@ -748,7 +721,6 @@ class BookingBottomShet extends StatelessWidget {
                             child: _ActionButton(
                               label: AppStrings.markAsComplete.tr,
                               icon: Icons.check_circle_outline,
-                              // visual cue indicating button availability based on scheduled appointment timing
                               backgroundColor: isEndTimeOver()
                                   ? Colors.green.withValues(alpha: 0.08)
                                   : AppColors.gray10,
@@ -760,12 +732,10 @@ class BookingBottomShet extends StatelessWidget {
                                   : AppColors.bodyGrayLight,
                               onTap: () async {
                                 if (isEndTimeOver()) {
-                                  // mark complete because the scheduled booking end time has passed
                                   final ok = await ownerHomeController
                                       .markComplete(bookingId: id);
                                   if (ok) (onChanged ?? () => Get.back())();
                                 } else {
-                                  // alert shop owner that appointment must reach its scheduled time first
                                   toastMessage(
                                     message: AppStrings
                                         .markCompleteTimeNotReached.tr,
@@ -776,7 +746,6 @@ class BookingBottomShet extends StatelessWidget {
                           ),
                     SizedBox(height: 10.h),
 
-                    // Pending change request: accept / decline / withdraw
                     if (!isSelf && pendingRequest != null) ...[
                       pendingStatusChip(pendingRequest!.isCancel
                           ? 'cancellation_requested'
@@ -788,7 +757,6 @@ class BookingBottomShet extends StatelessWidget {
                         onChanged: onChanged ?? () {},
                       ),
                     ] else if (!isSelf && !hasStarted()) ...[
-                      // stacked full width so long German labels never truncate
                       ownerHomeController.isCancelBooking.value
                           ? const Center(child: CustomLoader())
                           : SizedBox(
@@ -821,7 +789,6 @@ class BookingBottomShet extends StatelessWidget {
                       SizedBox(height: 10.h),
                     ],
 
-                    // Mark No-Show Button
                     Visibility(
                       visible: hasStarted(),
                       child: ownerHomeController.isMark.value
@@ -844,7 +811,7 @@ class BookingBottomShet extends StatelessWidget {
                             ),
                     ),
 
-                    // N-02: pay-at-salon (incl. walk-ins): cancel directly
+                    // N-02: pay-at-salon (incl. walk-ins) is cancelled directly
                     if (isPayOnShop) ...[
                       SizedBox(height: 10.h),
                       ownerHomeController.isMarkCanceled.value

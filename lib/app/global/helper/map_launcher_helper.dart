@@ -5,11 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Hands the salon location over to the platform's maps app for navigation.
-///
-/// Coordinates come from the backend as GeoJSON `[longitude, latitude]`.
-/// When no coordinates are available the street address is used as the
-/// destination instead.
+/// Opens the salon in the platform's maps app. Coordinates are GeoJSON
+/// [lng, lat]; the street address is the fallback.
 class MapLauncherHelper {
   MapLauncherHelper._();
 

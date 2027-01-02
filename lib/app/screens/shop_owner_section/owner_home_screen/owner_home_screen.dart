@@ -36,7 +36,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
   int selectedDateIndex = 0;
   static bool _hasCheckedStripe = false;
 
-  /// Generate Dates for the Horizontal Date Picker
+  /// Dates for the horizontal date picker
   void _generateDates() {
     DateTime today = DateTime.now();
     dateList = List.generate(30, (index) {
@@ -46,7 +46,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
         weekday: DateFormat('EE', 'de_DE').format(date),
       );
     });
-    setState(() {}); // Refresh the UI
+    setState(() {});
   }
 
   final ProfileController profileController =
@@ -117,7 +117,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
 
       if (profileData.id != null) _loadClosedDays(profileData.id!);
 
-      // Hit booking and notification APIs only after all conditions pass
       await controller.getBookingSort(
           date: DateFormat('yyyy-MM-dd').format(DateTime.now()));
       await notificationController.getNotification();
@@ -126,7 +125,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
       final bool isDismissed =
           await SharePrefsHelper.getBool("stripe_dismissed") ?? false;
 
-      // First check if Stripe is not connected, not dismissed, and not shown this session
       if ((isStripeConnected == false || isStripeConnected == null) &&
           !isDismissed &&
           !_hasCheckedStripe) {
@@ -138,7 +136,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
     });
   }
 
-  /// Show PayPal Email Add Dialog
   void showPaypalDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -393,13 +390,11 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
       extendBody: true,
       backgroundColor: const Color(0xFFF8F9FA),
       bottomNavigationBar: const OwnerNavBar(currentIndex: 0),
-      // extendBody allows the body to stretch under the bottom bar; bottom: false ensures SafeArea does not truncate content above the bar
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Header section
             Padding(
               padding: EdgeInsets.all(16.w),
               child: Column(
@@ -502,10 +497,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                   ),
                   SizedBox(height: 16.h),
 
-                  /// shop name & stats card
                   Obx(() {
-                    // read official shop name from profile controller reactive state matching konto > shop-profil
-                    // avoiding reading from booking items which defaults to 'Shop' when no bookings exist
+                    // Shop name from the profile; bookings may be empty and fall back to 'Shop'
                     final String? profileShopName =
                         profileController.profileData.value.shopName;
                     final String shopName = (profileShopName != null &&
@@ -595,7 +588,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
               ),
             ),
 
-            /// Date Carousel Selector
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: SizedBox(
@@ -673,9 +665,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
             ),
             SizedBox(height: 16.h),
 
-            /// Booking List
             Expanded(
-              // pull-to-refresh allows owners to instantly re-fetch bookings and notifications for the selected date
               child: RefreshIndicator(
                 color: AppColors.primaryColor,
                 onRefresh: () async {
@@ -683,7 +673,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                       dateList.isNotEmpty && selectedDateIndex < dateList.length
                           ? dateList[selectedDateIndex].day
                           : DateFormat('yyyy-MM-dd').format(DateTime.now());
-                  // Refreshing booking data, profile, and notification badge concurrently
                   await controller.getBookingSort(date: selectedDate);
                   await profileController.getProfile();
                   await notificationController.getNotification();
@@ -750,7 +739,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                   ),
                                   SizedBox(height: 12.h),
                                   CustomText(
-                                    // a closing day is not a loading error
+                                    // A closing day is not a loading error
                                     text: _emptyDayText(),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
@@ -812,7 +801,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                               child: IntrinsicHeight(
                                 child: Row(
                                   children: [
-                                    // Left side color bar
                                     Container(
                                       width: 6.w,
                                       color: appointmentColor,
@@ -903,7 +891,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              // Top Row: Time Range
                                               Row(
                                                 children: [
                                                   Icon(
@@ -921,7 +908,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                     color: AppColors.black,
                                                   ),
                                                   const Spacer(),
-                                                  // Price label
                                                   CustomText(
                                                     text: DateConverter
                                                         .formatPrice(booking
@@ -937,10 +923,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                               ),
                                               SizedBox(height: 12.h),
 
-                                              // Staff Details & Booking Type
                                               Row(
                                                 children: [
-                                                  // Staff Name Badge
                                                   Container(
                                                     padding:
                                                         EdgeInsets.symmetric(
@@ -981,7 +965,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                   ),
                                                   SizedBox(width: 8.w),
 
-                                                  // Booking Type Chip (self-bookings show the walk-in name)
                                                   Flexible(
                                                     child: Container(
                                                     padding:
@@ -1026,7 +1009,7 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                               ),
                                               SizedBox(height: 10.h),
 
-                                              // completed: refund possible for 48h (online)
+                                              // Completed online booking: refund possible for 48h
                                               if (booking.status ==
                                                   'completed') ...[
                                                 Container(
@@ -1054,7 +1037,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                 ),
                                                 SizedBox(height: 8.h),
                                               ],
-                                              // Pending change request (reschedule / cancel)
                                               if (booking.pendingRequest !=
                                                   null) ...[
                                                 Row(
@@ -1087,7 +1069,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                                 SizedBox(height: 8.h),
                                               ],
 
-                                              // Services list
                                               CustomText(
                                                 textAlign: TextAlign.start,
                                                 text: servicesList,
@@ -1099,7 +1080,6 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                                               ),
                                               SizedBox(height: 6.h),
 
-                                              // Payment Type Row
                                               Row(
                                                 children: [
                                                   Icon(Icons.payment,

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-// webview screen for owner fee payment via stripe
 class OwnerWebViewScreen extends StatefulWidget {
   final String url;
   final String? title;
@@ -25,13 +24,12 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
   int _loadingPercentage = 0;
   bool _isLoading = true;
 
-  // guards against firing completion or cancel handlers multiple times
+  // Completion/cancel handlers must fire only once
   bool _isHandled = false;
 
   @override
   void initState() {
     super.initState();
-    // initialize controller with navigation monitoring to allow stripe checkout flow
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
@@ -82,7 +80,6 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
       ..loadRequest(Uri.parse(widget.url));
   }
 
-  // evaluate url to check for success or cancel during lifecycle events
   void _evaluateUrl(String url) {
     if (_isHandled) return;
 
@@ -93,7 +90,6 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
     }
   }
 
-  // inspect url to determine if owner cancelled fee payment
   bool _isCancelUrl(String urlString) {
     if (urlString.isEmpty) return false;
     final lower = urlString.toLowerCase();
@@ -105,11 +101,10 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
         lower.contains("failure=true");
   }
 
-  // inspect url to determine if payment has succeeded and returned to app host
   bool _isSuccessUrl(String urlString) {
     if (urlString.isEmpty) return false;
 
-    // strip fragments to avoid matching initial checkout url
+    // Strip fragments so the initial checkout URL does not match
     final cleanCurrent = urlString.split('#').first;
     final cleanInitial = widget.url.split('#').first;
     if (cleanCurrent == cleanInitial) return false;
@@ -121,7 +116,6 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
 
     if (_isCancelUrl(urlString)) return false;
 
-    // explicit success indicators
     if (lower.contains("payment-success") ||
         lower.contains("admin-fee-success") ||
         lower.contains("stripe-success") ||
@@ -150,7 +144,6 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
     return false;
   }
 
-  // handle cancellation and return to payment screen
   void _handleCancellation() {
     if (_isHandled) return;
     _isHandled = true;
@@ -159,7 +152,6 @@ class _OwnerWebViewScreenState extends State<OwnerWebViewScreen> {
     Get.back();
   }
 
-  // present completion dialog to inform owner of successful admin fee payment
   void _showRedirectDialog() {
     if (_isHandled) return;
     _isHandled = true;

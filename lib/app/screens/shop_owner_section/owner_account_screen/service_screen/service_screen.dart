@@ -48,7 +48,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
             }
           },
         ),
-        // pull-to-refresh synchronizes services and categories with backend
         body: RefreshIndicator(
           color: AppColors.primaryColor,
           onRefresh: () async {
@@ -126,7 +125,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
                                 ),
                               ),
                               const Gap(24),
-                              // heading allows multi-line wrapping with visible overflow so long German text is never truncated
                               CustomText(
                                 text: "No Services Found".tr,
                                 fontSize: 20,
@@ -137,7 +135,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
                                 textAlign: TextAlign.center,
                               ),
                               const Gap(10),
-                              // body instruction text in German with ample line capacity to prevent clipping on small displays
                               CustomText(
                                 text:
                                     "You haven't added any categories or services yet. Create a category first, then add services to populate your booking menu."
@@ -176,7 +173,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
       );
   }
 
-  /// Show beautiful Bottom Sheet for choosing Category or Service
+  /// Bottom sheet to add a category or a service
   void _showAddBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -212,7 +209,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
                   color: AppColors.black,
                 ),
                 const Gap(16),
-                // Option 1: Add New Category
                 InkWell(
                   onTap: () {
                     Navigator.pop(context);
@@ -251,7 +247,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
                                 fontSize: 16,
                               ),
                               const Gap(4),
-                              // explanatory description in localized language, allowing up to 3 lines without clipping
                               CustomText(
                                 text: AppStrings
                                     .createGroupToOrganizeServices.tr,
@@ -272,7 +267,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
                   ),
                 ),
                 const Gap(12),
-                // Option 2: Add New Service
                 InkWell(
                   onTap: () {
                     Navigator.pop(context);
@@ -311,7 +305,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
                                 fontSize: 16,
                               ),
                               const Gap(4),
-                              // explanatory description in localized language, allowing up to 3 lines without clipping
                               CustomText(
                                 text: AppStrings
                                     .addServiceOptionForClientsToBook.tr,

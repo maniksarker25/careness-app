@@ -30,7 +30,7 @@ class ChatListModel {
     this.lastMessageAt,
   });
 
-  // Getter for backwards-compatibility with previous UI code
+  // Kept for compatibility with older UI code
   Message? get lastMsg => lastMessage;
 
   ChatListModel copyWith({
@@ -53,10 +53,10 @@ class ChatListModel {
       );
 
   factory ChatListModel.fromJson(Map<String, dynamic> json) {
-    // Both _id and conversationId are supported to handle REST list responses and socket update payloads
+    // REST and socket payloads use _id or conversationId
     final String? conversationId = (json["_id"] ?? json["conversationId"])?.toString();
 
-    // Parse last message object whether provided as 'lastMessage' or legacy 'lastMsg'
+    // 'lastMessage' or legacy 'lastMsg'
     Message? parsedLastMessage;
     if (json["lastMessage"] != null && json["lastMessage"] is Map) {
       parsedLastMessage = Message.fromJson(
@@ -68,7 +68,6 @@ class ChatListModel {
       );
     }
 
-    // Parse last message timestamp for list ordering
     DateTime? parsedLastMessageAt;
     if (json["lastMessageAt"] != null) {
       parsedLastMessageAt = DateTime.tryParse(json["lastMessageAt"].toString());
@@ -137,16 +136,13 @@ class UserData {
       );
 
   factory UserData.fromJson(Map<String, dynamic> json) {
-    // Both _id and id are checked as profile ID for the counterpart user
     final String? profileId = (json["_id"] ?? json["id"])?.toString();
 
-    // Safely extract user ID whether provided as nested object or raw ID string
     final dynamic rawUser = json["user"];
     final String? userAccount = rawUser is Map
         ? (rawUser["_id"] ?? rawUser["id"])?.toString()
         : rawUser?.toString();
 
-    // Support combined first/last name if single display name is not provided
     final String? rawName = json["name"]?.toString();
     final String compositeName =
         "${json["firstName"] ?? ""} ${json["lastName"] ?? ""}".trim();
@@ -155,7 +151,6 @@ class UserData {
         : (compositeName.isNotEmpty ? compositeName : null);
 
     final String? userEmail = json["email"]?.toString();
-    // Accommodate snake_case profile_image and camelCase profileImage
     final String? avatar =
         (json["profile_image"] ?? json["profileImage"] ?? json["profile_pic"])?.toString();
 

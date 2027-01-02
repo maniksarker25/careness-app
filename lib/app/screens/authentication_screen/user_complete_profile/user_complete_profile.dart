@@ -63,7 +63,6 @@ class _UserCompleteProfileState extends State<UserCompleteProfile> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///========================Complete Profile Appbar===================
       appBar: AppBar(
         surfaceTintColor: Colors.transparent,
         backgroundColor: AppColors.white,
@@ -75,7 +74,6 @@ class _UserCompleteProfileState extends State<UserCompleteProfile> {
           fontSize: 24,
         ),
         actions: [
-          // Allow customer to skip completing optional profile details
           TextButton(
             onPressed: () {
               authController.customerProfileTextFieldClear();
@@ -115,7 +113,6 @@ class _UserCompleteProfileState extends State<UserCompleteProfile> {
                     bottom: 12,
                   ),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Phone Number💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   CustomTextField(
                     hintText: "${AppStrings.phoneNumber.tr} (${'optional'.tr})",
                     keyboardType: TextInputType.phone,
@@ -140,7 +137,6 @@ class _UserCompleteProfileState extends State<UserCompleteProfile> {
                     height: 12.h,
                   ),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Select Gender💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   CustomTextField(
                     onTap: () {
                       _showGenderPicker(context);
@@ -162,7 +158,6 @@ class _UserCompleteProfileState extends State<UserCompleteProfile> {
                     height: 12.h,
                   ),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡City And Country💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   CustomTextField(
                     readOnly: true,
                     onTap: () {
@@ -191,8 +186,6 @@ class _UserCompleteProfileState extends State<UserCompleteProfile> {
                   SizedBox(
                     height: 100.h,
                   ),
-
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Next Button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
                   authController.isCustomerComplete.value
                       ? const CustomLoader()

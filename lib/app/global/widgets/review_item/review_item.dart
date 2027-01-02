@@ -20,7 +20,6 @@ class ReviewItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final double parsedRating = double.tryParse(rating) ?? 0.0;
 
-    // Get initials for avatar
     String initials = "";
     if (userName.trim().isNotEmpty) {
       List<String> parts = userName.trim().split(" ");

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-// resend otp section widget
 class ResendOtpSection extends StatelessWidget {
   final String email;
 
@@ -18,10 +17,8 @@ class ResendOtpSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AuthController authController = Get.find<AuthController>();
 
-    // observe reactive state changes in the authentication controller
     return Obx(
       () {
-        // Render a compact loader while the network call is active to provide instant feedback and prevent duplicate triggers
         if (authController.isResendOtpLoading.value) {
           return Center(
             child: Row(
@@ -54,7 +51,6 @@ class ResendOtpSection extends StatelessWidget {
           );
         }
 
-        // Display remaining cooldown time when countdown is running to prevent rapid re-requests
         if (authController.resendCountdown.value > 0) {
           final int minutes = authController.resendCountdown.value ~/ 60;
           final int seconds = authController.resendCountdown.value % 60;
@@ -87,7 +83,6 @@ class ResendOtpSection extends StatelessWidget {
           );
         }
 
-        // Show clickable resend prompt once cooldown expires or before first resend
         return Center(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -103,7 +98,7 @@ class ResendOtpSection extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  // Fallback hierarchy ensures we find the active recipient email even if route parameter was missing
+                  // Fallback chain in case the e-mail route parameter is missing
                   final String targetEmail = email.isNotEmpty
                       ? email
                       : (authController.emailController.text.isNotEmpty

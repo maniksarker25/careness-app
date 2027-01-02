@@ -27,15 +27,14 @@ import 'package:carenes/app/controller/profile_controller.dart';
 import 'package:carenes/app/global/helper/country_detector_helper.dart';
 
 class AuthController extends GetxController {
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Remember💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   Future<bool> isTokenValid() async {
     String? token = await loadToken();
-    return token != null && token.isNotEmpty; // Token আছে কিনা চেক করা
+    return token != null && token.isNotEmpty;
   }
 
   Future<String?> loadToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    return prefs.getString(AppConstants.bearerToken); // Token retrieve হচ্ছে
+    return prefs.getString(AppConstants.bearerToken);
   }
 
   RxBool isRemember = false.obs;
@@ -48,19 +47,6 @@ class AuthController extends GetxController {
     SharePrefsHelper.setBool(AppConstants.isRememberMe, isRemember.value);
   }
 
-  /// credentials
-  ///
-  /// Owner
-  /// rexacow301@discounp.com
-  ///
-  /// bosipev393@fftube.com
-  ///
-  ///
-  /// Customer
-  /// masumrna927@gmail.com
-  /// Masum017
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Controller Here💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   TextEditingController signUpEmailController = TextEditingController();
@@ -79,7 +65,6 @@ class AuthController extends GetxController {
   TextEditingController ageController = TextEditingController();
   RxString customerProfileImage = "".obs;
 
-  // clear form credentials and remember state
   void clearCredentials() {
     emailController.clear();
     passwordController.clear();
@@ -106,12 +91,11 @@ class AuthController extends GetxController {
     }
   }
 
-  // initialize controller state and check for remembered email
   @override
   void onInit() async {
     super.onInit();
 
-    // Only restore email if the user previously opted into remember me; passwords are never auto-restored
+    // Only the e-mail is restored, never the password
     final bool remember =
         await SharePrefsHelper.getBool(AppConstants.rememberMe) ?? false;
     if (remember) {
@@ -129,25 +113,6 @@ class AuthController extends GetxController {
     String platform = Platform.isIOS ? 'ios' : 'android';
     String playerId = OneSignal.User.pushSubscription.id ?? '';
 
-    // print('================= SIGN IN INFO =================');
-    // print('Platform: $platform');
-    // print('PlayerId: ${playerId.isEmpty ? "EMPTY (See Warning Below)" : playerId}');
-    // print('================================================');
-
-    // if (playerId.isEmpty) {
-    // print('⚠️ WARNING: OneSignal Player ID is EMPTY! ⚠️');
-    // print('Why is this happening?');
-    // print(
-    //     '1. You are using an Android Emulator without Google Play Services.');
-    // print('2. You clicked "Deny" on the Notification Permission prompt.');
-    // print(
-    //     '3. The device has no internet connection to register with Google/Apple.');
-    // print(
-    //     '4. You clicked login too fast before OneSignal finished initializing in the background.');
-    // print(
-    //     '--> To fix this, test on a REAL physical device and accept the permission prompt!');
-    // }
-
     Map<String, String> body = {
       "email": emailController.text,
       "password": passwordController.text,
@@ -161,7 +126,7 @@ class AuthController extends GetxController {
       jsonEncode(body),
     );
     if (response.statusCode == 200) {
-      // Only persist email when user explicitly enables remember me; never persist passwords in local storage
+      // Persist the e-mail only with remember me; never the password
       if (isRemember.value) {
         await SharePrefsHelper.setString(
             AppConstants.email, emailController.text);
@@ -172,13 +137,10 @@ class AuthController extends GetxController {
       SharePrefsHelper.setBool(AppConstants.rememberMe, isRemember.value);
       resetTextFiledClear();
       await completeSignIn(response.body['data']);
-      // toastMessage(
-      //   message: response.body["message"],
-      // );
     } else {
       SharePrefsHelper.setBool(AppConstants.rememberMe, false);
       SharePrefsHelper.setBool(AppConstants.isOwner, false);
-      // Show the server error directly; a failed login must never be treated as an expired session
+      // A failed login is not an expired session
       final String errorMessage = ApiErrorMessage.from(response);
       debugPrint('[AUTH] login failed ${response.statusCode}: ${response.body}');
       toastMessage(
@@ -191,16 +153,15 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  /// Shared by e-mail and Google / Apple sign-in: stores the session,
-  /// connects socket + push and routes like before.
+  /// Shared by e-mail and social sign-in: store session, connect socket + push, route
   Future<void> completeSignIn(dynamic data) async {
-    // Clear any previous user profile and session data to prevent cross-account identity bleed
+    // Clear the previous session to prevent cross-account bleed
     await SharePrefsHelper.remove(AppConstants.profileID);
     await SharePrefsHelper.remove(AppConstants.shopId);
     await SharePrefsHelper.remove(AppConstants.staffId);
     await SharePrefsHelper.remove(AppConstants.userId);
 
-    // Reset in-memory chat session and profile state before loading new account data
+    // Reset chat and profile state before loading the new account
     if (Get.isRegistered<SocketChatController>()) {
       Get.find<SocketChatController>().clearSession();
     }
@@ -226,10 +187,9 @@ class AuthController extends GetxController {
     debugPrint('🔌 [AUTH] Connecting Socket Now...');
     debugPrint('========================================================');
 
-    // Connect socket immediately with newly received access token and user ID
     await SocketApi.init(token: newAccessToken);
 
-    // Sync fresh credentials to SocketChatController and reconnect
+    // Reconnect chat with the new credentials
     if (Get.isRegistered<SocketChatController>()) {
       final chat = Get.find<SocketChatController>();
       chat.clearSession();
@@ -237,12 +197,11 @@ class AuthController extends GetxController {
       await chat.reconnectSocket(token: newAccessToken);
     }
 
-    // Eagerly refresh active profile so profileID is immediately ready for chat routing
+    // Load the profile now: chat needs profileID
     if (Get.isRegistered<ProfileController>()) {
       Get.find<ProfileController>().getProfile();
     }
 
-    // Tell OneSignal this user is logged in
     NotificationService().loginUser(decodedToken['id']);
 
     if (role == 'client') {
@@ -291,7 +250,7 @@ class AuthController extends GetxController {
     }
   }
 
-  ///: R-05 Google / Apple sign-in (customer + shop owner)
+  // R-05 Google / Apple sign-in (customer + shop owner)
   /// provider currently signing in ('google' / 'apple'), '' when idle
   RxString socialLoading = ''.obs;
 
@@ -352,7 +311,6 @@ class AuthController extends GetxController {
             : "Something went wrong. Please try again.".tr);
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Sign Up as a client💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isSignUpClientLoading = false.obs;
 
   Future<void> signUpClient() async {
@@ -392,7 +350,6 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Sign Up as a Customer💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isSignUpCustomerLoading = false.obs;
 
   Future<void> signUpCustomer() async {
@@ -458,7 +415,6 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Verify Otp client💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   String activationCode = "";
   RxBool isSignUpClientOtp = false.obs;
 
@@ -498,13 +454,13 @@ class AuthController extends GetxController {
     if (response.statusCode == 200) {
       clearOTp();
 
-      // Clear any previous user profile and session data to prevent cross-account identity bleed
+      // Clear the previous session to prevent cross-account bleed
       await SharePrefsHelper.remove(AppConstants.profileID);
       await SharePrefsHelper.remove(AppConstants.shopId);
       await SharePrefsHelper.remove(AppConstants.staffId);
       await SharePrefsHelper.remove(AppConstants.userId);
 
-      // Reset in-memory chat session and profile state before loading new account data
+      // Reset chat and profile state before loading the new account
       if (Get.isRegistered<SocketChatController>()) {
         Get.find<SocketChatController>().clearSession();
       }
@@ -529,10 +485,9 @@ class AuthController extends GetxController {
       debugPrint('🔌 [AUTH] Connecting Socket Now...');
       debugPrint('========================================================');
 
-      // Connect socket immediately with newly received access token and user ID
       await SocketApi.init(token: newAccessToken);
 
-      // Sync fresh credentials to SocketChatController and reconnect
+      // Reconnect chat with the new credentials
       if (Get.isRegistered<SocketChatController>()) {
         final chat = Get.find<SocketChatController>();
         chat.clearSession();
@@ -540,12 +495,11 @@ class AuthController extends GetxController {
         await chat.reconnectSocket(token: newAccessToken);
       }
 
-      // Eagerly refresh active profile so profileID is immediately ready for chat routing
+      // Load the profile now: chat needs profileID
       if (Get.isRegistered<ProfileController>()) {
         Get.find<ProfileController>().getProfile();
       }
 
-      // Tell OneSignal this user is logged in
       NotificationService().loginUser(decodedToken['id']);
 
       if (role == 'client') {
@@ -594,7 +548,6 @@ class AuthController extends GetxController {
       } else {
         return;
       }
-      // Get.offAllNamed(AppRoute.userCompleteProfile);
       toastMessage(
         message: response.body["message"],
       );
@@ -605,10 +558,7 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Login💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isSignInLoading = false.obs;
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Forgot Password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   RxBool isForgetLoading = false.obs;
 
@@ -625,7 +575,7 @@ class AuthController extends GetxController {
         AppRoute.otpScreen,
         parameters: {
           AppStrings.signUp: "false",
-          AppStrings.email: emailController.text, // Use a proper key for email
+          AppStrings.email: emailController.text,
         },
       );
       toastMessage(
@@ -638,8 +588,7 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Forgot Otp💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-  String resetCodeInput = ""; // Example input for the reset code
+  String resetCodeInput = "";
   RxBool isForgetOtpLoading = false.obs;
 
   Future<void> forgetOtp() async {
@@ -676,14 +625,13 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Resend Reset Code💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isResendOtpLoading = false.obs;
   RxInt resendCountdown = 0.obs;
   Timer? _resendTimer;
 
-  // start cooldown countdown timer for otp resend
+  // Start the OTP resend cooldown
   void startResendCountdown({int seconds = 60}) {
-    // The previous timer instance must be cancelled to avoid racing timers and memory leaks
+    // Cancel the old timer to avoid racing timers
     _resendTimer?.cancel();
     resendCountdown.value = seconds;
 
@@ -696,14 +644,12 @@ class AuthController extends GetxController {
     });
   }
 
-  // cancel cooldown timer
   void cancelResendTimer() {
-    // Stop the active periodic countdown when navigating away or screen disposes
+    // Stop the cooldown timer on dispose / navigation
     _resendTimer?.cancel();
     resendCountdown.value = 0;
   }
 
-  // resend reset code api request
   Future<bool> resendResetCode({required String email}) async {
     final String targetEmail = email.trim();
     if (targetEmail.isEmpty) {
@@ -716,7 +662,7 @@ class AuthController extends GetxController {
     isResendOtpLoading.value = true;
     refresh();
 
-    // The backend expects email in the request body to issue and send a new OTP code
+    // Backend needs the e-mail to send a new OTP
     final Map<String, dynamic> body = {
       "email": targetEmail,
     };
@@ -733,7 +679,7 @@ class AuthController extends GetxController {
       toastMessage(
         message: response.body["message"] ?? "Reset code resend successfully",
       );
-      // Start cooldown timer to throttle requests and avoid server rate limiting
+      // Cooldown avoids server rate limiting
       startResendCountdown(seconds: 60);
       return true;
     } else {
@@ -742,7 +688,6 @@ class AuthController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Reset password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isResentPassword = false.obs;
 
   Future<void> resetPassword() async {
@@ -770,14 +715,12 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///=========Clear reset Method=============
   resetTextFiledClear() {
     emailController.clear();
     passwordController.clear();
     confirmPasswordController.clear();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Change password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isChangeLoading = false.obs;
 
   /// R-05: null = loading. Accounts created with Google / Apple have no
@@ -836,7 +779,6 @@ class AuthController extends GetxController {
     isChangeLoading.value = false;
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Add bank Details💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   TextEditingController bankNameController = TextEditingController();
   TextEditingController accountNumberController = TextEditingController();
   TextEditingController accountNameController = TextEditingController();
@@ -876,7 +818,6 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///=========Clear Bank Details Method=============
   void bankDetailsTextFiledClear() {
     bankNameController.clear();
     accountNumberController.clear();
@@ -887,11 +828,10 @@ class AuthController extends GetxController {
 
   TextEditingController paymentPreferencesController = TextEditingController();
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Customer Complete Profile💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   TextEditingController genderController = TextEditingController();
   TextEditingController cityController = TextEditingController();
   TextEditingController countryController = TextEditingController();
-  String? selectedCountryCode; // Stores the country code for city picker
+  String? selectedCountryCode;
   RxString countryFlag = "".obs;
   RxString phoneCode = "+1".obs;
   RxString phoneFlag = "🇺🇸".obs;
@@ -922,7 +862,7 @@ class AuthController extends GetxController {
       formattedGender = 'Others';
     }
 
-    // GDPR data minimization: All 4 fields (phoneNumber, gender, country, city) are optional
+    // GDPR data minimisation: phone, gender, country, city are optional
     final Map<String, String> body = {};
     if (fullPhoneNumber.isNotEmpty) {
       body["phoneNumber"] = fullPhoneNumber;
@@ -957,8 +897,6 @@ class AuthController extends GetxController {
     refresh();
   }
 
-  ///===================CompleteTextFiled===========
-
   void customerProfileTextFieldClear() {
     phoneNumberController.clear();
     genderController.clear();
@@ -970,8 +908,7 @@ class AuthController extends GetxController {
   RxBool isDeleteLoading = false.obs;
   final deletePasswordController = TextEditingController();
 
-  /// L-06 (Art. 17 GDPR): deletes the account after the password check.
-  /// Records kept under § 147 AO are blocked on the server; the user is told.
+  /// L-06 (Art. 17 GDPR): delete account; § 147 AO records are blocked server-side
   Future<void> deleteAccount() async {
     if (isDeleteLoading.value) return;
     Map<String, dynamic> confirmation;
@@ -1019,7 +956,7 @@ class AuthController extends GetxController {
           ApiUrl.deleteAccount, jsonEncode(confirmation));
       if (response.statusCode == 200) {
         deletePasswordController.clear();
-        Get.back(); // confirmation popup
+        Get.back();
         await Get.dialog(
           AlertDialog(
             title: Text("Account deleted".tr),
@@ -1079,7 +1016,6 @@ class AuthController extends GetxController {
 
   @override
   void onClose() {
-    // Cancel background periodic timer when the controller is destroyed
     _resendTimer?.cancel();
     super.onClose();
   }

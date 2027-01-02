@@ -9,7 +9,6 @@ import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:shimmer/shimmer.dart';
 
-// full-screen swipeable zoom gallery enabling users to inspect salon photos in detail
 class ImageGalleryView extends StatefulWidget {
   const ImageGalleryView({
     super.key,
@@ -28,7 +27,6 @@ class _ImageGalleryViewState extends State<ImageGalleryView> {
   late int _currentIndex;
   late final PageController _pageController;
 
-  // initialize page controller to the selected carousel item index
   @override
   void initState() {
     super.initState();
@@ -36,14 +34,12 @@ class _ImageGalleryViewState extends State<ImageGalleryView> {
     _pageController = PageController(initialPage: widget.initialIndex);
   }
 
-  // dispose controller when viewer is dismissed to avoid memory leaks
   @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
   }
 
-  // build full-screen zoomable gallery with dark backdrop and controls
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,7 +47,6 @@ class _ImageGalleryViewState extends State<ImageGalleryView> {
       body: Stack(
         alignment: Alignment.center,
         children: [
-          // gallery builder supporting pinch-to-zoom and horizontal panning
           PhotoViewGallery.builder(
             scrollPhysics: const BouncingScrollPhysics(),
             pageController: _pageController,
@@ -105,7 +100,6 @@ class _ImageGalleryViewState extends State<ImageGalleryView> {
             ),
           ),
 
-          // top navigation bar with page indicator and dismiss button
           Positioned(
             top: 0,
             left: 0,
@@ -126,7 +120,6 @@ class _ImageGalleryViewState extends State<ImageGalleryView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // close button to return to salon booking screen
                     IconButton(
                       icon: const Icon(
                         Icons.close_rounded,
@@ -136,7 +129,6 @@ class _ImageGalleryViewState extends State<ImageGalleryView> {
                       onPressed: () => Get.back(),
                     ),
 
-                    // counter showing current image index out of total images
                     if (widget.imageUrls.length > 1)
                       Container(
                         padding: EdgeInsets.symmetric(

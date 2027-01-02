@@ -26,10 +26,10 @@ class CustomNetworkImage extends StatelessWidget {
     this.boxShape = BoxShape.rectangle,
   });
 
-  // normalizes url path to prevent corrupted hosts and deduplicates consecutive slashes
+  // Normalise the path: fix broken hosts and duplicate slashes
   static String _sanitizeUrl(String url) {
     if (url.isEmpty) return '';
-    // recover from missing trailing slash when baseUrl was combined with uploads path
+    // Add the slash missing between baseUrl and uploads
     final String repairedHost = url.replaceAll('.msuploads/', '.ms/uploads/');
     final int schemeIndex = repairedHost.indexOf('://');
     if (schemeIndex == -1) return repairedHost;
@@ -42,7 +42,6 @@ class CustomNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // replace windows backslashes and sanitize protocol and path format
     final String clean = imageUrl.trim().replaceAll(r'\', '/');
     final String trimmedUrl = _sanitizeUrl(clean);
     final bool isInvalid = trimmedUrl.isEmpty || !trimmedUrl.startsWith('http');
@@ -60,7 +59,6 @@ class CustomNetworkImage extends StatelessWidget {
         child: Center(
           child: Icon(
             Icons.storefront_outlined,
-            // using withValues to avoid precision loss per flutter sdk guidelines
             color: const Color(0xFF347076).withValues(alpha: 0.5),
             size: (height > 0 && height < 50) ? 20 : 36,
           ),
@@ -68,7 +66,7 @@ class CustomNetworkImage extends StatelessWidget {
       );
     }
 
-    // decode at high pixel density so images remain crisp when viewed across larger profile cards and retina screens
+    // Decode at high density to stay sharp on retina screens
     return CachedNetworkImage(
       memCacheHeight: (height > 0 && height.isFinite)
           ? (height * 3).clamp(600, 1440).toInt()
@@ -120,7 +118,6 @@ class CustomNetworkImage extends StatelessWidget {
         child: Center(
           child: Icon(
             Icons.storefront_outlined,
-            // using withValues to avoid precision loss per flutter sdk guidelines
             color: const Color(0xFF347076).withValues(alpha: 0.5),
             size: (height > 0 && height < 50) ? 20 : 36,
           ),

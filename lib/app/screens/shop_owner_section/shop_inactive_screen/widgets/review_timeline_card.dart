@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-// review timeline card widget illustrating verification milestones and progress
 class ReviewTimelineCard extends StatelessWidget {
   const ReviewTimelineCard({super.key});
 
@@ -19,7 +18,6 @@ class ReviewTimelineCard extends StatelessWidget {
         color: const Color(0xffF9FBFB),
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          // light primary border framing the card as official account feedback
           color: AppColors.primaryColor.withValues(alpha: 0.15),
           width: 1.2,
         ),
@@ -27,7 +25,6 @@ class ReviewTimelineCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // section title introducing the timeline
           Row(
             children: [
               Icon(
@@ -46,7 +43,6 @@ class ReviewTimelineCard extends StatelessWidget {
           ),
           Gap(14.h),
 
-          // step 1: profile information successfully submitted
           _TimelineStep(
             isCompleted: true,
             isActive: false,
@@ -57,7 +53,6 @@ class ReviewTimelineCard extends StatelessWidget {
             showLine: true,
           ),
 
-          // step 2: currently reviewing profile and information
           _TimelineStep(
             isCompleted: false,
             isActive: true,
@@ -68,7 +63,6 @@ class ReviewTimelineCard extends StatelessWidget {
             showLine: true,
           ),
 
-          // step 3: notification and dashboard access upon activation
           _TimelineStep(
             isCompleted: false,
             isActive: false,
@@ -84,7 +78,6 @@ class ReviewTimelineCard extends StatelessWidget {
   }
 }
 
-// individual milestone item on the verification timeline
 class _TimelineStep extends StatelessWidget {
   final bool isCompleted;
   final bool isActive;
@@ -121,7 +114,6 @@ class _TimelineStep extends StatelessWidget {
                 width: 2,
                 height: 24.h,
                 margin: EdgeInsets.symmetric(vertical: 2.h),
-                // connecting track color indicating completed vs pending progression
                 color: isCompleted
                     ? Colors.green.withValues(alpha: 0.4)
                     : AppColors.bodyGrayLight.withValues(alpha: 0.5),

@@ -1,11 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lets a horizontal list react to a vertical mouse wheel (macOS / desktop),
-/// which Flutter does not do by default. Touch and trackpad dragging keep
-/// working as before.
-///
-/// Usage: `WheelHorizontalScroll(builder: (controller) => ListView(controller: controller, scrollDirection: Axis.horizontal, ...))`
+/// Lets a horizontal list scroll with a vertical mouse wheel (desktop).
 class WheelHorizontalScroll extends StatefulWidget {
   const WheelHorizontalScroll({super.key, required this.builder});
 
@@ -27,8 +23,7 @@ class _WheelHorizontalScrollState extends State<WheelHorizontalScroll> {
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent || !_controller.hasClients) return;
     final delta = event.scrollDelta;
-    // only translate mostly-vertical wheel movement; horizontal deltas are
-    // already handled by the scrollable itself
+    // Only vertical wheel movement; horizontal is handled by the scrollable
     if (delta.dy.abs() <= delta.dx.abs()) return;
     final position = _controller.position;
     final target = (position.pixels + delta.dy)

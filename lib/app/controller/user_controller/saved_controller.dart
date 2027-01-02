@@ -20,7 +20,6 @@ class SavedController extends GetxController {
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getSaved💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxList<BookmarkList> bookmarkList = <BookmarkList>[].obs;
 
   getSaved() async {
@@ -81,8 +80,6 @@ class SavedController extends GetxController {
     refresh();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡GetSingleShop💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   Rx<SingleShopData> singleShopData = SingleShopData().obs;
   RxList<BusinessHourList> shopBusinessHours = <BusinessHourList>[].obs;
 
@@ -97,8 +94,7 @@ class SavedController extends GetxController {
       setRxRequestStatus(Status.completed);
       refresh();
 
-      // the single-shop response now carries the full week (Monday first);
-      // the separate business-hour endpoint is only a fallback for older backends
+      // Response has the full week; the business-hour endpoint is an old-backend fallback
       final weekHours = singleShopData.value.businessHours ?? [];
       if (weekHours.isNotEmpty) {
         final items = weekHours
@@ -111,7 +107,6 @@ class SavedController extends GetxController {
         return;
       }
 
-      // fetch the full weekly opening hours schedule for this shop
       try {
         final hoursResponse =
             await ApiClient.getData(ApiUrl.getShopBusinessHour(shopId));

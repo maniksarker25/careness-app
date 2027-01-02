@@ -36,7 +36,6 @@ class _TermsScreenState extends State<TermsScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///========================Terms And Conditions=======================
       appBar: CustomAppBar(
         appBarContent: AppStrings.terms.tr,
         iconData: Icons.arrow_back,
@@ -45,7 +44,7 @@ class _TermsScreenState extends State<TermsScreen> {
         () {
           switch (infoController.rxTermsStatus.value) {
             case Status.loading:
-              return const CustomLoader(); // Show loading indicator
+              return const CustomLoader();
 
             case Status.internetError:
               return NoInternetScreen(onTap: () {
@@ -55,7 +54,7 @@ class _TermsScreenState extends State<TermsScreen> {
             case Status.error:
               return GeneralErrorScreen(
                 onTap: () {
-                  infoController.getTerms(); // Retry fetching data on error
+                  infoController.getTerms();
                 },
               );
 
@@ -63,7 +62,6 @@ class _TermsScreenState extends State<TermsScreen> {
               final String rawDesc =
                   infoController.termsData.value.descriptionForClientApp ?? "";
 
-              // show an empty not-found state instead of placeholder terms when backend returns null/empty data
               if (rawDesc.trim().isEmpty) {
                 return Center(
                   child: Padding(

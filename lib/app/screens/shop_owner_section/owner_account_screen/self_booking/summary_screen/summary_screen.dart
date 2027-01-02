@@ -26,14 +26,12 @@ class SummaryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Receive arguments from the previous screen
     final arguments = Get.arguments as Map<String, dynamic>;
 
     final String? staffId = arguments["staffId"];
     final String staffName = arguments["staffName"];
     final String? staffImage = arguments["staffImage"];
     final String? rating = arguments["rating"];
-    // only display rating badge if the staff member has received actual reviews (> 0)
     final double? parsedRating = rating != null
         ? double.tryParse(rating.trim().replaceAll(',', '.'))
         : null;
@@ -45,7 +43,6 @@ class SummaryScreen extends StatelessWidget {
 
     final locale = Get.locale?.toString() ?? 'de_DE';
 
-    // Parse the date to display it beautifully (e.g. Samstag, 20. Juni 2026)
     DateTime? parsedDate;
     try {
       if (date != null) {
@@ -79,7 +76,6 @@ class SummaryScreen extends StatelessWidget {
       formattedTime = "No Time Selected".tr;
     }
 
-    // Fetch selected services from OwnerServiceController
     final selectedServices = <Service>[];
     final OwnerServiceController ownerServiceController =
         Get.find<OwnerServiceController>();
@@ -106,7 +102,6 @@ class SummaryScreen extends StatelessWidget {
     return Scaffold(
         backgroundColor: const Color(0xFFF8F9FA),
 
-        /// ====================== Summary AppBar ====================
         appBar: CustomAppBar(
           appBarContent: AppStrings.summary.tr,
           iconData: Icons.arrow_back,
@@ -118,7 +113,6 @@ class SummaryScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /// Review & Confirm Section Heading
                   CustomText(
                     text: AppStrings.reviewAndConfirm.tr,
                     color: AppColors.black,
@@ -128,7 +122,6 @@ class SummaryScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
 
-                  /// Staff Details Card
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
@@ -217,7 +210,6 @@ class SummaryScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
 
-                  /// Date & Time Card
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
@@ -322,7 +314,6 @@ class SummaryScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
 
-                  // walk-in customer details card allows the shop owner to record customer identity and notes
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
@@ -374,7 +365,7 @@ class SummaryScreen extends StatelessWidget {
                           textEditingController:
                               selfBookingController.customerNameController,
                           hintText: "Customer Name (e.g. John Doe)".tr,
-                          // backend limit for walkInCustomerName
+                          // Backend limit for walkInCustomerName
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(100),
                           ],
@@ -390,7 +381,7 @@ class SummaryScreen extends StatelessWidget {
                               selfBookingController.customerPhoneController,
                           hintText: "Phone number".tr,
                           keyboardType: TextInputType.phone,
-                          // backend limit for walkInCustomerPhone
+                          // Backend limit for walkInCustomerPhone
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(30),
                           ],
@@ -430,7 +421,6 @@ class SummaryScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
 
-                  /// Selected Services Summary Card
                   if (selectedServices.isNotEmpty) ...[
                     Container(
                       width: double.infinity,
@@ -493,7 +483,6 @@ class SummaryScreen extends StatelessWidget {
                                   ),
                                   SizedBox(width: 16.w),
                                   CustomText(
-                                    // format individual service price using German/European currency conventions
                                     text: DateConverter.formatPrice(
                                       (service.price ?? 0).toDouble(),
                                     ),
@@ -533,7 +522,6 @@ class SummaryScreen extends StatelessWidget {
                                 ],
                               ),
                               CustomText(
-                                // format total booking sum adhering to European currency formatting
                                 text: DateConverter.formatPrice(totalPrice),
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -547,13 +535,11 @@ class SummaryScreen extends StatelessWidget {
                     SizedBox(height: 24.h),
                   ],
 
-                  /// =================== Confirm Button ===================
                   SizedBox(
                     width: double.infinity,
                     child: selfBookingController.isSelfBooking.value
                         ? const CustomLoader()
                         : CustomButton(
-                            // comply with § 312j(3) BGB requiring clear formulation of payment obligation
                             title: AppStrings.bookWithObligationToPay.tr,
                             isRadius: true,
                             onTap: () {
@@ -567,7 +553,7 @@ class SummaryScreen extends StatelessWidget {
                                 );
                                 return;
                               }
-                              // walk-in name and phone are mandatory, notes are optional
+                              // Walk-in name and phone are mandatory, notes optional
                               if (selfBookingController.customerNameController.text.trim().isEmpty ||
                                   selfBookingController.customerPhoneController.text.trim().isEmpty) {
                                 toastMessage(
@@ -577,7 +563,6 @@ class SummaryScreen extends StatelessWidget {
                                 );
                                 return;
                               }
-                              // submit self booking with complete customer attribution and summary context
                               selfBookingController.createSelfBooking(
                                 staffId,
                                 serviceIds,
@@ -604,7 +589,7 @@ class SummaryScreen extends StatelessWidget {
       );
   }
 
-  /// Field label with a red asterisk marking it as required
+  /// Field label with a red asterisk (required)
   Widget _plainLabel(String text) {
     return Text(
       text,

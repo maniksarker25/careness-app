@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 
-// custom snack bar presentation function
 void showCustomSnackBar(
   String? message, {
   bool isError = true,
@@ -28,13 +27,12 @@ void showCustomSnackBar(
       );
       return;
     } catch (_) {
-      // Fallback to fluttertoast when GetX overlay is unavailable
+      // Fallback when the GetX overlay is unavailable
       toastMessage(message: message);
       return;
     }
   }
 
-  // Retrieve any available active context safely without forcing non-null assertion
   final BuildContext? context =
       Get.context ?? Get.overlayContext ?? Get.key.currentContext;
 
@@ -65,7 +63,7 @@ void showCustomSnackBar(
     }
   }
 
-  // When no BuildContext or ScaffoldMessenger is attached in current lifecycle, fallback to fluttertoast
+  // No context attached: use fluttertoast
   toastMessage(message: message);
 }
 

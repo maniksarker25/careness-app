@@ -12,7 +12,20 @@
           "package_name": "com.mmemmo.careness"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "315729718202-sgc482dd8u9be9mbokvmj1dfmqfa33f1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mmemmo.careness",
+            "certificate_hash": "258e921dcd1ea9d47184bb9230d628436a6910a7"
+          }
+        },
+        {
+          "client_id": "315729718202-c8l4sliisqu4u4s902l2707ae8r9p2o5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDuATPfW52JEc9CFsO-lHZNNzQxCufr0nQ"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "315729718202-c8l4sliisqu4u4s902l2707ae8r9p2o5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "315729718202-b1ntrgtp8m5s6ib35ruv3316smctpsiv.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mmemmo.careness"
+              }
+            }
+          ]
         }
       }
     }

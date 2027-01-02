@@ -13,12 +13,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-// manages appointment creation and customer attribution for walk-in self-bookings
 class SelfBookingController extends GetxController {
   final dateController = TextEditingController();
   final startTimeController = TextEditingController();
 
-  // walk-in customer attribution controllers
   final customerNameController = TextEditingController();
   final customerPhoneController = TextEditingController();
   // optional: lets the salon send a cancellation e-mail later (Q7b)
@@ -38,7 +36,7 @@ class SelfBookingController extends GetxController {
     super.onClose();
   }
 
-  // submits self booking payload with customer attribution and displays immediate confirmation dialog
+  // Create a walk-in booking and show the confirmation
   Future<void> createSelfBooking(
     String staffId,
     Set<String> serviceIds,
@@ -71,7 +69,6 @@ class SelfBookingController extends GetxController {
     }
     final customerNotes = customerNotesController.text.trim();
 
-    // build payload with customer contact info so the appointment is attributed to the walk-in customer
     final Map<String, dynamic> body = {
       "shopId": shopId,
       "staffId": staffId,
@@ -82,7 +79,7 @@ class SelfBookingController extends GetxController {
           ? ""
           : startTimeController.text.trim(),
       "paymentType": paymentType.isNotEmpty ? paymentType : "pay-on-shop",
-      // fields the backend stores on the booking (max 100 / 30 characters)
+      // Backend limits: 100 / 30 characters
       if (customerName.isNotEmpty) "walkInCustomerName": customerName,
       if (customerPhone.isNotEmpty) "walkInCustomerPhone": customerPhone,
       if (customerEmail.isNotEmpty) "walkInCustomerEmail": customerEmail,
@@ -93,7 +90,6 @@ class SelfBookingController extends GetxController {
       final response =
           await ApiClient.postData(ApiUrl.createBooking, jsonEncode(body));
       if (response.statusCode == 200) {
-        // display statutory confirmation dialog so shop owner knows immediately the booking is created
         _showBookingConfirmedDialog(
           staffName: staffName ?? "",
           date: formattedDate ?? dateController.text.trim(),
@@ -104,7 +100,6 @@ class SelfBookingController extends GetxController {
               customerName.isNotEmpty ? customerName : "Walk-in Customer".tr,
         );
 
-        // clear input fields upon successful booking
         customerNameController.clear();
         customerPhoneController.clear();
         customerEmailController.clear();
@@ -119,7 +114,6 @@ class SelfBookingController extends GetxController {
     }
   }
 
-  // presents confirmation dialog summarizing appointment details before navigating to home dashboard
   void _showBookingConfirmedDialog({
     required String staffName,
     required String date,

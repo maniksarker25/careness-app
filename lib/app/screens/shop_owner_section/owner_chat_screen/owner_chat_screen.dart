@@ -31,7 +31,7 @@ class _OwnerChatScreenState extends State<OwnerChatScreen> {
   @override
   void initState() {
     super.initState();
-    // Refresh conversations list only if already populated from a prior session
+    // Refresh only if conversations were already loaded
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final SocketChatController controller = _getChatController();
       if (controller.chatListPageController.itemList != null) {
@@ -46,7 +46,6 @@ class _OwnerChatScreenState extends State<OwnerChatScreen> {
     super.dispose();
   }
 
-  /// screen build method
   @override
   Widget build(BuildContext context) {
     return GetBuilder<SocketChatController>(
@@ -57,13 +56,11 @@ class _OwnerChatScreenState extends State<OwnerChatScreen> {
           backgroundColor: AppColors.white,
           bottomNavigationBar: const OwnerNavBar(currentIndex: 1),
           appBar: CustomAppBar(
-            // match bottom navigation tab label ('Chat') for consistent screen naming
             appBarContent: AppStrings.chat.tr,
           ),
           body: RefreshIndicator(
             color: AppColors.primaryColor,
             onRefresh: () async {
-              // Pull-to-refresh re-fetches the latest page 1 from REST
               controller.chatListPageController.refresh();
             },
             child: PagedListView<int, ChatListModel>(

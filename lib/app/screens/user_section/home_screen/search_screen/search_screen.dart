@@ -72,7 +72,6 @@ class _SearchScreenState extends State<SearchScreen> {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
           child: Column(
             children: [
-              /// Search Input Field
               CustomTextField(
                 isHeight48: true,
                 isColor: false,
@@ -106,7 +105,6 @@ class _SearchScreenState extends State<SearchScreen> {
 
               SizedBox(height: 12.h),
 
-              /// Results or Empty State
               Expanded(
                 child: Obx(() {
                   if (homeController.searchStatus.value == Status.loading) {

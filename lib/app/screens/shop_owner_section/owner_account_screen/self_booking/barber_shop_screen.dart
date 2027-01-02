@@ -58,7 +58,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: CustomAppBar(
-        // display self-booking title in appbar so salon name in body card is not duplicated
         appBarContent: AppStrings.selfBooking.tr,
         iconData: Icons.arrow_back,
       ),
@@ -90,7 +89,7 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                 return;
               }
               var data = profileController.profileData.value.id;
-              // total duration: only start times where it all fits are offered
+              // Only start times where the total duration fits are offered
               int durationMinutes = 0;
               for (final category in ownerServiceController.myServiceList) {
                 for (final service in category.services ?? []) {
@@ -130,7 +129,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
           );
         }
 
-        // Status.completed
         return SingleChildScrollView(
           controller: _scrollController,
           child: Column(
@@ -144,7 +142,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Shop Details Card Panel
                     Container(
                       width: double.infinity,
                       margin: EdgeInsets.all(16.w),
@@ -243,7 +240,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                       ),
                     ),
 
-                    // Services list from OwnerServiceController
                     Obx(() {
                       switch (ownerServiceController.rxRequestStatus.value) {
                         case Status.loading:
@@ -329,7 +325,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Category Section Title
             Padding(
               padding: EdgeInsets.only(top: 16.h, bottom: 12.h),
               child: Row(
@@ -353,7 +348,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                 ],
               ),
             ),
-            // Services inside this category
             Column(
               children: List.generate(services.length, (serviceIndex) {
                 final service = services[serviceIndex];
@@ -470,7 +464,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
               );
             },
           ),
-          // Left Arrow Button
           if (images.length > 1)
             Obx(() {
               if (_currentImagePage.value == 0) return const SizedBox.shrink();
@@ -506,7 +499,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                 ),
               );
             }),
-          // Right Arrow Button
           if (images.length > 1)
             Obx(() {
               if (_currentImagePage.value == images.length - 1) {
@@ -544,7 +536,6 @@ class _BarberShopScreenState extends State<BarberShopScreen> {
                 ),
               );
             }),
-          // Page Indicators
           if (images.length > 1)
             Positioned(
               bottom: 24.h,

@@ -29,7 +29,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
   @override
   void initState() {
     super.initState();
-    // Refresh conversations list only if already populated from a prior session
+    // Refresh only if conversations were already loaded
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final SocketChatController controller = _getChatController();
       if (controller.chatListPageController.itemList != null) {
@@ -44,7 +44,6 @@ class _ChartsScreenState extends State<ChartsScreen> {
     super.dispose();
   }
 
-  /// screen build method
   @override
   Widget build(BuildContext context) {
     return GetBuilder<SocketChatController>(
@@ -53,14 +52,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
         return Scaffold(
           backgroundColor: AppColors.white,
           appBar: CustomAppBar(
-            // match account menu label ('Chat') for consistent screen naming
             appBarContent: AppStrings.chat.tr,
             iconData: Icons.arrow_back,
           ),
           body: RefreshIndicator(
             color: AppColors.primaryColor,
             onRefresh: () async {
-              // Pull-to-refresh re-fetches the latest page 1 from REST
               controller.chatListPageController.refresh();
             },
             child: Padding(

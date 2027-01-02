@@ -22,7 +22,6 @@ class StaffBlockedHour extends StatelessWidget {
     return Scaffold(
         backgroundColor: AppColors.white,
 
-        ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡blockedHours Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
         appBar: CustomAppBar(
           appBarContent: AppStrings.blockedHours.tr,
           iconData: Icons.arrow_back,
@@ -30,14 +29,14 @@ class StaffBlockedHour extends StatelessWidget {
         body: Obx(() {
           if (businessController.rxRequestStatus.value == Status.loading) {
             return const Center(
-                child: CustomLoader()); // Show loader during initial load
+                child: CustomLoader());
           }
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: RefreshIndicator(
               onRefresh: () async {
                 businessController.rxRequestStatus.value =
-                    Status.loading; // Show loader while refreshing
+                    Status.loading;
                 await businessController.initializeBusinessHours();
               },
               child: Obx(() {
@@ -93,7 +92,7 @@ class StaffBlockedHour extends StatelessWidget {
                     );
 
                   default:
-                    return const SizedBox(); // Fallback for unexpected status
+                    return const SizedBox();
                 }
               }),
             ),

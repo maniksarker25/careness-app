@@ -26,7 +26,6 @@ class AccountSettings extends StatelessWidget {
             children: [
               const SizedBox(height: 16),
 
-              ///============================Profile Settings Group===================
               _buildSectionHeader("Profile Settings"),
               const SizedBox(height: 8),
               _buildGroupedCard([
@@ -52,7 +51,6 @@ class AccountSettings extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              ///============================Security & Notifications Group===================
               _buildSectionHeader("Security & Notifications"),
               const SizedBox(height: 8),
               _buildGroupedCard([
@@ -87,7 +85,6 @@ class AccountSettings extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              ///============================Feedback & Legal Group===================
               _buildSectionHeader("Feedback & Legal"),
               const SizedBox(height: 8),
               _buildGroupedCard([
@@ -118,7 +115,7 @@ class AccountSettings extends StatelessWidget {
                     Get.toNamed(AppRoute.privacyScreen);
                   },
                 ),
-                // imprint (Impressum) required by § 5 DDG
+                // Imprint (Impressum) required by § 5 DDG
                 _buildAccountRow(
                   text: "Imprint".tr,
                   icon: const Icon(
@@ -133,7 +130,6 @@ class AccountSettings extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              ///============================Preferences Group===================
               _buildSectionHeader("Preferences"),
               const SizedBox(height: 8),
               _buildGroupedCard([
@@ -223,7 +219,6 @@ class AccountSettings extends StatelessWidget {
             icon,
             const SizedBox(width: 16),
             Expanded(
-              // maxLines: 2 with ellipsis and dedicated trailing padding prevents text collision with chevron
               child: CustomText(
                 textAlign: TextAlign.start,
                 text: text,
@@ -235,7 +230,6 @@ class AccountSettings extends StatelessWidget {
               ),
             ),
             if (showArrow) ...[
-              // 12px horizontal buffer ensures menu text never collides with chevron
               const SizedBox(width: 12),
               Assets.icons.arrowRight.svg(
                 colorFilter: ColorFilter.mode(

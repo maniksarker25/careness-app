@@ -24,7 +24,7 @@ class SlideBlurTransition extends CustomTransition {
         ),
         SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(-1.0, 0.0), // ✅ Slide from left
+            begin: const Offset(-1.0, 0.0),
             end: Offset.zero,
           ).animate(animation),
           child: FadeTransition(

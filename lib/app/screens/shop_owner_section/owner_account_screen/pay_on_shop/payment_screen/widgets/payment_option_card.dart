@@ -4,7 +4,6 @@ import 'package:carenes/app/utils/custom_assets/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-// payment option selection card
 class PaymentOptionCard extends StatelessWidget {
   final VoidCallback onTap;
   final Widget icon;
@@ -17,7 +16,6 @@ class PaymentOptionCard extends StatelessWidget {
     required this.text,
   });
 
-  // build payment option widget
   @override
   Widget build(BuildContext context) {
     return GestureDetector(

@@ -15,7 +15,6 @@ import 'package:get/get.dart';
 class BookingController extends GetxController {
   var isUpcoming = true.obs;
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡GetUpcoming💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final rxRequestStatus = Status.loading.obs;
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
@@ -45,7 +44,7 @@ class BookingController extends GetxController {
       final now = DateTime.now();
 
       for (var b in allResults) {
-        // an appointment stays "upcoming" until it has ended (start + duration)
+        // Upcoming until it has ended (start + duration)
         bool isPast = false;
         final end = _appointmentEnd(b);
         if (end != null && !end.isAfter(now)) {
@@ -85,8 +84,6 @@ class BookingController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getPreviousBooking💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   Rx<PreviousBookingData> previousBookingData = PreviousBookingData().obs;
 
   void _mergePastBookings() {
@@ -120,8 +117,7 @@ class BookingController extends GetxController {
 
     if (response.statusCode == 200) {
       final completed = PreviousBookingData.fromJson(response.body["data"]);
-      // Q7a: cancelled bookings (12 months) sit in the same history list;
-      // an older backend without the filter simply returns none
+      // Q7a: cancelled bookings (12 months) are merged into history
       final cancelledResponse = responses[1];
       final cancelled = cancelledResponse.statusCode == 200
           ? (PreviousBookingData.fromJson(cancelledResponse.body["data"])
@@ -150,7 +146,6 @@ class BookingController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡cancelBooking💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isCancelBooking = false.obs;
 
   cancelBooking({required String id}) async {
@@ -175,7 +170,6 @@ class BookingController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡BookingComplete💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isCompleteBooking = false.obs;
 
   completeBooking({required String bookingId}) async {
@@ -197,7 +191,6 @@ class BookingController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡CreateRating💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final shopRatingDescriptionController = TextEditingController();
 
   RxBool isRatingLoading = false.obs;
@@ -233,8 +226,6 @@ class BookingController extends GetxController {
       isRatingLoading.value = false;
     }
   }
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡GetSingleBooking💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   Rx<SingleBookingData> singleBookingData = SingleBookingData().obs;
 

@@ -57,7 +57,6 @@ class CustomService extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // Custom checkbox/circle selection indicator
               SizedBox(
                 width: 44,
                 height: 44,
@@ -85,7 +84,6 @@ class CustomService extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 8.w),
-              // Service Info
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,7 +118,6 @@ class CustomService extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 16.w),
-              // price formatted following German convention (e.g., '25,00 €')
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.center,

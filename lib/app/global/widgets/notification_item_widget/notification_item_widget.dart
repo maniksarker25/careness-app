@@ -48,16 +48,13 @@ class NotificationItemWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// Icon
           item.icon,
           const SizedBox(width: 16),
 
-          /// Notification Content
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// Title
                 CustomText(
                   textAlign: TextAlign.start,
                   maxLines: 3,
@@ -68,7 +65,6 @@ class NotificationItemWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
 
-                /// Subtitle
                 if (item.subtitle != null)
                   CustomText(
                     textAlign: TextAlign.start,
@@ -79,16 +75,14 @@ class NotificationItemWidget extends StatelessWidget {
                     color: AppColors.bodyGrayMedium,
                   ),
 
-                /// Actions (if any)
                 if (item.actions != null && item.actions!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Wrap(
-                      spacing: 8, // Adds spacing between buttons
+                      spacing: 8,
                       children: item.actions!.map((action) {
                         return ElevatedButton(
                           onPressed: () {
-                            // Handle action
                           },
                           style: ElevatedButton.styleFrom(
                             foregroundColor: Colors.white,
@@ -110,7 +104,6 @@ class NotificationItemWidget extends StatelessWidget {
             ),
           ),
 
-          /// Time
           const SizedBox(width: 8),
           CustomText(
             textAlign: TextAlign.start,

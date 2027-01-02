@@ -21,7 +21,6 @@ class BlockedHours extends StatelessWidget {
     return Scaffold(
             backgroundColor: AppColors.white,
 
-            ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡blockedHours Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
             appBar: CustomAppBar(
               appBarContent: AppStrings.blockedHours.tr,
               iconData: Icons.arrow_back,
@@ -29,7 +28,7 @@ class BlockedHours extends StatelessWidget {
             body: Obx(() {
               if (businessController.rxRequestStatus.value == Status.loading) {
                 return const Center(
-                    child: CustomLoader()); // Show loader during initial load
+                    child: CustomLoader());
               }
               return Padding(
                 padding:
@@ -37,7 +36,7 @@ class BlockedHours extends StatelessWidget {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     businessController.rxRequestStatus.value =
-                        Status.loading; // Show loader while refreshing
+                        Status.loading;
                     await businessController.initializeBusinessHours();
                   },
                   child: Obx(() {
@@ -68,12 +67,6 @@ class BlockedHours extends StatelessWidget {
                             ),
                           ),
                         );
-                      // return GeneralErrorScreen(
-                      //   onTap: () {
-                      //     businessController.initializeBusinessHours();
-                      //
-                      //   },
-                      // );
 
                       case Status.completed:
                         return ListView.builder(
@@ -113,7 +106,7 @@ class BlockedHours extends StatelessWidget {
                         );
 
                       default:
-                        return const SizedBox(); // Fallback for unexpected status
+                        return const SizedBox();
                     }
                   }),
                 ),

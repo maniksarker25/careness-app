@@ -68,7 +68,6 @@ class CategorySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Category Name & Actions Row
         Row(
           children: [
             CustomText(
@@ -121,7 +120,6 @@ class CategorySection extends StatelessWidget {
           ],
         ),
 
-        // Services List
         if (category.services != null)
           ...category.services!.map(
             (service) => Padding(

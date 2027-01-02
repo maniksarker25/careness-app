@@ -28,7 +28,6 @@ class NearYouScreen extends StatefulWidget {
 }
 
 class _NearYouScreenState extends State<NearYouScreen> {
-  // controllers used for state, profile, and categories management
   final GenarlController controller = Get.find<GenarlController>();
   final HomeController homeController = Get.find<HomeController>();
   final SavedController savedController = Get.find<SavedController>();
@@ -40,16 +39,13 @@ class _NearYouScreenState extends State<NearYouScreen> {
   late final bool topRated;
   bool _isInitialLoading = true;
 
-  // initialize state and schedule api requests after the initial build pass
   @override
   void initState() {
     super.initState();
-    // Resolve argument cleanly whether passed as string or map
     topRated = Get.arguments == 'topRated' ||
         (Get.arguments is Map && Get.arguments['topRated'] == true);
 
-    // Defer observable mutations until after the initial build pass
-    // to prevent markNeedsBuild() from being called on Obx widgets during GetMaterialApp's build cycle
+    // Defer observable updates: avoids markNeedsBuild() during the first build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
@@ -57,15 +53,13 @@ class _NearYouScreenState extends State<NearYouScreen> {
         });
       }
 
-      // Reset selected category to 'All' so filtered results don't carry over from previous visits
+      // Reset the category filter from previous visits
       homeController.selectedTab.value = "All";
 
-      // Ensure shop categories are loaded for category filter pills
       if (ownerCompleteProfileController.myShopCategoryList.isEmpty) {
         ownerCompleteProfileController.getMyShopCategory();
       }
 
-      // Trigger API fetch for the active view type immediately after the frame finishes building
       if (topRated) {
         homeController.getTopRateShop();
       } else {
@@ -74,7 +68,6 @@ class _NearYouScreenState extends State<NearYouScreen> {
     });
   }
 
-  // build main near you / top rated screen view
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,7 +97,6 @@ class _NearYouScreenState extends State<NearYouScreen> {
                       if (ownerCompleteProfileController
                           .myShopCategoryList.isNotEmpty)
 
-                        // categories
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
@@ -114,7 +106,6 @@ class _NearYouScreenState extends State<NearYouScreen> {
                                   homeController.selectedTab.value = "All";
                                   homeController.nearbyShopList.clear();
                                   homeController.topRateShopList.clear();
-                                  // Fetch only the relevant screen's dataset
                                   if (topRated) {
                                     homeController.getTopRateShop();
                                   } else {
@@ -201,7 +192,6 @@ class _NearYouScreenState extends State<NearYouScreen> {
                       ? homeController.rxRequestStatusForTop.value
                       : homeController.rxRequestStatus.value;
 
-                  // Display loader if initially loading or if request is in flight
                   if (_isInitialLoading ||
                       homeController.isLoading.isTrue ||
                       requestStatus == Status.loading) {
@@ -245,7 +235,7 @@ class _NearYouScreenState extends State<NearYouScreen> {
                       ? homeController.topRateShopList
                       : homeController.nearbyShopList;
 
-                  // Filter out duplicate shops by id to guarantee only unique shops from API are rendered
+                  // De-duplicate shops by id
                   final Set<String> seenShopIds = <String>{};
                   final List<NearbyShopUpdate> shopList =
                       rawShopList.where((item) {

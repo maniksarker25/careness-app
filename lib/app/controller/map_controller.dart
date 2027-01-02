@@ -11,7 +11,6 @@ class MapController extends GetxController {
   GoogleMapController? mapController;
   var currentMarkerLocation = Rxn<Marker>();
 
-  // Get permission from user device
   Future<Position> determinePosition() async {
     if (!await Permission.location.isGranted) {
       PermissionStatus status = await Permission.location.request();
@@ -35,7 +34,6 @@ class MapController extends GetxController {
       Position position = await determinePosition();
       currentPosition.value = LatLng(position.latitude, position.longitude);
 
-      // Fetching the address
       List<Placemark> placemarks = await placemarkFromCoordinates(
         currentPosition.value.latitude,
         currentPosition.value.longitude,
@@ -55,7 +53,7 @@ class MapController extends GetxController {
         infoWindow: InfoWindow(
           title: address,
           snippet:
-              'Your Current Location', // Displaying the address as the snippet
+              'Your Current Location',
         ),
       );
 

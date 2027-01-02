@@ -27,18 +27,15 @@ class _ChatBubbleMessageState extends State<ChatBubbleMessage> {
             itemCount: controller.inboxChat.length,
             itemBuilder: (context, index) {
               if (index < controller.inboxChat.length) {
-                // Get sender info
                 String sender = controller.inboxChat[index]["sender"];
                 String message = controller.inboxChat[index]["message"];
                 String messageType = controller.inboxChat[index]["messageType"];
 
-                // You can replace this with dynamic logic for user images
                 String imageUrl = sender == "0"
-                    ? AppConstants.profileImage // Image for sender 0
-                    : AppConstants.profileImage; // Image for sender 1
+                    ? AppConstants.profileImage
+                    : AppConstants.profileImage;
 
                 return Column(
-                  //=======================Align the text based on user=================
                   crossAxisAlignment: sender == "0"
                       ? CrossAxisAlignment.end
                       : CrossAxisAlignment.start,
@@ -52,7 +49,6 @@ class _ChatBubbleMessageState extends State<ChatBubbleMessage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (sender == "1") ...[
-                            // Sender's profile image on the left
                             CircleAvatar(
                               radius: 20,
                               backgroundImage: NetworkImage(imageUrl),
@@ -103,7 +99,6 @@ class _ChatBubbleMessageState extends State<ChatBubbleMessage> {
                             ),
                           if (sender == "0") ...[
                             const SizedBox(width: 8),
-                            // Sender's profile image on the right
                             CircleAvatar(
                               radius: 20,
                               backgroundImage: NetworkImage(imageUrl),

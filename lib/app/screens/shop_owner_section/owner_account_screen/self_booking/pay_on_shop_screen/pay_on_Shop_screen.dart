@@ -37,8 +37,6 @@ class PayOnShopScreen extends StatelessWidget {
                   children: [
                     SizedBox(height: 20.h),
   
-                    /// =================== Pay on shop Button ===================
-  
                     bookingController.isSelfBooking.value
                         ? const CustomLoader()
                         : _buildPaymentOption(
@@ -47,7 +45,7 @@ class PayOnShopScreen extends StatelessWidget {
                                   staffId, serviceId, shopId, 'pay-on-shop');
                             },
                             icon: Assets.icons.payOnShop.svg(height: 20.h),
-                            // comply with § 312j(3) BGB requiring clear formulation of payment obligation
+                            // § 312j(3) BGB: button must state the payment obligation
                             text: AppStrings.bookWithObligationToPay.tr,
                           ),
                   ],

@@ -16,8 +16,7 @@ class ChatListItemCard extends StatelessWidget {
     required this.conversation,
   });
 
-  /// build absolute image url
-  // Defensively prepends the backend base origin if the stored avatar is a relative upload path
+  /// Absolute image URL; relative upload paths get the backend origin
   static String resolveImageUrl(String? raw) {
     if (raw == null || raw.trim().isEmpty) return AppConstants.profileImage;
     final String clean = raw.trim().replaceAll(r'\', '/');
@@ -28,7 +27,7 @@ class ChatListItemCard extends StatelessWidget {
     return '${ApiUrl.networkUrl}$relative';
   }
 
-  /// build preview subtitle from message content or attachment types
+  /// Preview subtitle from message text or attachment type
   String _buildPreviewSubtitle(bool isTyping) {
     if (isTyping) return "typing...";
 
@@ -50,13 +49,11 @@ class ChatListItemCard extends StatelessWidget {
     return "";
   }
 
-  // build widget tree for customer chat list item
   @override
   Widget build(BuildContext context) {
     return GetBuilder<SocketChatController>(
       builder: (controller) {
-        // Counterpart profile ID used for socket events and 1-to-1 routing
-        // Verify that the ID does not match the active user/shop to prevent "you can't message yourself"
+        // Counterpart profile ID; must not be our own (no self-messaging)
         String opponentProfileId = conversation.userData?.id ?? "";
         if (opponentProfileId.isEmpty ||
             controller.checkIsMe(opponentProfileId)) {
@@ -109,7 +106,6 @@ class ChatListItemCard extends StatelessWidget {
           isOnline: isOnline,
           isTyping: isTyping,
           onMessageTap: () async {
-            // Open conversation and mark seen
             controller.openConversation(
               conversationId: conversation.id,
               receiverProfileId: opponentProfileId,
@@ -127,7 +123,6 @@ class ChatListItemCard extends StatelessWidget {
               },
             );
 
-            // Leaving messaging screen tears down active conversation ID
             controller.leaveMessagingScreen();
           },
         );

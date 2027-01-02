@@ -91,7 +91,7 @@ class SingleShopData {
         shopName: json["shopName"],
         ownerFirstName: json["firstName"],
         ownerLastName: json["lastName"],
-        // Extract address from root or embedded location object to prevent missing address in salon view
+        // Address may be on the root or the embedded location
         address: json["address"] ??
             json["shopAddress"] ??
             (json["location"] is Map ? json["location"]["address"] : null),

@@ -66,7 +66,6 @@ class _WebViewScreenState extends State<PaypalAdminWeb> {
               }
             });
 
-            // Force reload WebView
             _controller.loadRequest(Uri.parse(widget.url));
 
             return NavigationDecision.prevent;

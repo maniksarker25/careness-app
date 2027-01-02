@@ -11,7 +11,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
-// otp verification screen
 class OtpScreen extends StatelessWidget {
   OtpScreen({super.key});
 
@@ -22,7 +21,6 @@ class OtpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // PopScope ensures any active countdown timers are stopped when leaving the screen
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) {
@@ -32,7 +30,6 @@ class OtpScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.white,
 
-        ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡VerifyCode Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
         appBar: CustomAppBar(
           appBarContent: AppStrings.veryFyCode.tr,
           iconData: Icons.arrow_back,
@@ -50,7 +47,6 @@ class OtpScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Header💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       textAlign: TextAlign.start,
                       top: 15,
@@ -66,7 +62,6 @@ class OtpScreen extends StatelessWidget {
                       height: 60.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Pin Code Field💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     PinCodeTextField(
                       textStyle:
                           const TextStyle(color: AppColors.black, fontSize: 24),
@@ -84,9 +79,9 @@ class OtpScreen extends StatelessWidget {
                       },
                       validator: (value) {
                         if (value!.length == 4) {
-                          return null; // Input is valid
+                          return null;
                         } else {
-                          return "Please enter a 4-digit OTP code"; // Input is invalid
+                          return "Please enter a 4-digit OTP code";
                         }
                       },
                       autoFocus: true,
@@ -107,7 +102,6 @@ class OtpScreen extends StatelessWidget {
                       height: 24.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Resend Code Section💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     ResendOtpSection(
                       email: email,
                     ),
@@ -115,7 +109,6 @@ class OtpScreen extends StatelessWidget {
                       height: 50.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Verify Code Button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     authController.isSignUpClientOtp.value ||
                             authController.isForgetOtpLoading.value
                         ? const CustomLoader()

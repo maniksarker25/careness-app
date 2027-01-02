@@ -73,7 +73,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡editShopProfile appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent: AppStrings.editShopProfile.tr,
         iconData: Icons.arrow_back,
@@ -92,7 +91,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Shop Pictures (max 4)
                 CustomText(
                   text: 'Shop Pictures (max 4)'.tr,
                   fontWeight: FontWeight.w500,
@@ -101,7 +99,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                   bottom: 10,
                 ),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Multi Image💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -113,7 +110,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                   itemCount: itemCount,
                   itemBuilder: (context, index) {
                     if (index < existingCount) {
-                      // Display existing server image with remove & replace options
                       final String imagePath = existingImages[index];
                       final String fullImageUrl = imagePath.startsWith('http')
                           ? imagePath
@@ -134,7 +130,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                               ),
                             ),
                           ),
-                          // Edit overlay badge at bottom-left
                           Positioned(
                             bottom: 4,
                             left: 4,
@@ -155,7 +150,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                               ),
                             ),
                           ),
-                          // Remove button at top-right
                           Positioned(
                             top: 0,
                             right: 0,
@@ -181,7 +175,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                         ],
                       );
                     } else if (index < totalImages) {
-                      // Display newly added local file with remove & replace options
                       final int localIndex = index - existingCount;
                       return Stack(
                         children: [
@@ -198,7 +191,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                               ),
                             ),
                           ),
-                          // Edit overlay badge at bottom-left
                           Positioned(
                             bottom: 4,
                             left: 4,
@@ -219,7 +211,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                               ),
                             ),
                           ),
-                          // Remove button at top-right
                           Positioned(
                             top: 0,
                             right: 0,
@@ -245,7 +236,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                         ],
                       );
                     } else {
-                      // Add Image Button
                       return GestureDetector(
                         onTap: profileController.selectMultipleImages,
                         child: Container(
@@ -268,7 +258,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
 
                 const SizedBox(height: 15),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Shop Name💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 CustomFromCard(
                   hinText: AppStrings.enterYourShopName.tr,
                   title: AppStrings.shopName.tr,
@@ -279,7 +268,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                 ),
                 Gap(16.h),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Address💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 CustomText(
                   color: AppColors.secondaryDark,
                   text: AppStrings.address.tr,
@@ -360,7 +348,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
 
                 Gap(16.h),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡shopCategory💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 CustomText(
                   text: AppStrings.shopCategory.tr,
                   fontWeight: FontWeight.w500,
@@ -446,7 +433,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                 }),
                 Gap(16.h),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡businessHours button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 CustomText(
                   text: AppStrings.businessHours.tr,
                   fontWeight: FontWeight.w500,
@@ -464,7 +450,6 @@ class _EditShopProfileState extends State<EditShopProfile> {
                 ),
                 Gap(50.h),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Save button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                 profileController.isShopEdit.value
                     ? const CustomLoader()
                     : CustomButton(

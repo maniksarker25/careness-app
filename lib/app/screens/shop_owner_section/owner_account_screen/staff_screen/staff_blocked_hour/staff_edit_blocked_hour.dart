@@ -64,7 +64,6 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            /// Summary of Blocked Hours
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -105,7 +104,6 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
             ),
             const SizedBox(height: 10),
 
-            /// List of Blocked Hours and New Slots
             Expanded(
               child: ListView(
                 children: [
@@ -122,15 +120,12 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
                     Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: List.generate(
-                          // Use the smaller value between blockedHourLength and businessHourList.length
                           (int.tryParse(blockedHourLength) ?? 0).clamp(
                               0, businessController.businessHourList.length),
                           (index) {
-                            // Access the current business hour safely
                             var currentBusinessHour =
                                 businessController.businessHourList[index];
 
-                            // Set up TextEditingController for Start Time and End Time
                             TextEditingController startTimeController =
                                 TextEditingController(
                               text: currentBusinessHour.blockHours != null &&
@@ -151,7 +146,6 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
                                   : "No end time",
                             );
 
-                            // Return UI for the current row
                             return Padding(
                               padding:
                                   const EdgeInsets.symmetric(vertical: 8.0),
@@ -212,7 +206,6 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
                           },
                         )),
 
-                  /// New Blocked Slots
                   ..._blockedSlots.map(
                     (slot) {
                       return Padding(
@@ -292,7 +285,6 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
 
                   const SizedBox(height: 10),
 
-                  /// Add Blocked Slot Button
                   GestureDetector(
                     onTap: addAnotherBlock,
                     child: Container(
@@ -319,7 +311,6 @@ class _BlockedEditState extends State<StaffEditBlockedHour> {
                   ),
                   const SizedBox(height: 15),
 
-                  /// Submit Button
                   Obx(
                     () => businessController.isAddBlocked.value
                         ? const CustomLoader()

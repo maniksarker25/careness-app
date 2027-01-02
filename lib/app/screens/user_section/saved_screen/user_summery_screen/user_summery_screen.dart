@@ -25,19 +25,15 @@ class UserSummeryScreen extends StatelessWidget {
 
   final UserShopBookingController userShopBookingController =
       Get.find<UserShopBookingController>();
-  // tracks whether the user accepted the terms and conditions on this summary screen
   final RxBool isTermsAgreed = false.obs;
-  // highlights the consent box after a tap on the disabled booking button
   final RxBool showTermsError = false.obs;
   final GlobalKey _termsKey = GlobalKey();
-  // chosen payment method: 'online' or 'shop'; null until the customer picks one
+  // 'online' or 'shop'; null until the customer picks one
   final RxnString selectedPayment = RxnString();
-  // highlights the payment card after a tap on the button without a selection
   final RxBool showPaymentError = false.obs;
   final GlobalKey _paymentKey = GlobalKey();
 
-  // version of the terms the customer accepted: the date the terms document
-  // was last updated, when the app has already loaded it
+  // Last update date of the accepted terms, if already loaded
   String? _termsVersion() {
     try {
       if (Get.isRegistered<InfoController>()) {
@@ -66,7 +62,6 @@ class UserSummeryScreen extends StatelessWidget {
 
     final locale = Get.locale?.toString() ?? 'de_DE';
 
-    // Parse the date to display it beautifully (e.g. Samstag, 20. Juni 2026)
     DateTime? parsedDate;
     try {
       if (date != null) {
@@ -74,8 +69,7 @@ class UserSummeryScreen extends StatelessWidget {
       }
     } catch (_) {}
 
-    // online payment needs at least 2 hours notice (checked
-    // server-side as well); pay at the salon stays possible
+    // Online payment needs 2h notice (also server-side); pay at salon stays possible
     bool onlineTooSoon = false;
     try {
       if (parsedDate != null && time != null) {
@@ -115,7 +109,6 @@ class UserSummeryScreen extends StatelessWidget {
       formattedTime = "No Time Selected".tr;
     }
 
-    // Fetch the selected services' details
     final selectedServices = <Service>[];
     final SavedController savedController = Get.find<SavedController>();
     final categories = savedController.singleShopData.value.categories;
@@ -150,13 +143,11 @@ class UserSummeryScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
 
-      /// ====================== Summary AppBar ====================
       appBar: CustomAppBar(
         appBarContent: AppStrings.summary.tr,
         iconData: Icons.arrow_back,
       ),
       body: Obx(() {
-        // the payment-method card flags a missing selection after a tap on the button
         final bool paymentMissing =
             showPaymentError.value && selectedPayment.value == null;
         final bool isSubmitting = userShopBookingController.isSelfBooking.value ||
@@ -190,7 +181,6 @@ class UserSummeryScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// Review & Confirm Section Heading
                 CustomText(
                   text: AppStrings.reviewAndConfirm.tr,
                   color: AppColors.black,
@@ -256,7 +246,6 @@ class UserSummeryScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
 
-                /// Staff Details Card
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.all(16.w),
@@ -344,7 +333,6 @@ class UserSummeryScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
 
-                /// Date & Time Card
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.all(16.w),
@@ -451,7 +439,6 @@ class UserSummeryScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
 
-                /// Selected Services Summary Card
                 if (selectedServices.isNotEmpty) ...[
                   Container(
                     width: double.infinity,
@@ -595,7 +582,6 @@ class UserSummeryScreen extends StatelessWidget {
                   SizedBox(height: 16.h),
                 ],
 
-                    // payment method selection (radio options)
                     Container(
                       key: _paymentKey,
                       width: double.infinity,
@@ -643,7 +629,7 @@ class UserSummeryScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16.h),
 
-                    // cancellation rule of this booking (CR-03)
+                    // Cancellation rule of this booking (CR-03)
                     _notice(
                       heading: "Cancellation and changes".tr,
                       text: selectedPayment.value == 'shop'
@@ -660,8 +646,7 @@ class UserSummeryScreen extends StatelessWidget {
               ),
             ),
 
-            // sticky order panel: summary, consent and the order button stay
-            // together on screen (§ 312j BGB)
+            // Sticky order panel keeps summary, consent and button together (§ 312j BGB)
             Container(
               width: double.infinity,
               padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
@@ -762,7 +747,6 @@ class UserSummeryScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 8.h),
 
-                    // terms and conditions consent linking to the full terms screen
                     Container(
                       key: _termsKey,
                       width: double.infinity,
@@ -800,7 +784,6 @@ class UserSummeryScreen extends StatelessWidget {
                             },
                           ),
                           SizedBox(width: 4.w),
-                          // "I have read and accept the [terms] and the [privacy policy]."
                           Expanded(
                             child: Text.rich(
                               TextSpan(
@@ -848,7 +831,7 @@ class UserSummeryScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 10.h),
 
-                    // statutory booking action button required by § 312j(3) and (4) BGB
+                    // Button wording required by § 312j(3) and (4) BGB
                     SizedBox(
                       width: double.infinity,
                       child: isSubmitting
@@ -860,7 +843,6 @@ class UserSummeryScreen extends StatelessWidget {
                                   ? AppColors.primaryColor
                                   : Colors.grey.shade400,
                               onTap: () {
-                                // Validation
                                 if (staffId == null ||
                                     date == null ||
                                     time == null) {
@@ -871,7 +853,6 @@ class UserSummeryScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // block booking until a payment method is chosen
                                 if (selectedPayment.value == null) {
                                   showPaymentError.value = true;
                                   final ctx = _paymentKey.currentContext;
@@ -887,7 +868,7 @@ class UserSummeryScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // block booking until the terms are accepted (§ 305 BGB)
+                                // Terms must be accepted (§ 305 BGB)
                                 if (!isTermsAgreed.value) {
                                   showTermsError.value = true;
                                   toastMessage(
@@ -898,13 +879,11 @@ class UserSummeryScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // record the acceptance; it is sent with the booking request
                                 userShopBookingController
                                     .hasAcceptedTerms.value = true;
                                 userShopBookingController
                                     .acceptedTermsVersion = _termsVersion();
 
-                                // Set booking preview data for confirmation dialog
                                 userShopBookingController
                                         .selectedShopName.value =
                                     savedController
@@ -989,7 +968,6 @@ class UserSummeryScreen extends StatelessWidget {
         ),
       );
 
-  // single radio row of the payment-method selection
   Widget _paymentOption({
     required String value,
     required String title,

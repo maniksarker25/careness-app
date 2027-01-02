@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-// review status header widget displaying animated approval badge and completion headline
 class ReviewStatusHeader extends StatelessWidget {
   const ReviewStatusHeader({super.key});
 
@@ -14,7 +13,6 @@ class ReviewStatusHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // dual-ring layered badge visually conveying profile completion and verification
         Container(
           width: 96.w,
           height: 96.h,
@@ -46,7 +44,6 @@ class ReviewStatusHeader extends StatelessWidget {
         ),
         Gap(22.h),
 
-        // main status heading confirming profile submission
         CustomText(
           text: AppStrings.yourAccountIsCompleted.tr,
           fontSize: 22,
@@ -56,7 +53,6 @@ class ReviewStatusHeader extends StatelessWidget {
         ),
         Gap(10.h),
 
-        // explanatory message reassuring owner about the review process and upcoming update
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           child: CustomText(

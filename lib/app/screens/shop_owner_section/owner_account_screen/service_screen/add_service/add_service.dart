@@ -52,14 +52,12 @@ class _AddServiceState extends State<AddService> {
     if (isEdit && serviceName != null) {
       ownerServiceController.serviceNameController.text = serviceName!;
       ownerServiceController.durationController.text = duration.toString();
-      // Format price for the field (e.g. 25 → "25,00")
       if (price != null) {
         ownerServiceController.priceController.text =
             price.toString().replaceAll('.', ',');
       }
       ownerServiceController.serviceController.text = available.toString();
 
-      // Pre-fill the category details
       if (existingCategoryId != null) {
         selectedCategoryId = existingCategoryId;
         ownerServiceController.shopCategoryController.text =
@@ -90,7 +88,7 @@ class _AddServiceState extends State<AddService> {
 
   @override
   void dispose() {
-    // Clear controller fields when leaving to prevent leftover values next time
+    // Clear fields so values do not carry over
     ownerServiceController.serviceClear();
     super.dispose();
   }
@@ -115,10 +113,8 @@ class _AddServiceState extends State<AddService> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // form fields start with comfortable spacing below the appbar without redundant title heading
                   const Gap(16),
 
-                  /// Service Name
                   CustomFromCard(
                     hinText: AppStrings.enterName.tr,
                     title: AppStrings.serviceName.tr,
@@ -132,7 +128,6 @@ class _AddServiceState extends State<AddService> {
                   ),
                   const Gap(16),
 
-                  /// Service Category Dropdown
                   CustomText(
                     text: AppStrings.serviceCategory.tr,
                     fontWeight: FontWeight.w500,
@@ -246,7 +241,6 @@ class _AddServiceState extends State<AddService> {
 
                   const Gap(16),
 
-                  /// Service Available For Dropdown
                   CustomText(
                     text: AppStrings.serviceAvailableFor.tr,
                     fontWeight: FontWeight.w500,
@@ -308,7 +302,6 @@ class _AddServiceState extends State<AddService> {
                   ),
                   const Gap(24),
 
-                  /// Pricing & Duration Header
                   CustomText(
                     text: AppStrings.priceingAndDuration.tr,
                     fontSize: 20,
@@ -320,8 +313,6 @@ class _AddServiceState extends State<AddService> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      /// Duration Field
-                      // flex: 6 gives adequate width to display the duration placeholder and Min. suffix without truncation
                       Expanded(
                         flex: 6,
                         child: Column(
@@ -405,7 +396,6 @@ class _AddServiceState extends State<AddService> {
                       ),
                       const Gap(12),
 
-                      /// Price Field
                       Expanded(
                         flex: 5,
                         child: Column(
@@ -499,7 +489,6 @@ class _AddServiceState extends State<AddService> {
                   ),
                   const Gap(32),
 
-                  /// Save / Edit Buttons
                   isEdit
                       ? ownerServiceController.isServiceUpdateLoading.value
                           ? const Center(child: CustomLoader())

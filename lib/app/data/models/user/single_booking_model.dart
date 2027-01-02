@@ -39,7 +39,7 @@ class SingleBookingData {
   String? id;
   CustomerId? customerId;
   ShopId? shopId;
-  StaffId? staffId; // Changed to StaffId model
+  StaffId? staffId;
   List<Service>? services;
   DateTime? startTime;
   DateTime? endTime;
@@ -117,7 +117,7 @@ class SingleBookingData {
         bookingPaymentType: json["paymentType"] ?? json["bookingPaymentType"],
         paymentStatus: json["paymentStatus"],
         shopCategoryId: json["shopCategoryId"],
-        // Extract address from root or embedded shop payload to prevent null fallback to salon name
+        // Address may sit on the root or the embedded shop
         address: json["address"] ??
             json["shopAddress"] ??
             (json["shopId"] is Map ? json["shopId"]["address"] : null),
@@ -223,7 +223,7 @@ class ShopId {
             ? null
             : Location.fromJson(json["location"]),
         shopName: json["shopName"],
-        // Check both direct address and nested location address so backend schema differences are resolved
+        // Address may be direct or nested under location
         address: json["address"] ??
             json["shopAddress"] ??
             (json["location"] is Map ? json["location"]["address"] : null),

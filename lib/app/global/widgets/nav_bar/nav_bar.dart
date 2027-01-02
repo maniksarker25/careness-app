@@ -29,14 +29,12 @@ class _NavBarState extends State<NavBar> {
         AppStrings.account.tr
       ];
 
-  // initialize active tab index from parent widget property
   @override
   void initState() {
     bottomNavIndex = widget.currentIndex;
     super.initState();
   }
 
-  // build navigation item icon with color filter
   Widget _buildIcon(int index, bool isSelected) {
     final color =
         isSelected ? Colors.white : Colors.white.withValues(alpha: 0.6);
@@ -58,7 +56,6 @@ class _NavBarState extends State<NavBar> {
     }
   }
 
-  // build floating frosted glass user navigation bar
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -73,13 +70,12 @@ class _NavBarState extends State<NavBar> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(36),
           boxShadow: [
-            // Deep ambient drop shadow to separate the floating bar from underlying content
             BoxShadow(
               blurRadius: 24,
               offset: const Offset(0, 8),
               color: Colors.black.withValues(alpha: 0.18),
             ),
-            // Brand-colored glow shadow (#2E6B70) gives a realistic floating glass reflection
+            // Brand glow shadow (#2E6B70)
             BoxShadow(
               blurRadius: 16,
               offset: const Offset(0, 4),
@@ -90,16 +86,15 @@ class _NavBarState extends State<NavBar> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(36),
           child: BackdropFilter(
-            // 10px blur radius creates a smooth frosted glass effect without blurring away color presence
+            // Frosted glass blur
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               height: 64.h,
               decoration: BoxDecoration(
-                // Exact official logo brand color #2E6B70 at 88% opacity ensures brand color integrity while maintaining true glass translucency
+                // Brand colour #2E6B70 at 88% keeps it translucent
                 color: AppColors.brandColor.withValues(alpha: 0.88),
                 borderRadius: BorderRadius.circular(36),
                 border: Border.all(
-                  // Frosted translucent border adds clear edge contrast across light and dark backgrounds
                   color: Colors.white.withValues(alpha: 0.25),
                   width: 1.0,
                 ),
@@ -162,10 +157,7 @@ class _NavBarState extends State<NavBar> {
     );
   }
 
-  // Tabs replace each other above the home route instead of stacking up:
-  // the stack stays [home, tab], back from a tab goes home, and a language
-  // change (Get.updateLocale rebuilds every route) no longer hits dozens of
-  // stale tab pages.
+  // Keep the stack [home, tab]: stacked tab pages crashed on language change
   void _openTab(Widget Function() page) {
     Get.offUntil(
       GetPageRoute(page: page),
@@ -173,7 +165,6 @@ class _NavBarState extends State<NavBar> {
     );
   }
 
-  // navigate to selected screen when tab is tapped
   void onTap(int index) {
     if (index == 0) {
       if (!(widget.currentIndex == 0)) {

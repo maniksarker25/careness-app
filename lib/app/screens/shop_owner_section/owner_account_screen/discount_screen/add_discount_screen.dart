@@ -63,7 +63,6 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // start form fields directly below appbar without redundant title heading
                 const SizedBox(height: 16),
                 CustomFromCard(
                   hinText: AppStrings.discountPercentage.tr,
@@ -87,7 +86,6 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
                   bottom: 8,
                 ),
 
-                // ✅ Simple single-select dropdown
                 DropdownButtonFormField<String>(
                   value: discountController.selectedServiceId.isEmpty
                       ? null
@@ -113,12 +111,10 @@ class _DiscountScreenState extends State<AddDiscountScreen> {
                   ),
                   hint: Text(AppStrings.selectAService.tr),
                   items: [
-                    // "All Services" option
                     DropdownMenuItem<String>(
                       value: "all-services",
                       child: Text(AppStrings.allServices.tr),
                     ),
-                    // Individual services
                     ...ownerServiceController.myServiceList.expand((category) {
                       final services = category.services;
                       if (services == null || services.isEmpty) {

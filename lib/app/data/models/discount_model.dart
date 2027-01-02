@@ -93,10 +93,9 @@ class DiscountDataModel {
       shop: json["shop"],
       discountPercentage: json["discountPercentage"],
 
-      /// 🔥 Fix: Handle cases where `services` is a string instead of a list
       services: json["services"] is List
           ? List<Service>.from(json["services"].map((x) => Service.fromJson(x)))
-          : [], // If services is not a list, return an empty list.
+          : [],
 
       discountStartDate: json["discountStartDate"] == null
           ? null

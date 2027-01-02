@@ -43,7 +43,7 @@ class StaffAvailableList {
   String? phoneNumber;
   String? email;
   DateTime? employmentStartDate;
-  List<dynamic>? services; // 🔥 Now always a List<dynamic>
+  List<dynamic>? services;
   String? profileImage;
   int? totalRating;
   int? totalRatingCount;
@@ -82,10 +82,10 @@ class StaffAvailableList {
           ? null
           : DateTime.parse(json["employmentStartDate"]),
       services: json["services"] is String
-          ? [json["services"]] // 🔥 If string, convert to list
+          ? [json["services"]]
           : (json["services"] is List
               ? json["services"]
-              : []), // 🔥 If list, keep it as is
+              : []),
       profileImage: json["profile_image"],
       totalRating: json["totalRating"],
       totalRatingCount: json["totalRatingCount"],
@@ -106,7 +106,7 @@ class StaffAvailableList {
         "phoneNumber": phoneNumber,
         "email": email,
         "employmentStartDate": employmentStartDate?.toIso8601String(),
-        "services": services, // 🔥 Always a list
+        "services": services,
         "profile_image": profileImage,
         "totalRating": totalRating,
         "totalRatingCount": totalRatingCount,

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-// webview screen for owner stripe express connect onboarding flow
 class OwnerStripeConnect extends StatefulWidget {
   final String url;
   final String? title;
@@ -25,13 +24,12 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
   int _loadingPercentage = 0;
   bool _isLoading = true;
 
-  // prevents triggering completion or cancel callbacks multiple times
+  // Completion/cancel callbacks must fire only once
   bool _isHandled = false;
 
   @override
   void initState() {
     super.initState();
-    // initialize webview controller to allow navigation through stripe onboarding screens
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
@@ -82,7 +80,6 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
       ..loadRequest(Uri.parse(widget.url));
   }
 
-  // evaluate url to check for success or cancel during lifecycle events
   void _evaluateUrl(String url) {
     if (_isHandled) return;
 
@@ -93,7 +90,6 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
     }
   }
 
-  // inspect url to determine if owner cancelled onboarding or refreshed
   bool _isCancelUrl(String urlString) {
     if (urlString.isEmpty) return false;
     final lower = urlString.toLowerCase();
@@ -106,11 +102,10 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
         lower.contains("/refresh");
   }
 
-  // inspect url to determine if stripe onboarding returned successfully
   bool _isSuccessUrl(String urlString) {
     if (urlString.isEmpty) return false;
 
-    // strip fragments to avoid matching initial onboarding url
+    // Strip fragments so the initial onboarding URL does not match
     final cleanCurrent = urlString.split('#').first;
     final cleanInitial = widget.url.split('#').first;
     if (cleanCurrent == cleanInitial) return false;
@@ -122,7 +117,6 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
 
     if (_isCancelUrl(urlString)) return false;
 
-    // explicit success or return markers
     if (lower.contains("stripe-success") ||
         lower.contains("connect-success") ||
         lower.contains("return_url") ||
@@ -142,7 +136,6 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
     return false;
   }
 
-  // handle cancellation and return to owner settings
   void _handleCancellation() {
     if (_isHandled) return;
     _isHandled = true;
@@ -151,7 +144,6 @@ class _OwnerStripeConnectState extends State<OwnerStripeConnect> {
     Get.back();
   }
 
-  // present completion dialog to inform owner that stripe account is connected
   void _showRedirectDialog() {
     if (_isHandled) return;
     _isHandled = true;

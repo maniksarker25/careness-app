@@ -10,14 +10,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-// shop owner payment options selection screen
 class PaymentScreen extends StatelessWidget {
   PaymentScreen({super.key});
 
   final OwnerPaymentController paymentController =
       Get.find<OwnerPaymentController>();
 
-  // build widget tree for payment options
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,8 +39,6 @@ class PaymentScreen extends StatelessWidget {
                   bottom: 20.h,
                 ),
 
-                // stripe payment method option
-                // Wrapped in Obx because isStripConnect state triggers a loader during API execution
                 Obx(() {
                   return paymentController.isStripConnect.value
                       ? const CustomLoader()

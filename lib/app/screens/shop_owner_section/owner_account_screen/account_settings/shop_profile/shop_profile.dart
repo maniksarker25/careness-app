@@ -56,7 +56,7 @@ class _ShopProfileState extends State<ShopProfile> {
       body: Obx(() {
         switch (profileController.rxRequestStatus.value) {
           case Status.loading:
-            return const CustomLoader(); // Show loading indicator
+            return const CustomLoader();
 
           case Status.internetError:
             return NoInternetScreen(onTap: () {
@@ -76,7 +76,6 @@ class _ShopProfileState extends State<ShopProfile> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // salon images gallery with tap-to-enlarge full-resolution viewer
                   if (data.shopImages?.isNotEmpty == true) ...[
                     SizedBox(
                       height: 220.h,
@@ -134,7 +133,6 @@ class _ShopProfileState extends State<ShopProfile> {
                   ],
                   const SizedBox(height: 24),
 
-                  // details card
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Container(
@@ -178,7 +176,7 @@ class _ShopProfileState extends State<ShopProfile> {
     );
   }
 
-  // opens a full-resolution zoomable gallery modal when a shop image is tapped
+  // Full-screen zoomable gallery for shop images
   void _openFullScreenGallery(
     BuildContext context,
     List<String> images,

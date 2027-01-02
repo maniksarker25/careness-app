@@ -12,8 +12,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// Salon-side reschedule request: same date strip and free-slot grid as the
-/// customer screens; the salon has no 2-hour limit, only future starts.
+/// Salon-side reschedule request. No 2-hour limit for salons,
+/// only future starts.
 class RescheduleScreen extends StatefulWidget {
   const RescheduleScreen({super.key});
 
@@ -66,7 +66,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
   @override
   void initState() {
     super.initState();
-    // the controller outlives this screen; never reuse an old selection
+    // Controller outlives this screen; never reuse an old selection
     controller.rescheduleDateController.clear();
     controller.rescheduleTimeController.clear();
     controller.staffAvailableTimeList.clear();
@@ -137,7 +137,7 @@ class _RescheduleScreenState extends State<RescheduleScreen> {
               ? const CustomLoader()
               : CustomButton(
                   isRadius: true,
-                  // stays grey until the owner has actively tapped a slot
+                  // Grey until the owner taps a slot
                   fillColor:
                       hasTime ? AppColors.primaryColor : Colors.grey.shade400,
                   borderColor:

@@ -91,7 +91,6 @@ class ReviewScreen extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    /// Rating Summary Header Card
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -108,7 +107,6 @@ class ReviewScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          // Left Side: Big Average Number & stars
                           Expanded(
                             flex: 4,
                             child: Column(
@@ -148,14 +146,12 @@ class ReviewScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          // Vertical Divider
                           Container(
                             height: 80,
                             width: 1,
                             color: Colors.grey[200],
                             margin: const EdgeInsets.symmetric(horizontal: 8),
                           ),
-                          // Right Side: Progress Bars
                           Expanded(
                             flex: 6,
                             child: Column(
@@ -218,7 +214,6 @@ class ReviewScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
 
-                    // List of Reviews Header Label
                     CustomText(
                       text: '${AppStrings.reviews.tr} (${reviews.length})',
                       fontWeight: FontWeight.w600,
@@ -227,7 +222,6 @@ class ReviewScreen extends StatelessWidget {
                       bottom: 12,
                     ),
 
-                    // Scrollable list of user reviews
                     Expanded(
                       child: ListView.separated(
                         itemCount: reviews.length,

@@ -36,7 +36,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     return Scaffold(
         backgroundColor: AppColors.white,
 
-        ///========================Terms And Conditions=======================
         appBar: CustomAppBar(
           appBarContent: AppStrings.privacyPolicy.tr,
           iconData: Icons.arrow_back,
@@ -44,7 +43,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         body: Obx(() {
           switch (infoController.rxPrivacyStatus.value) {
             case Status.loading:
-              return const CustomLoader(); // Show loading indicator
+              return const CustomLoader();
 
             case Status.internetError:
               return NoInternetScreen(onTap: () {
@@ -54,7 +53,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             case Status.error:
               return GeneralErrorScreen(
                 onTap: () {
-                  infoController.getPrivacy(); // Retry fetching data on error
+                  infoController.getPrivacy();
                 },
               );
 
@@ -62,7 +61,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               final String rawDesc =
                   infoController.privacyData.value.description ?? "";
 
-              // show an empty not-found state instead of placeholder policy when backend returns null/empty data
               if (rawDesc.trim().isEmpty) {
                 return Center(
                   child: Padding(

@@ -9,10 +9,8 @@ import '../../widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_constants.dart';
 
 class GenarlController extends GetxController {
-// Reactive variable for role
   var selectedRole = UserRole.customer.obs;
 
-  // Method to update role
   void updateRole(UserRole role) {
     selectedRole.value = role;
   }

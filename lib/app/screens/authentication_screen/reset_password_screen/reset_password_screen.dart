@@ -22,7 +22,6 @@ class ResetPasswordScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Reset password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent: AppStrings.resetPassword.tr,
         iconData: Icons.arrow_back,
@@ -49,8 +48,6 @@ class ResetPasswordScreen extends StatelessWidget {
                 ),
                 Gap(15.h),
 
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Enter New Password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
                 CustomTextField(
                   isPassword: true,
                   hintText: AppStrings.enterNewPassword.tr,
@@ -67,8 +64,6 @@ class ResetPasswordScreen extends StatelessWidget {
                   },
                 ),
                 Gap(15.h),
-
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Repeat password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
                 CustomTextField(
                   isPassword: true,
@@ -88,8 +83,6 @@ class ResetPasswordScreen extends StatelessWidget {
                 SizedBox(
                   height: 100.h,
                 ),
-
-                ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Reset password Button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
                 authController.isResentPassword.value
                     ? const CustomLoader()

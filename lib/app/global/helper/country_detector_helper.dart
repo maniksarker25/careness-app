@@ -69,7 +69,7 @@ class CountryDetectorHelper {
     return "$cleanPhoneCode$cleaned";
   }
 
-  /// Multi-tier detection: Phone -> Profile Country -> GPS Coordinates -> IP Geolocation -> Device GPS -> System Locale -> Fallback
+  /// Detects the country from phone, profile, location, IP, then locale
   static Future<CountryDetectorResult> detectCountry({
     String? existingPhone,
     String? countryNameOrCode,
@@ -80,7 +80,6 @@ class CountryDetectorHelper {
     String localNumber = existingPhone ?? "";
 
     try {
-      // 1. From existing phoneNumber if available
       if (existingPhone != null && existingPhone.trim().isNotEmpty) {
         final phone = existingPhone.trim();
         detectedCountry = matchCountryFromPhone(phone);
@@ -89,7 +88,6 @@ class CountryDetectorHelper {
         }
       }
 
-      // 2. From country name or code
       if (detectedCountry == null &&
           countryNameOrCode != null &&
           countryNameOrCode.trim().isNotEmpty) {
@@ -98,7 +96,6 @@ class CountryDetectorHelper {
                 CountryParser.tryParseCountryName(countryNameOrCode.trim());
       }
 
-      // 3. From coordinates passed in
       if (detectedCountry == null &&
           latitude != null &&
           longitude != null &&
@@ -114,7 +111,7 @@ class CountryDetectorHelper {
         } catch (_) {}
       }
 
-      // 4. From IP Geolocation (instant & reliable regardless of device permission)
+      // IP geolocation needs no device permission
       if (detectedCountry == null) {
         try {
           final response = await http
@@ -130,7 +127,6 @@ class CountryDetectorHelper {
         } catch (_) {}
       }
 
-      // 5. From GPS / Current Position
       if (detectedCountry == null) {
         try {
           bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -158,7 +154,6 @@ class CountryDetectorHelper {
         } catch (_) {}
       }
 
-      // 6. From System Locale
       if (detectedCountry == null) {
         final localeCode = Get.deviceLocale?.countryCode ??
             WidgetsBinding.instance.platformDispatcher.locale.countryCode;
@@ -170,7 +165,6 @@ class CountryDetectorHelper {
       if (kDebugMode) debugPrint("Error detecting country: $e");
     }
 
-    // Default Fallback: United States (+1)
     detectedCountry ??= CountryParser.tryParseCountryCode("US") ??
         Country.worldWide;
 

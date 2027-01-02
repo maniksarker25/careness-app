@@ -42,7 +42,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
   final RxInt _currentImagePage = 0.obs;
   final RxSet<String> expandedCategoryIds = <String>{}.obs;
 
-  // retrieve effective address with fallback to homeController shops if single shop response lacks it
   String _getEffectiveShopAddress() {
     final String? addr = savedController.singleShopData.value.address?.trim();
     if (addr != null && addr.isNotEmpty) {
@@ -122,7 +121,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                 size: 22.r,
               ),
               onPressed: () {
-                // Initialize chat controller conversation session prior to screen navigation
                 final String firstImage =
                     (data.shopImages != null && data.shopImages!.isNotEmpty)
                         ? data.shopImages!.first
@@ -197,8 +195,7 @@ class _UserShopBookingState extends State<UserShopBooking> {
                 return;
               }
 
-              // total duration of the chosen services: the slot list only
-              // offers start times where all of them fit (CR-01)
+              // CR-01: only start times where all chosen services fit are offered
               int durationMinutes = 0;
               for (final category
                   in savedController.singleShopData.value.categories ?? []) {
@@ -223,11 +220,9 @@ class _UserShopBookingState extends State<UserShopBooking> {
           ),
         );
       }),
-      // pull-to-refresh allows users to refresh shop details, available services, and promotional info
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
-          // Re-fetch shop details, services, discount and review data on pull-to-refresh
           await savedController.getSingleShop(shopId: shopId);
         },
         child: Obx(() {
@@ -260,7 +255,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
             );
           }
 
-          // Status.completed
           return SingleChildScrollView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -275,7 +269,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Shop Details Card Panel
                       Container(
                         width: double.infinity,
                         margin: EdgeInsets.all(16.w),
@@ -324,7 +317,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                                 ),
                               ],
                             ),
-                            // shop street address; tapping it (or "Route") opens the maps app
                             () {
                               final effectiveAddress =
                                   _getEffectiveShopAddress();
@@ -601,7 +593,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                         ),
                       ),
 
-                      // Services categories list
                       _buildCategoriesList(),
                       SizedBox(height: 32.h),
                     ],
@@ -717,7 +708,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
               );
             },
           ),
-          // Left Arrow Button
           if (images.length > 1)
             Obx(() {
               if (_currentImagePage.value == 0) return const SizedBox.shrink();
@@ -753,7 +743,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                 ),
               );
             }),
-          // Right Arrow Button
           if (images.length > 1)
             Obx(() {
               if (_currentImagePage.value == images.length - 1) {
@@ -791,7 +780,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                 ),
               );
             }),
-          // Page Indicators
           if (images.length > 1)
             Positioned(
               bottom: 24.h,
@@ -848,7 +836,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
       );
     }
 
-    // Keep all categories collapsed initially so the user only expands the ones they want to browse
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -884,7 +871,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Collapsible Header
                 InkWell(
                   onTap: () {
                     if (isExpanded) {
@@ -939,7 +925,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
                   ),
                 ),
 
-                // Services inside this category with smooth transition animation
                 AnimatedCrossFade(
                   firstChild: const SizedBox.shrink(),
                   secondChild: Container(
@@ -991,7 +976,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
     );
   }
 
-  // verify location permission before opening the shop map screen
   Future<void> _openShopMapWithPermissionCheck({
     required String? shopName,
     required List<double>? coordinates,
@@ -1003,7 +987,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
       serviceEnabled = await Geolocator.isLocationServiceEnabled();
       permission = await Geolocator.checkPermission();
 
-      // prompt once when OS allows asking so users can grant access without leaving the flow
       if (serviceEnabled && permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
@@ -1016,7 +999,6 @@ class _UserShopBookingState extends State<UserShopBooking> {
             permission == LocationPermission.always);
 
     if (!isPermissionGranted) {
-      // block map navigation when permission is missing and guide user to enable it
       await Get.dialog(
         AlertDialog(
           shape: RoundedRectangleBorder(

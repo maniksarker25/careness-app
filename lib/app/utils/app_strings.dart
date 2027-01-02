@@ -1,7 +1,6 @@
 class AppStrings {
   AppStrings._();
 
-  ///============================= Customer Authentication ================================
   static const chooseYourRoleIn = "Choose your role in our community";
   static const customer = "Customer";
   static const shopOwner = "ShopOwner";
@@ -44,7 +43,6 @@ class AppStrings {
   static const repeatPassword = "Repeat password";
   static const forgetPassword = "Forget Password";
 
-  ///================================Home ============================
   static const hi = "Hi,";
   static const searchSalon = "Search Salons";
   static const categories = "Categories";
@@ -83,7 +81,6 @@ class AppStrings {
   static const newService = "New Service";
   static const shopPicturesMax4 = "Shop Pictures (max 4)";
 
-  ///============================Salon Details======================
   static const liveLocation = "Live Location";
   static const open = "Open:";
   static const selectProducts = "Select products (optional)";
@@ -121,7 +118,6 @@ class AppStrings {
   static const ratings = "Ratings ";
   static const youNeedToPay = "You need to pay the total amount at the shop.";
 
-  ///==========================Bookings==================
   static const upcoming = "Upcoming ";
   static const previous = "Previous ";
   static const cancelBooking = "Cancel Booking ";
@@ -142,7 +138,6 @@ class AppStrings {
   // statutory order button label required by § 312j(3) and (4) BGB
   static const bookWithObligationToPay = "Book with obligation to pay";
 
-  ///===========================Account================================
   static const profile = "Profile";
   static const accountSetting = "Account settings";
   static const selfBooking = "Self Booking";
@@ -171,7 +166,6 @@ class AppStrings {
   static const outPrivacyPolicy = "Our Privacy Policy";
   static const selectYourLanguage = "Select your language";
 
-  ///===========================Shop Owner  ========================
   static const sortAppointment = "Sort appointments:";
   static const discounts = "Discounts";
   static const transactionLog = "Transaction Log";
@@ -238,7 +232,6 @@ class AppStrings {
   static const carenes = "CARENES";
   static const addBlockTime = "Add block time";
 
-  ///==========================Berbershop=====================
   static const workingHours = "Working Hours: ";
   static const bookingCount = "Booking Count";
   static const summaryOfBlockedHour = "Summary of Blocked Hours";
@@ -247,7 +240,6 @@ class AppStrings {
   static const addDiscount = "Add Discount";
   static const tryAgain = "Try Again";
 
-  //===================Other ===================
   static const bookingDetails = "Booking Details";
   static const requestCancel = "Request cancel";
   static const requestReschedule = "Request Reschedule";
@@ -256,7 +248,6 @@ class AppStrings {
   static const markCompleteTimeNotReached =
       "You can mark it as complete once the booking time has passed";
 
-  // Shop Inactive / Review Status
   static const accountStatus = "Account Status";
   static const yourAccountIsCompleted = "Your Account is Completed!";
   static const reviewingProfileAndInfo =
@@ -274,7 +265,6 @@ class AppStrings {
   static const totalService = "Total Service:";
   static const noStaffAvailable = "No Staff Available";
 
-  ///===========================validation text==========================
   static RegExp passRegexp = RegExp(r'^.{8,}$');
   static RegExp emailRegexp = RegExp(
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+");

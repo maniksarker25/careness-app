@@ -5,9 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
-/// "oder" divider + "Weiter mit Google" / "Weiter mit Apple" (Apple on iOS only).
-/// [role] is 'customer' / 'client' on the sign-up screen, null on sign-in.
-/// [canStart] runs first (e.g. terms checkbox on the sign-up screen).
+/// Google / Apple (iOS only) buttons. [role] is null on sign-in;
+/// [canStart] runs first (e.g. terms checkbox on sign-up).
 class SocialSignInButtons extends StatelessWidget {
   SocialSignInButtons({super.key, this.role, this.canStart});
 

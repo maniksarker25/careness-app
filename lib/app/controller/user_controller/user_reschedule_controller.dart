@@ -17,7 +17,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class UserRescheduleController extends GetxController {
-  // ======================= Reschedule Variables =======================
   final rxRequestStatus = Status.loading.obs;
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
@@ -50,8 +49,6 @@ class UserRescheduleController extends GetxController {
     update();
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getAvailableDate💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   RxList<StaffDateList> staffDateList = <StaffDateList>[].obs;
 
   getAvailableDate(
@@ -78,8 +75,6 @@ class UserRescheduleController extends GetxController {
       ApiChecker.checkApi(response);
     }
   }
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡getTime Available💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   RxList<StaffAvailableTimeList> staffAvailableTimeList =
       <StaffAvailableTimeList>[].obs;
@@ -127,8 +122,7 @@ class Aleart extends StatelessWidget {
               const Spacer(),
               GestureDetector(
                   onTap: () {
-                    // close the dialog and leave the reschedule screen so the
-                    // caller can refresh the booking
+                    // Leave the reschedule screen so the caller can refresh
                     Get.back();
                     Get.back(result: true);
                   },
@@ -143,7 +137,6 @@ class Aleart extends StatelessWidget {
             ),
             child: Assets.icons.right.svg(),
           ),
-          // localize confirmation message and CTA to stay consistent with active app language
           CustomText(
             top: 15,
             bottom: 15,

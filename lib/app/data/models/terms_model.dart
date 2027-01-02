@@ -21,7 +21,7 @@ class TermsModel {
         message: json["message"],
         data: json["data"] != null && json["data"] is Map<String, dynamic>
             ? TermsData.fromJson(json["data"])
-            : null, // ✅ `null` হলে সেট করবো
+            : null,
       );
 
   Map<String, dynamic> toJson() => {

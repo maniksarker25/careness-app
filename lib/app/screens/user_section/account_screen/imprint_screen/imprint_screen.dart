@@ -11,8 +11,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 
-/// Imprint (Impressum, § 5 DDG). Shared by the customer and the shop-owner
-/// account screens. The text is maintained by the admin in the dashboard.
+/// Imprint (Impressum, § 5 DDG) for customers and owners;
+/// text is maintained in the dashboard.
 class ImprintScreen extends StatefulWidget {
   const ImprintScreen({super.key});
 

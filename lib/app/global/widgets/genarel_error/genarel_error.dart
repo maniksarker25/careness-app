@@ -5,13 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-// general error fallback display with localized messaging and retry action
 class GeneralErrorScreen extends StatelessWidget {
   const GeneralErrorScreen({super.key, required this.onTap});
 
   final VoidCallback onTap;
 
-  // build clean error presentation consistent with application theme
   @override
   Widget build(BuildContext context) {
     return Center(

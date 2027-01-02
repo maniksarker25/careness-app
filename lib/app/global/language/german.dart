@@ -384,8 +384,6 @@ Map<String, String> german = {
       "Bitte geben Sie eine gültige Telefonnummer ein.",
   "1 Ratings": "1 Bewertung",
 
-  // ============ NEW TRANSLATIONS — Missing strings from QA report ============
-
   // Booking flow
   "Customer Booking": "Kundenbuchung",
   "Time": "Uhrzeit",

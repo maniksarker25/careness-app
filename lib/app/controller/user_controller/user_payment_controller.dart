@@ -9,7 +9,6 @@ import 'package:carenes/app/screens/shop_owner_section/owner_account_screen/pay_
 import 'package:get/get.dart';
 
 class UserPaymentController extends GetxController {
-  ///================================StripeConnect===============================
   RxBool isStripConnect = false.obs;
 
   adminPayStripe() async {
@@ -24,7 +23,7 @@ class UserPaymentController extends GetxController {
 
     if (response.statusCode == 200) {
       String generatedLink =
-          response.body["data"]['url']; // Get the link from response
+          response.body["data"]['url'];
       toastMessage(
         message: ApiErrorMessage.from(response),
       );

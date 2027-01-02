@@ -7,12 +7,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-// offline connectivity fallback display with localized messaging and retry action
 class NoInternetScreen extends StatelessWidget {
   const NoInternetScreen({super.key, required this.onTap});
   final VoidCallback onTap;
 
-  // build centered responsive offline view that never overflows its container
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -42,7 +40,6 @@ class NoInternetScreen extends StatelessWidget {
             ),
             const Gap(24),
 
-            // retry action button with fitted content so translation is never cut off
             SizedBox(
               width: 220.w,
               child: CustomButton(

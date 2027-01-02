@@ -37,7 +37,6 @@ class MessageInputBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Selected media thumbnails strip
           Obx(
             () {
               if (controller.multiImageFiles.isEmpty) {
@@ -95,7 +94,6 @@ class MessageInputBar extends StatelessWidget {
             },
           ),
 
-          // Message input and action buttons
           Row(
             children: [
               Expanded(
@@ -118,7 +116,6 @@ class MessageInputBar extends StatelessWidget {
               ),
               SizedBox(width: 8.w),
 
-              // Dispatch send button
               Obx(() {
                 final bool hasText = !controller.isMessageEmpty.value;
                 final bool hasImages = controller.multiImageFiles.isNotEmpty;

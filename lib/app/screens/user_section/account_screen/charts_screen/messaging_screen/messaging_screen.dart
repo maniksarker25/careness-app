@@ -31,7 +31,6 @@ class _MessagingScreenState extends State<MessagingScreen> {
   @override
   void initState() {
     super.initState();
-    // Resolve conversation parameters passed via Get.arguments and prepare chat session immediately
     final args = Get.arguments;
     if (args != null && args is Map) {
       final String? convId = args['conversationId']?.toString();
@@ -53,7 +52,6 @@ class _MessagingScreenState extends State<MessagingScreen> {
 
   @override
   void dispose() {
-    // Notify chat controller that user has navigated away from this conversation
     if (Get.isRegistered<SocketChatController>()) {
       _getChatController().leaveMessagingScreen();
     }
@@ -96,7 +94,6 @@ class _MessagingScreenState extends State<MessagingScreen> {
     );
   }
 
-  /// screen build method
   @override
   Widget build(BuildContext context) {
     return GetBuilder<SocketChatController>(
@@ -112,7 +109,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
           ),
           body: Column(
             children: [
-              // Mount PagedListView directly so infinite_scroll_pagination triggers its request listener
+              // PagedListView must be mounted so its request listener fires
               Expanded(
                 child: PagedListView<int, Message>(
                   pagingController: controller.massagePageController,
@@ -139,7 +136,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                         receiverProfilePic: receiverPic,
                       );
 
-                      // the list is reversed: the next index is the older message
+                      // List is reversed: the next index is the older message
                       final items =
                           controller.massagePageController.itemList ?? [];
                       final DateTime? day = message.createdAt?.toLocal();
@@ -153,7 +150,6 @@ class _MessagingScreenState extends State<MessagingScreen> {
                               (olderDay != null && !_sameDay(day, olderDay)));
                       if (!showSeparator) return bubble;
 
-                      // the first day message of each day gets a chip above it
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -170,7 +166,6 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 ),
               ),
 
-              // Text and attachments composer bar
               const MessageInputBar(),
             ],
           ),

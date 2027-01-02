@@ -28,34 +28,28 @@ class ApiClient extends GetxService {
   static String get timezoneOffsetMinutes =>
       DateTime.now().timeZoneOffset.inMinutes.toString();
 
-  /// Single gatekeeper for all debug logging.
-  /// Completely silent in Release builds — no-op at the call-site level.
+  /// Single gate for debug logging; silent in release
   static void _safeLog(String message, {String tag = 'ApiClient'}) {
-    if (kReleaseMode) return; // Hard stop — nothing leaves in production
+    if (kReleaseMode) return;
     if (kDebugMode) {
       log(message, name: tag);
     }
   }
 
-  /// Masks sensitive fields in a response body string before logging.
-  /// Redacts: Authorization / Bearer tokens, email addresses, phone numbers.
+  /// Masks tokens, e-mails and phone numbers before logging
   static String _maskResponseBody(String body) {
-    // Mask Bearer tokens (eyJ...)
     body = body.replaceAllMapped(
       RegExp(r'(eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*)'),
       (_) => '[TOKEN_MASKED]',
     );
-    // Mask email addresses
     body = body.replaceAllMapped(
       RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+'),
       (_) => '[EMAIL_MASKED]',
     );
-    // Mask phone numbers (common formats: +44..., 01..., 07...)
     body = body.replaceAllMapped(
       RegExp(r'(?<![\w])(\+?\d[\d\s\-().]{7,}\d)(?![\w])'),
       (_) => '[PHONE_MASKED]',
     );
-    // Mask explicit Authorization header values in body strings
     body = body.replaceAllMapped(
       RegExp(r'(Authorization[":\s]+)[^"\s,}]+', caseSensitive: false),
       (m) => '${m.group(1)}[MASKED]',
@@ -89,7 +83,6 @@ class ApiClient extends GetxService {
     );
   }
 
-  // execute http get request with optional query parameters and auth headers
   static Future<Response> getData(
     String uri, {
     Map<String, dynamic>? query,
@@ -105,7 +98,7 @@ class ApiClient extends GetxService {
     };
     try {
       Uri url = Uri.parse(ApiUrl.baseUrl + uri);
-      // Merge query parameter map into uri queryParameters to ensure server receives pagination parameters
+      // Merge params so pagination reaches the server
       if (query != null && query.isNotEmpty) {
         final Map<String, dynamic> mergedQuery = {
           ...url.queryParameters,
@@ -131,7 +124,6 @@ class ApiClient extends GetxService {
     }
   }
 
-  ///================================================================patch Method============================///
   static Future<Response> patchData(
     String uri,
     dynamic body, {
@@ -165,7 +157,6 @@ class ApiClient extends GetxService {
     }
   }
 
-  ///================================================================PostMethod============================///
   static Future<Response> postData(String uri, dynamic body,
       {Map<String, String>? headers}) async {
     bearerToken = await SharePrefsHelper.getString(AppConstants.bearerToken);
@@ -275,12 +266,11 @@ class ApiClient extends GetxService {
   static Future<Response> patch({
     required String url,
     required Map<String, String> body,
-    File? file, // Optional file
-    String fileKey = 'file', // Default file field key
+    File? file,
+    String fileKey = 'file',
     Map<String, String>? headers,
   }) async {
     try {
-      // Bearer token setup
       String? bearerToken =
           await SharePrefsHelper.getString(AppConstants.bearerToken);
       var defaultHeaders = {
@@ -290,19 +280,16 @@ class ApiClient extends GetxService {
         'X-Timezone-Offset': timezoneOffsetMinutes,
       };
 
-      // Merge default headers with custom headers
       var requestHeaders = {...defaultHeaders, if (headers != null) ...headers};
 
       _logRequest('PATCH (Multipart)', url, requestHeaders,
           '$body with file: ${file?.path}');
 
-      // Create Multipart Request
       var request =
           http.MultipartRequest('PATCH', Uri.parse(ApiUrl.baseUrl + url));
       request.fields.addAll(body);
       request.headers.addAll(requestHeaders);
 
-      // Add file if provided
       if (file != null && file.existsSync()) {
         var mimeType = lookupMimeType(file.path);
         if (mimeType != null) {
@@ -315,7 +302,6 @@ class ApiClient extends GetxService {
         }
       }
 
-      // Send Request
       var response = await request.send();
       final responseBody = await response.stream.bytesToString();
       _logResponse(response.statusCode, url, responseBody);
@@ -353,8 +339,6 @@ class ApiClient extends GetxService {
       );
     }
   }
-
-  ///=============================Put data===================
 
   Future<Response> putData(String uri, dynamic body,
       {Map<String, String>? headers}) async {

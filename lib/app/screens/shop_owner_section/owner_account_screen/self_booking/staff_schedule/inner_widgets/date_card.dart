@@ -3,8 +3,8 @@ import 'package:carenes/app/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class DateItem {
-  final String day; // Full date (YYYY-MM-DD)
-  final String weekday; // Weekday name
+  final String day;
+  final String weekday;
 
   DateItem({required this.day, required this.weekday});
 }
@@ -37,7 +37,7 @@ class DateCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              DateConverter.formatDate(date.day), // Print the day (YYYY-MM-DD)
+              DateConverter.formatDate(date.day),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -46,7 +46,7 @@ class DateCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              date.weekday, // Print the weekday
+              date.weekday,
               style: TextStyle(
                 fontSize: 12,
                 color: isSelected ? AppColors.white : Colors.black,

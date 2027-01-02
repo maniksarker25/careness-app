@@ -10,8 +10,8 @@ class CustomTextField extends StatefulWidget {
     this.focusNode,
     this.keyboardType = TextInputType.text,
     this.textInputAction = TextInputAction.next,
-    this.cursorColor = Colors.blue, // Default color
-    this.isColor = false, // Default value for isColor
+    this.cursorColor = Colors.blue,
+    this.isColor = false,
     this.inputTextStyle,
     this.textAlignVertical = TextAlignVertical.center,
     this.textAlign = TextAlign.start,
@@ -75,7 +75,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
-    // Determine the input text color based on the isColor flag
     return TextFormField(
       onTap: widget.onTap,
       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -91,17 +90,15 @@ class _CustomTextFieldState extends State<CustomTextField> {
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
       cursorColor: widget.cursorColor,
-      // Apply the dynamically determined text style
       onChanged: widget.onChanged,
       maxLines: widget.isPassword ? 1 : widget.maxLines,
-      // Respect maxLines
       obscureText: widget.isPassword ? obscureText : false,
       validator: widget.validator,
       decoration: InputDecoration(
         errorMaxLines: 2,
         errorStyle: const TextStyle(
-          color: Colors.red, // Error text color
-          fontSize: 12, // Optional: Change font size
+          color: Colors.red,
+          fontSize: 12,
         ),
         hintText: widget.hintText,
         hintStyle: widget.hintStyle,

@@ -25,12 +25,11 @@ class CustomCategoryItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap, // Tap action
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(right: 12),
         child: Column(
           children: [
-            /// ✅ Category Image (Network)
             CustomNetworkImage(
               boxShape: BoxShape.circle,
               imageUrl: imageUrl,
@@ -38,7 +37,6 @@ class CustomCategoryItemCard extends StatelessWidget {
               width: width,
             ),
 
-            /// ✅ Category Name
             SizedBox(
               width: 100.w,
               child: CustomText(

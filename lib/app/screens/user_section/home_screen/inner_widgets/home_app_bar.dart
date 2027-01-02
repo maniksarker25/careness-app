@@ -20,7 +20,6 @@ class HomeAppBar extends StatelessWidget {
 
   final String name;
   final String image;
-  // final VoidCallback onTap;
   final Widget icon;
   final VoidCallback onSearchTap;
   final GlobalKey<ScaffoldState> scaffoldKey;
@@ -30,16 +29,11 @@ class HomeAppBar extends StatelessWidget {
     return Container(
       width: MediaQuery.of(context).size.width,
       color: AppColors.white,
-      // margin: EdgeInsets.only(
-      //   top: 32.h,
-      // ),
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
       child: Column(
         children: [
-          ///====================================Top Section================================
           Row(
             children: [
-              ///==================== Profile image =====================
               CustomNetworkImage(
                   boxShape: BoxShape.circle,
                   imageUrl: image,
@@ -48,7 +42,6 @@ class HomeAppBar extends StatelessWidget {
 
               SizedBox(width: 12.w),
 
-              ///==================== Greeting & Name =====================
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,12 +68,10 @@ class HomeAppBar extends StatelessWidget {
 
               SizedBox(width: 16.w),
 
-              ///==========================Notification Icon ====================
               icon,
             ],
           ),
 
-          ///============================Search Field=====================
           Gap(18.h),
           CustomTextField(
             readOnly: true,

@@ -1,13 +1,8 @@
 class ApiUrl {
-  // base origin of the backend api
-  // static const baseUrl = "https://jpb8m13w-6000.inc1.devtunnels.ms";
   static const baseUrl = "https://api.carenes.de";
-  // trailing slash prevents relative image paths (e.g. 'uploads/...') from concatenating into the domain name (.msuploads)
+  // Keep the trailing slash: image paths like 'uploads/...' are appended
   static const networkUrl = "$baseUrl/";
-  // static const baseUrl = "https://rnj64vmh-5000.inc1.devtunnels.ms";
-  // static const networkUrl = "https://rnj64vmh-5000.inc1.devtunnels.ms/";
 
-  ///================================= User Authentication url==========================
   static const login = "/auth/login";
   static const changePassword = "/auth/change-password";
   // R-05 Google / Apple sign-in
@@ -21,7 +16,6 @@ class ApiUrl {
   static const resetPassword = "/auth/reset-password";
   static const resendResetCode = "/auth/resend-reset-code";
 
-  //info
   static const getProfile = "/user/get-my-profile";
   static const profileEdit = "/client/update";
   static const customerProfileUpdate = "/customer/update";
@@ -38,14 +32,12 @@ class ApiUrl {
   static const customerCompleteProfile = "/customer/complete-profile";
   static const clientAddShopDetails = "/client/add-shop-details";
 
-  //service
   static const getMyService = "/service/my-services";
   static const shopCategory = "/shop-category/get-all";
   static const createService = "/service/create-service";
   static String serviceUpdate(String serviceId) =>
       "/service/update-service/$serviceId";
 
-  //Category
   static const categoryAdd = "/category/create-category";
   static const myServiceCategory = "/category/my-categories";
 
@@ -55,7 +47,6 @@ class ApiUrl {
   static String categoryDelete(String categoryId) =>
       "/category/delete-category/$categoryId";
 
-  //my staff
   static const staffCreate = "/staff/create";
   static staffUpdate(String staffId) => "/staff/update/$staffId";
   static String staffDelete(String staffId) => "/staff/delete/$staffId";
@@ -63,18 +54,13 @@ class ApiUrl {
   static const getShopTransaction = "/transaction/get-shop-transaction";
   static const shopSettings = "/client/settings";
 
-  //booking
   static const getShopBookings = "/booking/get-shop-bookings";
   static const cancelBookingRequest = "/booking/create-cancel-booking-request";
-
-  // static String getShopDateShort(String date) =>
-  //     "/booking/get-shop-bookings?startTime=$date";
 
   // booked + completed bookings of the day (completed: refund window)
   static String getShopDateShort(String date) =>
       "/booking/get-shop-bookings?startTime=$date&limit=100";
 
-  //get sales
   static const getSales = "/booking/get-sales-services-data";
 
   static String getSalesStaff(String staffId) =>
@@ -92,8 +78,6 @@ class ApiUrl {
         ? getSales
         : "$getSales?${params.join('&')}";
   }
-
-  //BusinessHour
 
   static String getBusinessHour(String shopId) =>
       "/business-hour/get-business-hour?entityId=$shopId&entityType=Shop";
@@ -113,10 +97,8 @@ class ApiUrl {
   static String editBlockedHour(String blockedHourId) =>
       "/api/block-hour/update-block-hour/$blockedHourId";
 
-  ///user
   static const getShopCategory = "/shop-category/get-all";
 
-  ///Booking Section
   static const getUpcomingBooking =
       "/booking/get-customer-bookings?status=booked";
   static const getPreviousBooking =
@@ -127,7 +109,6 @@ class ApiUrl {
   static const cancelBooking = "/booking/create-cancel-booking-request";
   static const ratingCreate = "/rating/create";
 
-  ///Booking Section
   static String createBookmark(String shopId) =>
       "/shop-bookmark/add-delete-shop-bookmark/$shopId";
 
@@ -185,7 +166,6 @@ class ApiUrl {
   static const String searchShopName = "/client/get-nearby-shop?shopName";
   static const String notificationApi = "/notification/get-all-notification";
 
-  //owner payment
   static const String ownerPayment = "/client/pay-admin-fee";
   static const String stripeConnectAccount = "/stripe/connect-stripe";
   static const String addPaypal = "/client/add-paypal-email";
@@ -199,13 +179,9 @@ class ApiUrl {
   static String savedBookmark(String bookingId) =>
       "/shop-bookmark/add-delete-shop-bookmark/$bookingId";
 
-  /// chat rest endpoints
-  // Conversations list paginated retrieval
   static const String getChatList = "/conversation/get-chat-list";
-  // Paginated message history retrieval for a specific conversation
   static String getMessages(String conversationId) =>
       "/message/get-messages/$conversationId";
-  // Paginated message history retrieval with another user profile ID
   static String getMessagesWith(String otherProfileId) =>
       "/message/get-messages-with/$otherProfileId";
   static String fileUpload = "/file-upload/upload-images";

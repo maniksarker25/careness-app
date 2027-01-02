@@ -324,7 +324,6 @@ Map<String, String> english = {
   "Please enter a valid phone number.": "Please enter a valid phone number.",
   "1 Ratings": "1 Review",
 
-  // ============ NEW TRANSLATIONS — matching keys from german.dart ============
   "Customer Booking": "Customer Booking",
   "Time": "Time",
   "Date & Time": "Date & Time",

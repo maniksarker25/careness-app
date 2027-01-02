@@ -15,7 +15,7 @@ class CustomAccountRow extends StatelessWidget {
     this.icon,
     this.onTap,
     this.isColor = true,
-    this.isArrow = true, // Default value for isColor
+    this.isArrow = true,
   });
 
   @override
@@ -36,7 +36,6 @@ class CustomAccountRow extends StatelessWidget {
             icon ?? Assets.icons.profile.svg(),
             const SizedBox(width: 17),
             Expanded(
-              // maxLines: 2 with ellipsis ensures long text never collides with or pushes against arrow
               child: Text(
                 maxLines: 2,
                 text,
@@ -49,7 +48,6 @@ class CustomAccountRow extends StatelessWidget {
               ),
             ),
             if (isArrow) ...[
-              // 12px buffer ensures clean spacing from chevron
               const SizedBox(width: 12),
               Assets.icons.arrowRight.svg(),
             ],

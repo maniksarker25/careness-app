@@ -10,8 +10,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// N-01: payment block of a completed online booking in the owner sheet:
-/// paid / refunded amounts, the 48 hour refund window and the refund action.
+/// N-01: paid/refunded amounts, 48h refund window and refund action
+/// of a completed online booking.
 class OwnerPaymentPanel extends StatefulWidget {
   final String bookingId;
   const OwnerPaymentPanel({super.key, required this.bookingId});

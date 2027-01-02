@@ -117,7 +117,6 @@ class _SalesScreenState extends State<SalesScreen> {
           ),
         ],
       ),
-      // pull-to-refresh re-queries latest financial performance and sales numbers
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
@@ -301,7 +300,7 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
-  /// Q5: how the recognised revenue is made up, platform fee as its own line.
+  /// Q5: recognised revenue breakdown, platform fee as its own line.
   Widget _buildReconciliation(RecognisedRevenue r) {
     Widget line(String label, String value,
             {bool bold = false, Color? color}) =>

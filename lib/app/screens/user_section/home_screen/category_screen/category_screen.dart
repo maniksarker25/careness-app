@@ -31,11 +31,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
   final SavedController savedController = Get.find<SavedController>();
   final ScrollController _scrollController = ScrollController();
 
-  // attach scroll listener to trigger pagination when reaching bottom of view
   @override
   void initState() {
     super.initState();
-    // Trigger fresh category fetch whenever screen mounts
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getCategoryByShop();
     });
@@ -50,7 +48,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
     });
   }
 
-  // dispose scroll controller and delete category controller to prevent memory hold
   @override
   void dispose() {
     _scrollController.dispose();
@@ -68,7 +65,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
     return Scaffold(
         backgroundColor: AppColors.white,
 
-        ///============================Category screen=================
         appBar: AppBar(
           surfaceTintColor: Colors.transparent,
           backgroundColor: AppColors.white,
@@ -84,7 +80,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           actions: [
             PopupMenuButton<String>(
               color: AppColors.white,
-              icon: Assets.icons.filter.svg(), // Your SVG icon for filter
+              icon: Assets.icons.filter.svg(),
               onSelected: (String value) {
                 if (value == "All") {
                   controller.selectedTab.value = "All";
@@ -372,16 +368,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
                                                     fontWeight: FontWeight.w500,
                                                   ),
 
-                                                  // address and favorite icon
                                                   Row(
                                                     children: [
-                                                      // icon
                                                       Assets.icons.location
                                                           .svg(),
 
                                                       Gap(5.w),
 
-                                                      // address
                                                       Expanded(
                                                         child: CustomText(
                                                           textAlign:
@@ -398,7 +391,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
                                                       const Spacer(),
 
-                                                      // favorite button
                                                       InkWell(
                                                         onTap: () async {
                                                           final shopId =

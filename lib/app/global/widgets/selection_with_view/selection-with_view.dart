@@ -5,7 +5,6 @@ import 'package:carenes/app/utils/custom_assets/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Section With View All Button Widget
 class SectionWithViewAll extends StatelessWidget {
   final String title;
   final VoidCallback onViewAllTap;

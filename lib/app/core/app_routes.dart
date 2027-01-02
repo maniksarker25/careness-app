@@ -68,18 +68,15 @@ import 'package:get/get.dart';
 class AppRoute {
   AppRoute._();
 
-  ///==================== Initial Routes ====================
   static const String splashScreen = "/SplashScreen";
   static const String roleScreen = "/RoleScreen";
 
-  ///=============================Authentication===============
   static const String chooseAuth = "/ChooseAuth";
   static const String signInScreen = "/SignInScreen";
   static const String signUpScreen = "/SignUpScreen";
   static const String homeScreen = "/HomeScreen";
   static const String bookingScreen = "/BookingScreen";
 
-  ///===================================Account===================
   static const String profileScreen = "/ProfileScreen";
   static const String changePasswordScreen = "/ChangePasswordScreen";
   static const String notificationScreen = "/NotificationScreen";
@@ -141,7 +138,6 @@ class AppRoute {
   static const String shopInactiveScreen = "/ShopInactiveScreen";
 
   static List<GetPage> routes = [
-    ///==================== Initial Routes ====================
     GetPage(
       name: splashScreen,
       page: () => const SplashScreen(),
@@ -151,53 +147,42 @@ class AppRoute {
       page: () => RoleScreen(),
     ),
 
-    ///=============================Authentication===============
-
     GetPage(
       name: chooseAuth,
       page: () => const ChooseAuth(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: signInScreen,
       page: () => SignInScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: signUpScreen,
       page: () => const SignUpScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: forgetPassword,
       page: () => ForgetPassword(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: resetPasswordScreen,
       page: () => ResetPasswordScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: otpScreen,
       page: () => OtpScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: homeScreen,
       page: () => const HomeScreen(),
     ),
 
-    ///===================================User Account===================
     GetPage(
       name: profileScreen,
       page: () => ProfileScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: changePasswordScreen,
       page: () => const ChangePasswordScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: notificationSettingsScreen,
@@ -206,22 +191,18 @@ class AppRoute {
     GetPage(
       name: notificationScreen,
       page: () => NotificationScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: chartsScreen,
       page: () => const ChartsScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: termsScreen,
       page: () => const TermsScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: privacyScreen,
       page: () => const PrivacyScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: imprintScreen,
@@ -230,7 +211,6 @@ class AppRoute {
     GetPage(
       name: languageScreen,
       page: () => LanguageScreen(),
-      // customTransition: SlideBlurTransition()
     ),
     GetPage(
       name: messagingScreen,
@@ -241,7 +221,6 @@ class AppRoute {
       page: () => const DeleteAccount(),
     ),
 
-    ///===================================Account===================
     GetPage(
       name: searchScreen,
       page: () => const SearchScreen(),

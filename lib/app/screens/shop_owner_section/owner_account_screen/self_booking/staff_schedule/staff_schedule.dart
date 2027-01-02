@@ -40,18 +40,16 @@ class _StaffScheduleState extends State<StaffSchedule> {
   String? selectedStaffId;
   int selectedDateIndex = -1;
   int selectedTimeIndex = -1;
-  // total duration of the chosen services (0 = unknown -> one slot)
+  // Total duration of chosen services (0 = unknown, one slot)
   int durationMinutes = 0;
   final RxBool isFetchingDates = false.obs;
   final RxBool isFetchingTimes = false.obs;
   String shopId = "";
   dynamic selectedServiceIds;
 
-  // checks whether a time slot is in the past relative to the selected date
   bool isPastSlot(String? timeStr, DateTime? date) {
     if (timeStr == null || date == null) return false;
     final now = DateConverter.toSalonTime(DateTime.now());
-    // only slots on today can be "past"; future dates are always valid
     if (date.year != now.year ||
         date.month != now.month ||
         date.day != now.day) {
@@ -70,12 +68,10 @@ class _StaffScheduleState extends State<StaffSchedule> {
     return false;
   }
 
-  // initialize available staff, dates, and times on screen mount
   @override
   void initState() {
     super.initState();
 
-    // safely extract navigation arguments once on initialization
     if (Get.arguments != null && Get.arguments is Map<String, dynamic>) {
       final Map<String, dynamic> arguments =
           Get.arguments as Map<String, dynamic>;
@@ -84,7 +80,7 @@ class _StaffScheduleState extends State<StaffSchedule> {
       if (rawDuration is int) durationMinutes = rawDuration;
       shopId = arguments["data"]?.toString() ?? "";
     } else {
-      // scheduling navigation back after the current build frame completes prevents overlay mutation crashes
+      // Pop after the frame to avoid overlay mutation errors
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           Get.back();
@@ -93,21 +89,17 @@ class _StaffScheduleState extends State<StaffSchedule> {
       return;
     }
 
-    // load initial staff data for the shop after the initial layout phase
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || shopId.isEmpty) return;
 
-      // fetch staff list for the shop
       await staffController.getMyStaff();
 
       if (!mounted) return;
 
-      // automatically pre-select the first available staff and their available date and time
       if (staffController.myStaffList.isNotEmpty) {
         selectedStaffId = staffController.myStaffList[0].id;
         selectedStaffIndex = 0;
 
-        // load dates for the first staff member
         isFetchingDates.value = true;
         await userShopBookingController.getAvailableDate(
           staffId: selectedStaffId!,
@@ -117,7 +109,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
 
         if (!mounted) return;
 
-        // select the first date that is genuinely open for booking
         if (userShopBookingController.staffDateList.isNotEmpty) {
           int firstAvailableDateIdx =
               userShopBookingController.staffDateList.indexWhere(
@@ -134,7 +125,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
               DateFormat('yyyy-MM-dd').format(firstDate ?? DateTime.now());
           selfBookingController.dateController.text = formattedDate;
 
-          // fetch matching time slots for the pre-selected date
           _fetchTimes(selectedStaffId!, formattedDate, firstDate);
           if (mounted) setState(() {});
         }
@@ -142,16 +132,15 @@ class _StaffScheduleState extends State<StaffSchedule> {
     });
   }
 
-  // fetch available dates and synchronize time slots when changing selected staff
   void _fetchStaffDates(String staffId) async {
     try {
       isFetchingDates.value = true;
-      // Stale time slots from the previous staff must be cleared immediately so they are not rendered
+      // Clear stale slots of the previous staff member
       userShopBookingController.staffAvailableTimeList.clear();
       selfBookingController.startTimeController.clear();
       selectedTimeIndex = -1;
 
-      // Preserve currently chosen date string to maintain selection continuity across staff if possible
+      // Keep the selected date across staff changes if possible
       final String prevDateStr =
           selfBookingController.dateController.text.trim();
 
@@ -162,7 +151,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
       if (!mounted) return;
 
       if (userShopBookingController.staffDateList.isNotEmpty) {
-        // Attempt to find the previously selected date in the newly chosen staff's calendar
         int targetDateIndex = -1;
         if (prevDateStr.isNotEmpty) {
           targetDateIndex =
@@ -174,14 +162,12 @@ class _StaffScheduleState extends State<StaffSchedule> {
           });
         }
 
-        // If previous date is not available with this staff member, pick the first available date
         if (targetDateIndex == -1) {
           targetDateIndex = userShopBookingController.staffDateList.indexWhere(
             (item) => item.isAvailable == true,
           );
         }
 
-        // Fallback to first entry if none explicitly marked available
         if (targetDateIndex == -1) {
           targetDateIndex = 0;
         }
@@ -196,7 +182,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
           selfBookingController.dateController.text = selectedDateStr;
         });
 
-        // Automatically fetch times for the selected date to keep the booking flow continuous
         _fetchTimes(staffId, selectedDateStr, selectedDate);
       } else {
         setState(() {
@@ -211,7 +196,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
     }
   }
 
-  // fetch available times for staff and date; the owner must pick a slot
   void _fetchTimes(String staffId, String date,
       [DateTime? selectedDate]) async {
     if (mounted) setState(() => selectedTimeIndex = -1);
@@ -242,11 +226,9 @@ class _StaffScheduleState extends State<StaffSchedule> {
     _fetchTimes(selectedStaffId!, newDateStr, data.date);
   }
 
-  // build widget tree for shop owner staff schedule
   @override
   Widget build(BuildContext context) {
     if (shopId.isEmpty) {
-      // return a blank scaffold while the scheduled pop callback executes to prevent rendering broken layouts
       return const Scaffold(
         backgroundColor: AppColors.white,
         body: SizedBox.shrink(),
@@ -254,16 +236,11 @@ class _StaffScheduleState extends State<StaffSchedule> {
     }
 
 
-    // total usable width after screen padding (16px × 2 sides)
     final double screenWidth = MediaQuery.of(context).size.width - 32;
     const double gridSpacing = 12.0;
 
-    // --- staff grid ---
-    // each cell needs ~90px wide for avatar + name; clamp between 3-6 columns
     final int staffColumns = (screenWidth / 90).floor().clamp(3, 6);
-    // fixed row height: avatar (52px) + border ring (3px) + gap (6px)
-    //   + name text (18px) + top/bottom padding (12px) + safety (19px) = 110px
-    // using mainAxisExtent avoids brittle aspect-ratio arithmetic entirely
+    // Fixed row height so StaffCard cannot overflow
     const double staffRowHeight = 110.0;
 
     return Scaffold(
@@ -291,7 +268,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
         ),
         child: CustomButton(
           isRadius: true,
-          // grey until a time has actively been chosen
           fillColor: selectedTimeIndex >= 0
               ? AppColors.primaryColor
               : Colors.grey.shade400,
@@ -337,7 +313,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Obx(() {
-          // only show full-screen loader on initial mount before staff list is loaded
           if (staffController.myStaffList.isEmpty &&
               staffController.rxRequestStatus.value == Status.loading) {
             return const CustomLoader();
@@ -363,7 +338,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ///========✅ select staff section ==============
 
                     CustomText(
                       text: AppStrings.selectStaff.tr,
@@ -373,8 +347,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
                       bottom: 10,
                     ),
 
-                    // staff grid — shrinkWrap so it sizes to its content
-                    // inside the outer SingleChildScrollView
                     staffController.myStaffList.isEmpty
                         ? Center(
                             child: CustomText(
@@ -386,16 +358,12 @@ class _StaffScheduleState extends State<StaffSchedule> {
                           )
                         : GridView.builder(
                             shrinkWrap: true,
-                            // nested inside SingleChildScrollView so own
-                            // scrolling must be disabled
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: staffColumns,
                               crossAxisSpacing: gridSpacing,
                               mainAxisSpacing: gridSpacing,
-                              // mainAxisExtent gives an exact pixel height so the
-                              // Column inside StaffCard can never overflow
                               mainAxisExtent: staffRowHeight,
                             ),
                             itemCount: staffController.myStaffList.length,
@@ -427,8 +395,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
                           ),
 
                     const SizedBox(height: 24),
-
-                    ///========✅ select date section ==============
 
                     CustomText(
                       text: AppStrings.selectDateAnd.tr,
@@ -464,8 +430,6 @@ class _StaffScheduleState extends State<StaffSchedule> {
                     }),
 
                     const SizedBox(height: 24),
-
-                    ///========✅ select time section ==============
 
                     CustomText(
                       text: AppStrings.selectTime.tr,

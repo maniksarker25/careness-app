@@ -17,8 +17,8 @@ class RatingScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<RatingScreen> {
-  double salonRating = 5.0; // Store the rating for the salon
-  double staffRating = 5.0; // Store the rating for the staff
+  double salonRating = 5.0;
+  double staffRating = 5.0;
 
   final BookingController bookingController = Get.find<BookingController>();
   late String shopId;
@@ -47,7 +47,6 @@ class _ReviewScreenState extends State<RatingScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡ratings appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent: AppStrings.ratings.tr,
         iconData: Icons.arrow_back,
@@ -58,7 +57,6 @@ class _ReviewScreenState extends State<RatingScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡ratings Shop💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
               Text(
                 "${'Rate your experience with'.tr} '$shopName':",
                 style:
@@ -84,7 +82,6 @@ class _ReviewScreenState extends State<RatingScreen> {
               ),
               const SizedBox(height: 24),
 
-              ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Comment💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
               Text(
                 AppStrings.writeYourOverallExperience.tr,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -98,7 +95,6 @@ class _ReviewScreenState extends State<RatingScreen> {
               ),
               const SizedBox(height: 24),
 
-              ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡ratings Staff💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
               if (staffId.isNotEmpty) ...[
                 Text(
                   "Rate your experience with the selected staff:".tr,
@@ -125,8 +121,6 @@ class _ReviewScreenState extends State<RatingScreen> {
                 ),
                 const SizedBox(height: 32),
               ],
-
-              ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Submit Button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
               bookingController.isRatingLoading.value
                   ? const CustomLoader()

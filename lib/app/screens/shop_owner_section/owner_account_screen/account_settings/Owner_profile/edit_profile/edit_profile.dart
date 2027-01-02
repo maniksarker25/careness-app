@@ -102,7 +102,6 @@ class _EditProfileState extends State<EditProfile> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /// Profile Image
                   Align(
                     alignment: Alignment.center,
                     child: GestureDetector(
@@ -114,14 +113,12 @@ class _EditProfileState extends State<EditProfile> {
                             width: 94.w,
                             child: ClipOval(
                               child: profileController.image.isNotEmpty
-                                  // Case 1: User just picked a new local image
                                   ? Image.file(
                                       File(profileController.image.value),
                                       fit: BoxFit.cover,
                                       width: 94.w,
                                       height: 94.h,
                                     )
-                                  // Case 2: User has an existing server profile image
                                   : (profileController.profileData.value
                                               .profileImage?.isNotEmpty ==
                                           true
@@ -141,7 +138,6 @@ class _EditProfileState extends State<EditProfile> {
                                             fit: BoxFit.cover,
                                           ),
                                         )
-                                      // Case 3: No image at all — show placeholder asset
                                       : Image.asset(
                                           Assets.images.carenes.path,
                                           fit: BoxFit.cover,
@@ -168,7 +164,6 @@ class _EditProfileState extends State<EditProfile> {
                     ),
                   ),
 
-                  /// First Name
                   Gap(24.h),
                   CustomFromCard(
                     title: AppStrings.firstName.tr,
@@ -178,7 +173,6 @@ class _EditProfileState extends State<EditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Last Name
                   CustomFromCard(
                     title: AppStrings.lastName.tr,
                     controller: profileController.lastNameController,
@@ -187,7 +181,6 @@ class _EditProfileState extends State<EditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Phone Number
                   CustomFromCard(
                     title: AppStrings.phoneNumber.tr,
                     controller: profileController.phoneNumberController,
@@ -213,7 +206,6 @@ class _EditProfileState extends State<EditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Gender
                   CustomText(
                     textAlign: TextAlign.start,
                     text: AppStrings.selectGender.tr,
@@ -246,7 +238,6 @@ class _EditProfileState extends State<EditProfile> {
                   ),
                   Gap(12.h),
 
-                  /// Address — Google Places Autocomplete
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -317,7 +308,6 @@ class _EditProfileState extends State<EditProfile> {
                   ),
                   Gap(24.h),
 
-                  /// Save Button
                   profileController.isProfileEdit.value
                       ? const CustomLoader()
                       : CustomButton(

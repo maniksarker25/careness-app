@@ -27,7 +27,6 @@ class StaffBusinessHour extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡businessHours Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent: AppStrings.businessHours.tr,
         iconData: Icons.arrow_back,
@@ -37,7 +36,7 @@ class StaffBusinessHour extends StatelessWidget {
         child: Obx(() {
           if (businessController.rxRequestStatus.value == Status.loading) {
             return const Center(
-                child: CustomLoader()); // Show loader during initial load
+                child: CustomLoader());
           }
 
           return Column(
@@ -47,7 +46,7 @@ class StaffBusinessHour extends StatelessWidget {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     businessController.rxRequestStatus.value =
-                        Status.loading; // Show loader while refreshing
+                        Status.loading;
                     await businessController.initializeBusinessHours();
                   },
                   child: Obx(() {
@@ -64,7 +63,6 @@ class StaffBusinessHour extends StatelessWidget {
                           onTap: () {
                             businessController.initializeBusinessHours();
 
-// Retry fetching data on error
                           },
                         );
 
@@ -96,14 +94,13 @@ class StaffBusinessHour extends StatelessWidget {
                         );
 
                       default:
-                        return const SizedBox(); // Fallback for unexpected status
+                        return const SizedBox();
                     }
                   }),
                 ),
               ),
               const SizedBox(height: 16),
 
-              ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡blockedHours💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
               Expanded(
                 flex: 1,
                 child: CustomTextField(
@@ -137,20 +134,18 @@ class StaffBusinessHour extends StatelessWidget {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Header Row with Close Button
                   Row(
                     children: [
                       const Spacer(),
                       GestureDetector(
                         onTap: () {
-                          Navigator.of(context).pop(); // Close the dialog
+                          Navigator.of(context).pop();
                         },
                         child: const Icon(Icons.close),
                       ),
                     ],
                   ),
 
-                  // dynamic day name title with localization support
                   CustomText(
                     text: name.tr,
                     color: AppColors.black,
@@ -159,7 +154,6 @@ class StaffBusinessHour extends StatelessWidget {
                     bottom: 15,
                   ),
 
-                  // Start Time and End Time Fields
                   Row(
                     children: [
                       Expanded(
@@ -252,7 +246,6 @@ class StaffBusinessHour extends StatelessWidget {
                     ],
                   ),
 
-                  // Checkbox for Mark Closed
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -275,7 +268,6 @@ class StaffBusinessHour extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  // Action Buttons
                   Row(
                     children: [
                       Expanded(

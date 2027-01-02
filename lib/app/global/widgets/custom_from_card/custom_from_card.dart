@@ -54,7 +54,7 @@ class CustomFromCard extends StatelessWidget {
           prefixIcon: prefixIcon,
           maxLines: isPassword
               ? 1
-              : (maxLine ?? 1), // Ensure single line for password
+              : (maxLine ?? 1),
           hintStyle: const TextStyle(color: AppColors.secondaryDark),
           readOnly: isRead,
           validator: validator,

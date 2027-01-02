@@ -12,7 +12,6 @@ import 'package:get/get.dart';
 
 class OwnerServiceController extends GetxController {
   String selectedServiceName = "";
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Text Controllers💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final serviceNameController = TextEditingController();
   final durationController = TextEditingController();
   final priceController = TextEditingController();
@@ -21,16 +20,12 @@ class OwnerServiceController extends GetxController {
   final TextEditingController categoryController = TextEditingController();
   final colorController = TextEditingController();
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Reactive Variables💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   RxBool isServiceUpdateLoading = false.obs;
   Rx<Status> rxRequestStatus = Status.loading.obs;
   Rx<Status> rxCategoryStatus = Status.loading.obs;
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Predefined Service List💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final List<String> serviceList = ['Everyone', 'Male', 'Female'];
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Service Create💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isServiceLoading = false.obs;
   serviceCreate({required String id}) async {
     isServiceLoading.value = true;
@@ -66,7 +61,6 @@ class OwnerServiceController extends GetxController {
     }
   }
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Service Update💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   serviceUpdate({required String categoryId, required String id}) async {
     isServiceUpdateLoading.value = true;
 
@@ -101,7 +95,6 @@ class OwnerServiceController extends GetxController {
     }
   }
 
-  /// Clear Form Fields
   void serviceClear() {
     serviceNameController.clear();
     durationController.clear();
@@ -109,8 +102,6 @@ class OwnerServiceController extends GetxController {
     shopCategoryController.clear();
     serviceController.clear();
   }
-
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Fetch Service Categories💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   RxList<MyServiceCategoryList> myServiceCategoryList =
       <MyServiceCategoryList>[].obs;
@@ -135,7 +126,6 @@ class OwnerServiceController extends GetxController {
     }
   }
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Get My Service💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
   RxList<ServiceList> myServiceList = <ServiceList>[].obs;
@@ -160,8 +150,6 @@ class OwnerServiceController extends GetxController {
     }
   }
 
-//: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Predefined Color💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   final List<Map<String, dynamic>> colorOptions = [
     {'color': const Color(0xffC7DCA7), 'label': 'Tea Green'},
     {'color': const Color(0xff9BB8CD), 'label': 'Dusty Sky Blue'},
@@ -169,7 +157,6 @@ class OwnerServiceController extends GetxController {
     {'color': const Color(0xff00FFFF), 'label': 'Aqua'},
   ];
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡CategoryCreate💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isCategoryLoading = false.obs;
 
   categoryCreate() async {
@@ -199,7 +186,6 @@ class OwnerServiceController extends GetxController {
     }
   }
 
-  //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Category Update💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isUpdateCategory = false.obs;
 
   categoryUpdate({required String id}) async {
@@ -227,7 +213,6 @@ class OwnerServiceController extends GetxController {
     }
   }
 
-//: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Category Delete💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isCategoryDelete = false.obs;
 
   categoryDelete({required String id}) async {
@@ -250,7 +235,6 @@ class OwnerServiceController extends GetxController {
     refresh();
   }
 
-  //========Update=========
   @override
   void onInit() {
     getMyServiceCategory();

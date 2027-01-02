@@ -1,10 +1,8 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-/// One rating format for the whole app.
-///
-/// The API sends `totalRating` as the SUM of all ratings and
-/// `totalRatingCount` as the number of ratings, so the average is derived here.
+/// One rating format for the app. The API's `totalRating` is a SUM,
+/// so the average is derived here.
 class RatingText {
   RatingText._();
 

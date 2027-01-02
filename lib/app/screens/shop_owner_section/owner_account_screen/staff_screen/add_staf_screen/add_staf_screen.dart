@@ -70,7 +70,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
 
     String? existingPhone;
     if (isEdit) {
-      // Find the correct staff member by ID to populate details reliably
       final staff = staffController.myStaffList.firstWhere(
         (element) => element.id == staffId,
         orElse: () => MyStaffData(),
@@ -90,7 +89,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           staffController.startDateController.text = "";
         }
 
-        // Parse services safely
         if (staff.services == "all-services") {
           staffController.selectedServiceId = "all-services";
           staffController.isAllSelected = true;
@@ -108,7 +106,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           staffController.isAllSelected = false;
         }
 
-        // Parse color safely
         if (staff.appointmentColor != null) {
           staffController.colorController.text = staff.appointmentColor!;
         } else {
@@ -118,15 +115,14 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
         staffController.image.value = staff.profileImage ?? "";
       }
     } else {
-      // Prefill default color for new staff creation
       staffController.colorController.text = "#C7DCA7";
-      // Prefill all-services so new staff has all services initially selected
+      // New staff start with all services selected
       staffController.selectedServiceId = "all-services";
       staffController.serviceController.text = "all-services";
       staffController.isAllSelected = true;
     }
 
-    // Ensure shop owner service list is loaded so dropdown has items
+    // Load shop services so the dropdown has items
     serviceController.getMyService();
 
     _detectInitialCountry(existingPhone: existingPhone);
@@ -155,7 +151,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
 
   @override
   void dispose() {
-    // Clean up controller fields on leaving screen to prevent prefill issues
+    // Clear fields so values do not carry over
     staffController.clearField();
     staffController.image.value = "";
     super.dispose();
@@ -178,7 +174,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     }
   }
 
-  // build widget tree for add/edit staff screen
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -188,7 +183,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
             isEdit ? AppStrings.editStaffDetails.tr : AppStrings.addStaff.tr,
         iconData: Icons.arrow_back,
       ),
-      // SafeArea prevents system navigation bar overlap on physical devices
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -200,10 +194,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // omit duplicate heading since the appbar already displays the screen title
                     const Gap(16),
 
-                    /// Image Selection
                     Align(
                       alignment: Alignment.center,
                       child: GestureDetector(
@@ -272,7 +264,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
 
                     const Gap(24),
 
-                    /// Full Name
                     CustomFromCard(
                       hinText: AppStrings.enterFullName.tr,
                       title: AppStrings.fullName.tr,
@@ -286,7 +277,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(16),
 
-                    /// Speciality
                     CustomFromCard(
                       hinText: AppStrings.typeHere.tr,
                       title: AppStrings.specialityTo.tr,
@@ -300,7 +290,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(16),
 
-                    /// Contact
                     CustomFromCard(
                       hinText: AppStrings.typeHere.tr,
                       title: AppStrings.contact.tr,
@@ -331,7 +320,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(16),
 
-                    /// Email
                     CustomFromCard(
                       hinText: AppStrings.enterYourEmail.tr,
                       title: AppStrings.email.tr,
@@ -348,7 +336,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(16),
 
-                    /// Start Date
                     CustomText(
                       text: AppStrings.employeeStartDate.tr,
                       fontWeight: FontWeight.w500,
@@ -377,7 +364,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(16),
 
-                    /// Services
                     CustomText(
                       text: AppStrings.servicesThisStaff.tr,
                       fontWeight: FontWeight.w500,
@@ -392,7 +378,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                         if (selectedId.isEmpty) return null;
                         if (selectedId == "all-services") return "all-services";
 
-                        // Prevent runtime crashes by verifying if selectedId is in the list
+                        // Only use selectedId if it exists in the list (avoids a crash)
                         bool exists = false;
                         for (var category in serviceController.myServiceList) {
                           if (category.services != null) {
@@ -463,7 +449,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(16),
 
-                    /// Appointment Color
                     CustomText(
                       text: AppStrings.appointmentColor.tr,
                       fontWeight: FontWeight.w500,
@@ -542,7 +527,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     ),
                     const Gap(24),
 
-                    /// View Schedule Button (only in Edit mode)
                     if (isEdit) ...[
                       CustomButton(
                         fillColor: AppColors.black,
@@ -555,7 +539,6 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                       const Gap(16),
                     ],
 
-                    /// Submit Add/Save Button
                     staffController.isStaffCreate.value ||
                             staffController.isStaffUpdate.value
                         ? const Center(child: CustomLoader())

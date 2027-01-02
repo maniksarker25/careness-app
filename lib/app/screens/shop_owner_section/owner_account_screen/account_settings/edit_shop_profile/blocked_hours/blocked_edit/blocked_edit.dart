@@ -63,12 +63,10 @@ class _BlockedEditState extends State<BlockedEdit> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            /// Summary of Blocked Hours
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                // using withValues to avoid precision loss per flutter sdk guidelines
                 color: AppColors.primaryColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: AppColors.primaryColor, width: 1.2),
@@ -105,7 +103,6 @@ class _BlockedEditState extends State<BlockedEdit> {
             ),
             const SizedBox(height: 10),
 
-            /// List of Blocked Hours and New Slots
             Expanded(
               child: ListView(
                 children: [
@@ -122,15 +119,12 @@ class _BlockedEditState extends State<BlockedEdit> {
                     Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: List.generate(
-                          // Use the smaller value between blockedHourLength and businessHourList.length
                           (int.tryParse(blockedHourLength) ?? 0).clamp(
                               0, businessController.businessHourList.length),
                           (index) {
-                            // Access the current business hour safely
                             var currentBusinessHour =
                                 businessController.businessHourList[index];
 
-                            // Set up TextEditingController for Start Time and End Time
                             TextEditingController startTimeController =
                                 TextEditingController(
                               text: currentBusinessHour.blockHours != null &&
@@ -151,7 +145,6 @@ class _BlockedEditState extends State<BlockedEdit> {
                                   : "No end time",
                             );
 
-                            // Return UI for the current row
                             return Padding(
                               padding:
                                   const EdgeInsets.symmetric(vertical: 8.0),
@@ -212,7 +205,6 @@ class _BlockedEditState extends State<BlockedEdit> {
                           },
                         )),
 
-                  /// New Blocked Slots
                   ..._blockedSlots.map(
                     (slot) {
                       return Padding(
@@ -239,14 +231,12 @@ class _BlockedEditState extends State<BlockedEdit> {
                                           return MediaQuery(
                                             data: MediaQuery.of(context)
                                                 .copyWith(
-                                              // enforce 24-hour time picker format
                                               alwaysUse24HourFormat: true,
                                             ),
                                             child: child!,
                                           );
                                         },
                                       );
-                                      // ensure widget is still mounted before accessing context across async gap
                                       if (pickedTime != null &&
                                           context.mounted) {
                                         final String hour = pickedTime.hour
@@ -287,14 +277,12 @@ class _BlockedEditState extends State<BlockedEdit> {
                                           return MediaQuery(
                                             data: MediaQuery.of(context)
                                                 .copyWith(
-                                              // enforce 24-hour time picker format
                                               alwaysUse24HourFormat: true,
                                             ),
                                             child: child!,
                                           );
                                         },
                                       );
-                                      // ensure widget is still mounted before accessing context across async gap
                                       if (pickedTime != null &&
                                           context.mounted) {
                                         final String hour = pickedTime.hour
@@ -328,7 +316,6 @@ class _BlockedEditState extends State<BlockedEdit> {
 
                   const SizedBox(height: 10),
 
-                  /// Add Blocked Slot Button
                   GestureDetector(
                     onTap: addAnotherBlock,
                     child: Container(
@@ -355,7 +342,6 @@ class _BlockedEditState extends State<BlockedEdit> {
                   ),
                   const SizedBox(height: 15),
 
-                  /// Submit Button
                   Obx(
                     () => businessController.isAddBlocked.value
                         ? const CustomLoader()

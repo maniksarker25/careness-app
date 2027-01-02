@@ -3,10 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 class DateConverter {
-  /// Salon time zone is always Europe/Berlin, whatever the device time zone is.
-  /// Returns a wall-clock DateTime (flagged non-UTC) holding Berlin time for
-  /// the given instant. EU DST: last Sunday of March 01:00 UTC to last Sunday
-  /// of October 01:00 UTC is UTC+2, otherwise UTC+1.
+  /// Salon-local (Europe/Berlin) wall-clock time, with EU DST rules
   static DateTime toSalonTime(DateTime dateTime) {
     final DateTime utc = dateTime.toUtc();
     DateTime lastSunday(int month) {
@@ -75,10 +72,8 @@ class DateConverter {
 
   String formatHHMMADD(String dateString) {
     try {
-      // Parse the UTC date string
       DateTime date = toSalonTime(DateTime.parse(dateString));
 
-      // Format the date into a human-readable format
       String formattedDate = DateFormat("hh:mm a MMM d").format(date);
 
       return formattedDate;
@@ -87,17 +82,12 @@ class DateConverter {
     }
   }
 
-  // Method to format the date from a string — now uses .toLocal()
   static String formatDate(dynamic dateStr, {String format = 'dd.MM.yyyy'}) {
     try {
-      // Ensure the dateStr is converted to a String
-      String dateString = dateStr.toString(); // Cast to String
-      // Parse the string into a DateTime object
+      String dateString = dateStr.toString();
       DateTime dateTime = toSalonTime(DateTime.parse(dateString));
-      // Use the intl package to format the DateTime into the desired string format
       return DateFormat(format).format(dateTime);
     } catch (e) {
-      // Handle any parsing errors or invalid date strings
       return 'Invalid date';
     }
   }
@@ -108,13 +98,10 @@ class DateConverter {
         "${date.year.toString()}";
   }
 
-  /// Existing method to estimate the date string, if applicable
   static String estimateCalender(DateTime date) {
-    // Your existing implementation here (if needed)
-    return formatDate(date); // Call formatDate if you want the same format
+    return formatDate(date);
   }
 
-  // Method to estimate or modify dates (example purpose)
   static String estimatedDates(dynamic dateStr) {
     return formatDate(dateStr);
   }
@@ -124,18 +111,13 @@ class DateConverter {
     return now.toUtc();
   }
 
-  ///=============== Calculate Time of Day ===============
-
   static String getTimePeriod() {
-    // Get the current hour of the day
     int currentHour = DateTime.now().hour;
 
-    // Define the boundaries for morning, noon, and evening
     int morningBoundary = 6;
     int noonBoundary = 12;
     int eveningBoundary = 18;
 
-    // Determine the time period based on the current hour
     if (currentHour >= morningBoundary && currentHour < noonBoundary) {
       return "Good Morning";
     } else if (currentHour >= noonBoundary && currentHour < eveningBoundary) {
@@ -145,12 +127,11 @@ class DateConverter {
     }
   }
 
-  /// converts 12-hour (e.g. "2:00 PM") or 24-hour time strings into standard 24-hour HH:mm format
+  /// Converts 12h or 24h time strings to HH:mm
   static String convertTo24Hour(String timeStr) {
     final String trimmed = timeStr.trim();
     if (trimmed.isEmpty) return "";
 
-    // regex handles 12-hour AM/PM formats and already formatted 24-hour time strings
     final RegExp regExp =
         RegExp(r'^(\d{1,2}):(\d{2})\s*(AM|PM)?$', caseSensitive: false);
     final RegExpMatch? match = regExp.firstMatch(trimmed);
@@ -170,7 +151,6 @@ class DateConverter {
       return '$formattedHour:$formattedMinute';
     }
 
-    // fallback intl parsing if regex pattern didn't match
     final List<String> formats = [
       'h:mm a',
       'hh:mm a',
@@ -187,21 +167,17 @@ class DateConverter {
         final String formattedMinute = parsed.minute.toString().padLeft(2, '0');
         return '$formattedHour:$formattedMinute';
       } catch (_) {
-        // try next format pattern
       }
     }
 
     return trimmed;
   }
 
-  // weekday chronological ordering helper
-  /// returns numerical weekday order (1 for monday to 7 for sunday)
-  /// provides deterministic calendar ordering for opening hours rather than relying on backend insertion order
+  /// Weekday order (Monday = 1), independent of backend order
   static int getWeekdayOrder(String? day) {
     if (day == null) return 999;
     final String normalized = day.trim().toLowerCase();
 
-    // lookup table mapping both english and german day names / abbreviations to standard 1..7 order
     const Map<String, int> dayOrderMap = {
       'monday': 1,
       'montag': 1,
@@ -238,7 +214,7 @@ class DateConverter {
       return dayOrderMap[normalized]!;
     }
 
-    // fallback prefix check in case day strings contain localized plurals or punctuation
+    // Prefix match for plurals or punctuation
     if (normalized.startsWith('mo')) return 1;
     if (normalized.startsWith('di') || normalized.startsWith('tu')) return 2;
     if (normalized.startsWith('mi') || normalized.startsWith('we')) return 3;

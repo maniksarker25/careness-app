@@ -25,14 +25,12 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  // dedicated scroll controller to guarantee explicit viewport positioning and desktop pointer scroll routing
   final ScrollController _scrollController = ScrollController();
   final ProfileController profileController =
       Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
           : Get.put(ProfileController(), permanent: true);
 
-  // initialize profile data on initial screen mount
   @override
   void initState() {
     super.initState();
@@ -41,36 +39,31 @@ class _AccountScreenState extends State<AccountScreen> {
     });
   }
 
-  // dispose scroll controller to prevent memory leaks
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
 
-  // build user account screen with responsive layout and mouse-wheel scrolling
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
       backgroundColor: AppColors.white,
 
-      ///=========================account===================
       appBar: CustomAppBar(
           appBarContent: AppStrings.account.tr, iconData: Icons.arrow_back),
       bottomNavigationBar: const NavBar(
         currentIndex: 3,
       ),
-      // bottom: false ensures profile options scroll completely under the translucent navigation bar
       body: SafeArea(
         bottom: false,
-        // pull-to-refresh allows customers to reload their profile info and preferences
         child: RefreshIndicator(
           color: AppColors.primaryColor,
           onRefresh: () async {
             await profileController.getProfile();
           },
-          // desktop pointer listener resolves mouse wheel and trackpad scroll signals cleanly on macos
+          // Forwards mouse wheel / trackpad scrolling on macOS
           child: Listener(
             behavior: HitTestBehavior.translucent,
             onPointerSignal: (PointerSignalEvent event) {
@@ -108,7 +101,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   Obx(() {
                     switch (profileController.rxRequestStatus.value) {
                       case Status.loading:
-                        return const CustomLoader(); // Show loading indicator
+                        return const CustomLoader();
 
                       case Status.internetError:
                         return CustomText(
@@ -186,7 +179,6 @@ class _AccountScreenState extends State<AccountScreen> {
                                       color: AppColors.black,
                                     ),
                                     const SizedBox(height: 4),
-                                    // long e-mail addresses stay on one line with an ellipsis
                                     CustomText(
                                       textAlign: TextAlign.start,
                                       maxLines: 1,
@@ -206,7 +198,6 @@ class _AccountScreenState extends State<AccountScreen> {
 
                   const SizedBox(height: 24),
 
-                  ///============================Account Settings Group===================
                   _buildSectionHeader("Account Settings"),
                   const SizedBox(height: 8),
                   _buildGroupedCard([
@@ -250,7 +241,6 @@ class _AccountScreenState extends State<AccountScreen> {
 
                   const SizedBox(height: 20),
 
-                  ///============================Preferences Group===================
                   _buildSectionHeader("Preferences"),
                   const SizedBox(height: 8),
                   _buildGroupedCard([
@@ -267,7 +257,6 @@ class _AccountScreenState extends State<AccountScreen> {
 
                   const SizedBox(height: 20),
 
-                  ///============================Support & Info Group===================
                   _buildSectionHeader("Support & Info"),
                   const SizedBox(height: 8),
                   _buildGroupedCard([
@@ -289,7 +278,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         Get.toNamed(AppRoute.privacyScreen);
                       },
                     ),
-                    // imprint (Impressum) required by § 5 DDG
+                    // Imprint (Impressum) required by § 5 DDG
                     _buildAccountRow(
                       text: "Imprint".tr,
                       icon: const Icon(
@@ -304,11 +293,10 @@ class _AccountScreenState extends State<AccountScreen> {
 
                   const SizedBox(height: 20),
 
-                  ///============================Danger & Sign Out Group===================
                   _buildSectionHeader("Actions"),
                   const SizedBox(height: 8),
                   _buildGroupedCard([
-                    // L-06 (Art. 15/20 GDPR): all account data as JSON by e-mail
+                    // L-06 (Art. 15/20 GDPR): account data export by e-mail
                     _buildAccountRow(
                       text: "Export my data".tr,
                       icon: const Icon(Icons.download_outlined,
@@ -332,12 +320,11 @@ class _AccountScreenState extends State<AccountScreen> {
                       isDanger: true,
                       showArrow: false,
                       onTap: () async {
-                        // Performs complete storage wipe, resets in-memory tokens, sockets, and routes to signIn
                         await ApiChecker.handleLogout(showMessage: false);
                       },
                     ),
                   ]),
-                  // 120.h bottom padding ensures the last action (Sign Out / Abmelden) can be scrolled completely above the floating navigation bar
+                  // Bottom padding keeps Sign Out scrollable above the nav bar
                   SizedBox(height: 120.h),
                 ],
               ),
@@ -417,7 +404,6 @@ class _AccountScreenState extends State<AccountScreen> {
             icon,
             const SizedBox(width: 16),
             Expanded(
-              // maxLines: 2 with ellipsis and dedicated trailing padding prevents text collision with chevron
               child: CustomText(
                 textAlign: TextAlign.start,
                 text: text,
@@ -429,7 +415,6 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
             if (showArrow) ...[
-              // 12px horizontal buffer ensures menu text never collides with chevron
               const SizedBox(width: 12),
               Assets.icons.arrowRight.svg(
                 colorFilter: ColorFilter.mode(

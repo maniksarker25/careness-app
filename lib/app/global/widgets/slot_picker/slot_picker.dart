@@ -9,11 +9,8 @@ import 'package:intl/intl.dart';
 
 /// Shared date strip + time grid for booking and reschedule screens.
 ///
-/// Rules (client CR-01 / CR-02):
-/// * every day stays in the strip; closed days and days without a free start
-///   are greyed out, not tappable and carry no label;
-/// * only free start times are listed, row by row, nothing preselected;
-/// * an empty day explains itself and offers the next day with free times.
+/// CR-01/02: closed or full days are greyed out; only free starts are listed,
+/// nothing preselected; an empty day offers the next day with free times.
 
 /// First bookable day after [fromIndex], or null.
 int? nextAvailableDateIndex(List<StaffDateList> dates, int fromIndex) {
@@ -148,8 +145,7 @@ class FreeSlotGrid extends StatelessWidget {
   final String? selectedTime;
   final ValueChanged<String> onSelect;
 
-  /// Reschedule only: the booking's own time on this day, shown as a
-  /// non-selectable "Current appointment" tile in its place.
+  /// Reschedule only: own time, shown as a non-selectable "current" tile
   final String? currentTime;
 
   final DateTime? nextFreeDate;

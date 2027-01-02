@@ -12,7 +12,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-// appointment rescheduling screen for customers
 class UserRescheduleScreen extends StatefulWidget {
   const UserRescheduleScreen({super.key});
 
@@ -64,8 +63,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
     return slot.isBefore(DateConverter.toSalonTime(DateTime.now()));
   }
 
-  /// Slot is in the future but inside the 2-hour notice window (server
-  /// enforces the same rule).
+  /// Inside the 2-hour notice window (server enforces it too).
   bool isTooShortNotice(String? timeStr, DateTime? date) {
     final slot = _slotDateTime(timeStr, date);
     if (slot == null) return false;
@@ -87,12 +85,11 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
       a.month == b.month &&
       a.day == b.day;
 
-  // Opens on the day of the existing appointment. No time is preselected:
-  // the customer must actively tap a slot before the request can be sent.
+  // No preselected time: the customer must tap a slot
   @override
   void initState() {
     super.initState();
-    // The controller outlives this screen; never reuse an old selection.
+    // Controller outlives this screen; never reuse an old selection
     controller.rescheduleDateController.clear();
     controller.rescheduleTimeController.clear();
     controller.staffAvailableTimeList.clear();
@@ -125,7 +122,6 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
     });
   }
 
-  // fetch available times for the selected date; selection is always reset
   void _fetchTimes(String staffId, String date) async {
     if (mounted) setState(() => selectedTimeIndex = -1);
     controller.rescheduleTimeController.clear();
@@ -157,7 +153,6 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
     _fetchTimes(staffId ?? "", newDateStr);
   }
 
-  // build widget tree for reschedule screen
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -188,7 +183,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
               ? const CustomLoader()
               : CustomButton(
                   isRadius: true,
-                  // stays grey until the customer has actively tapped a slot
+                  // Grey until the customer taps a slot
                   fillColor: hasSelection
                       ? AppColors.primaryColor
                       : Colors.grey.shade400,
@@ -213,7 +208,6 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // =================== policy notice ===================
               Container(
                 margin: EdgeInsets.only(bottom: 16.h),
                 padding: EdgeInsets.all(12.w),
@@ -248,7 +242,6 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                 ),
               ),
 
-              // =================== select date section ===================
               CustomText(
                 text: AppStrings.selectDate.tr,
                 fontSize: 20,
@@ -284,7 +277,6 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
 
               SizedBox(height: 24.h),
 
-              // =================== select time section ===================
               CustomText(
                 text: AppStrings.selectTime.tr,
                 fontSize: 20,
@@ -306,7 +298,7 @@ class _UserRescheduleScreenState extends State<UserRescheduleScreen> {
                 final selectedDate = selectedDateIndex < dates.length
                     ? dates[selectedDateIndex].date
                     : null;
-                // own appointment on this day: shown as "Current", not offered
+                // Own appointment: shown as "Current", not offered
                 final String? currentTime = _isSameDay(currentStart, selectedDate)
                     ? DateFormat('HH:mm').format(currentStart!)
                     : null;

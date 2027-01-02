@@ -25,7 +25,6 @@ class BusinessHours extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡businessHours Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent: AppStrings.businessHours.tr,
         iconData: Icons.arrow_back,
@@ -35,7 +34,7 @@ class BusinessHours extends StatelessWidget {
         child: Obx(() {
           if (businessController.rxRequestStatus.value == Status.loading) {
             return const Center(
-                child: CustomLoader()); // Show loader during initial load
+                child: CustomLoader());
           }
 
           return Column(
@@ -45,7 +44,7 @@ class BusinessHours extends StatelessWidget {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     businessController.rxRequestStatus.value =
-                        Status.loading; // Show loader while refreshing
+                        Status.loading;
                     await businessController.initializeBusinessHours();
                   },
                   child: Obx(() {
@@ -76,11 +75,6 @@ class BusinessHours extends StatelessWidget {
                             ),
                           ),
                         );
-                      // return GeneralErrorScreen(
-                      //   onTap: () {
-                      //
-                      //   },
-                      // );
 
                       case Status.completed:
                         return ListView.builder(
@@ -112,14 +106,13 @@ class BusinessHours extends StatelessWidget {
                         );
 
                       default:
-                        return const SizedBox(); // Fallback for unexpected status
+                        return const SizedBox();
                     }
                   }),
                 ),
               ),
               const SizedBox(height: 16),
 
-              ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡blockedHours💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
               Expanded(
                 flex: 1,
                 child: CustomTextField(
@@ -139,7 +132,6 @@ class BusinessHours extends StatelessWidget {
     );
   }
 
-  // dialog to view and edit opening, closing times and closed status
   void _showAlertDialog(
     BuildContext context,
     String id,
@@ -150,7 +142,6 @@ class BusinessHours extends StatelessWidget {
   ]) {
     businessController.openTimeController.text = openTime;
     businessController.closedTimeController.text = closeTime;
-    // initialize checkbox state with existing isClosed value
     businessController.isRemember.value = isClosed;
 
     showDialog(
@@ -159,26 +150,23 @@ class BusinessHours extends StatelessWidget {
         return AlertDialog(
           content: SingleChildScrollView(
             child: Obx(() {
-              // verify if day is marked closed to disable time picker inputs
               final bool isDayClosed = businessController.isRemember.value;
 
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // header row with close button
                   Row(
                     children: [
                       const Spacer(),
                       GestureDetector(
                         onTap: () {
-                          Navigator.of(context).pop(); // Close the dialog
+                          Navigator.of(context).pop();
                         },
                         child: const Icon(Icons.close),
                       ),
                     ],
                   ),
 
-                  // dynamic day name title with localization support
                   CustomText(
                     text: name.tr,
                     color: AppColors.black,
@@ -187,8 +175,6 @@ class BusinessHours extends StatelessWidget {
                     bottom: 15,
                   ),
 
-                  // start time and end time fields
-                  // dimmed and touch events ignored when the day is marked closed
                   Opacity(
                     opacity: isDayClosed ? 0.4 : 1.0,
                     child: IgnorePointer(
@@ -228,14 +214,12 @@ class BusinessHours extends StatelessWidget {
                                               return MediaQuery(
                                                 data: MediaQuery.of(context)
                                                     .copyWith(
-                                                  // enforce 24-hour time picker format
                                                   alwaysUse24HourFormat: true,
                                                 ),
                                                 child: child!,
                                               );
                                             },
                                           );
-                                          // ensure widget is still mounted before accessing context across async gap
                                           if (pickedTime != null &&
                                               context.mounted) {
                                             final String hour = pickedTime.hour
@@ -288,14 +272,12 @@ class BusinessHours extends StatelessWidget {
                                               return MediaQuery(
                                                 data: MediaQuery.of(context)
                                                     .copyWith(
-                                                  // enforce 24-hour time picker format
                                                   alwaysUse24HourFormat: true,
                                                 ),
                                                 child: child!,
                                               );
                                             },
                                           );
-                                          // ensure widget is still mounted before accessing context across async gap
                                           if (pickedTime != null &&
                                               context.mounted) {
                                             final String hour = pickedTime.hour
@@ -319,7 +301,6 @@ class BusinessHours extends StatelessWidget {
                     ),
                   ),
 
-                  // checkbox for mark closed
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -336,7 +317,6 @@ class BusinessHours extends StatelessWidget {
                         firstText: 'Mark Closed'.tr,
                         linkText: '',
                         onTap: () {
-                          // toggling the closed state when label is clicked
                           businessController.isRemember.value =
                               !businessController.isRemember.value;
                         },
@@ -345,7 +325,6 @@ class BusinessHours extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  // Action Buttons
                   Row(
                     children: [
                       Expanded(

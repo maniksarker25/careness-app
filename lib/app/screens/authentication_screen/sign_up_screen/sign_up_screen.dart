@@ -97,7 +97,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               key: formKey,
               child: Column(
                 children: [
-                  ///: <<<<<<====== Header & Branding ======>>>>>>
                   Center(
                     child: Column(
                       children: [
@@ -159,7 +158,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(24.h),
 
-                  ///: <<<<<<====== First & Last Name (2 Columns) ======>>>>>>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -208,7 +206,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(12.h),
 
-                  ///: <<<<<<====== Email ======>>>>>>
                   CustomTextField(
                     hintText: AppStrings.email.tr,
                     cursorColor: AppColors.primaryColor,
@@ -232,9 +229,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(12.h),
 
-                  ///: <<<<<<====== Phone, Gender, Address (Customer only) ======>>>>>>
                   if (role == UserRole.customer) ...[
-                    ///: Phone Number
                     CustomTextField(
                       hintText: AppStrings.phoneNumber.tr,
                       cursorColor: AppColors.primaryColor,
@@ -266,11 +261,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     Gap(12.h),
 
-                    ///: Gender and Age (2 Columns - Optional for GDPR minimisation)
+                    // Optional (GDPR data minimisation)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ///: Gender
                         Expanded(
                           child: CustomTextField(
                             readOnly: true,
@@ -297,7 +291,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         Gap(12.w),
 
-                        ///: Age
                         Expanded(
                           child: CustomTextField(
                             hintText: "${AppStrings.age.tr} (${'optional'.tr})",
@@ -316,7 +309,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     Gap(12.h),
 
-                    ///: Address (Optional for customer)
                     CustomTextField(
                       hintText: "${AppStrings.address.tr} (${'optional'.tr})",
                       cursorColor: AppColors.primaryColor,
@@ -331,7 +323,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     Gap(12.h),
                   ],
 
-                  ///: <<<<<<====== City & Country (2 Columns) ======>>>>>>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -434,7 +425,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(12.h),
 
-                  ///: <<<<<<====== Password ======>>>>>>
                   CustomTextField(
                     isPassword: true,
                     cursorColor: AppColors.primaryColor,
@@ -465,7 +455,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(12.h),
 
-                  ///: <<<<<<====== Confirm Password ======>>>>>>
                   CustomTextField(
                     isPassword: true,
                     cursorColor: AppColors.primaryColor,
@@ -489,7 +478,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(12.h),
 
-                  ///: <<<<<<====== Terms and Privacy Consent ======>>>>>>
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 4.h),
                     child: Row(
@@ -548,7 +536,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(12.h),
 
-                  ///: <<<<<<====== Sign Up Button ======>>>>>>
                   authController.isSignUpCustomerLoading.value ||
                           authController.isSignUpClientLoading.value
                       ? const Center(child: CustomLoader())
@@ -575,7 +562,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           title: AppStrings.signUp.tr,
                         ),
 
-                  ///: <<<<<<====== Google / Apple (R-05) ======>>>>>>
                   SocialSignInButtons(
                     role: role == UserRole.shopOwner ? 'client' : 'customer',
                     canStart: () {
@@ -591,7 +577,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   Gap(18.h),
 
-                  ///: <<<<<<====== Login Link ======>>>>>>
                   CustomRichTextLink(
                     firstText: AppStrings.alreadyHavaAnAccount.tr,
                     linkText: AppStrings.login.tr,

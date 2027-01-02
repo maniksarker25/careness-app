@@ -89,7 +89,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
   @override
   void initState() {
     super.initState();
-    // Trim multiImageFiles to ensure max 4 limit is upheld upon entering screen
     if (ownerCompleteProfileController.multiImageFiles.length > 4) {
       ownerCompleteProfileController.multiImageFiles.value =
           ownerCompleteProfileController.multiImageFiles.take(4).toList();
@@ -150,7 +149,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      ///========================Complete Profile Appbar===================
       appBar: AppBar(
         surfaceTintColor: Colors.transparent,
         backgroundColor: AppColors.white,
@@ -187,7 +185,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       bottom: 8,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Shop Name💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: AppStrings.shopName.tr,
                       fontWeight: FontWeight.w500,
@@ -210,7 +207,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 14.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡shopAddress💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: AppStrings.shopAddress.tr,
                       fontWeight: FontWeight.w500,
@@ -314,7 +310,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 14.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Gender Category💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: "Target Audience (Gender)".tr,
                       fontWeight: FontWeight.w500,
@@ -352,7 +347,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 14.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡shop category💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: AppStrings.shopCategory.tr,
                       fontWeight: FontWeight.w500,
@@ -443,7 +437,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 14.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Payment Preferences💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: AppStrings.paymentPreference.tr,
                       fontWeight: FontWeight.w500,
@@ -481,7 +474,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 14.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡phoneNumber💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: AppStrings.phoneNumber.tr,
                       fontWeight: FontWeight.w500,
@@ -528,12 +520,9 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       bottom: 10,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Multi Image💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-                    // shop pictures selection grid with reactive state updates
                     Obx(
                       () {
                         const int maxImages = 4;
-                        // Limit effective image count to maximum 4
                         final int imageCount = ownerCompleteProfileController
                             .multiImageFiles.length
                             .clamp(0, maxImages);
@@ -553,7 +542,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                           itemCount: itemCount,
                           itemBuilder: (context, index) {
                             if (index < imageCount) {
-                              // Display Selected Images
                               return Stack(
                                 children: [
                                   ClipRRect(
@@ -592,7 +580,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                                 ],
                               );
                             } else {
-                              // Add Image Button: shown only when total count is less than the max 4 limit
                               return GestureDetector(
                                 onTap: ownerCompleteProfileController
                                     .selectMultipleImages,
@@ -615,7 +602,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       },
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Terms and Conditions Consent💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(
@@ -651,7 +637,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 12.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Next Button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     ownerCompleteProfileController.isOwnerShopDetails.value
                         ? const CustomLoader()
                         : CustomButton(
@@ -706,7 +691,6 @@ class _OwnerCompleteShopProfileState extends State<OwnerCompleteShopProfile> {
                       height: 12.h,
                     ),
 
-                    ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Rich Text💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     Center(
                       child: CustomRichTextLink(
                         firstText: "${AppStrings.alreadyHavaAnAccount.tr} ",

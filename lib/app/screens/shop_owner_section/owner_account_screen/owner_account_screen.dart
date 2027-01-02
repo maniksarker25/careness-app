@@ -28,7 +28,6 @@ class OwnerAccountScreen extends StatefulWidget {
 }
 
 class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
-  // dedicated scroll controller to guarantee explicit viewport positioning and desktop pointer scroll routing
   final ScrollController _scrollController = ScrollController();
   final ProfileController profileController =
       Get.isRegistered<ProfileController>()
@@ -39,7 +38,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
           ? Get.find<OwnerPaymentController>()
           : Get.put(OwnerPaymentController());
 
-  // initialize profile data on initial screen mount
   @override
   void initState() {
     super.initState();
@@ -48,14 +46,12 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
     });
   }
 
-  // dispose scroll controller to prevent memory leaks
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
 
-  // build owner account screen with responsive layout and mouse-wheel scrolling
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -66,16 +62,14 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
       bottomNavigationBar: const OwnerNavBar(
         currentIndex: 3,
       ),
-      // bottom: false ensures profile sections scroll under the floating blurred navigation bar
       body: SafeArea(
         bottom: false,
-        // pull-to-refresh allows owners to dynamically refresh their profile, shop metrics, and configuration
         child: RefreshIndicator(
           color: AppColors.primaryColor,
           onRefresh: () async {
             await profileController.getProfile();
           },
-          // desktop pointer listener resolves mouse wheel and trackpad scroll signals cleanly on macos
+          // Forwards mouse wheel / trackpad scrolling on macOS
           child: Listener(
             behavior: HitTestBehavior.translucent,
             onPointerSignal: (PointerSignalEvent event) {
@@ -113,7 +107,7 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                     Obx(() {
                       switch (profileController.rxRequestStatus.value) {
                         case Status.loading:
-                          return const CustomLoader(); // Show loading indicator
+                          return const CustomLoader();
 
                         case Status.internetError:
                           return CustomText(
@@ -192,7 +186,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                                         color: AppColors.black,
                                       ),
                                       const SizedBox(height: 4),
-                                      // long e-mail addresses stay on one line with an ellipsis
                                       CustomText(
                                         textAlign: TextAlign.start,
                                         maxLines: 1,
@@ -212,7 +205,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
 
                     const SizedBox(height: 24),
 
-                    ///============================Account Settings Group===================
                     _buildSectionHeader("Account"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
@@ -252,13 +244,11 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                           Get.toNamed(AppRoute.reviewScreen);
                         },
                       ),
-                      // stripe connection row displays current status and triggers onboarding or info dialog
                       _buildStripeAccountRow(),
                     ]),
 
                     const SizedBox(height: 20),
 
-                    ///============================Shop Management Group===================
                     _buildSectionHeader("Shop Management"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
@@ -319,7 +309,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
 
                     const SizedBox(height: 20),
 
-                    ///============================Financials Group===================
                     _buildSectionHeader("Financials"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
@@ -337,7 +326,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
 
                     const SizedBox(height: 20),
 
-                    ///============================Preferences Group===================
                     _buildSectionHeader("Preferences"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
@@ -354,7 +342,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
 
                     const SizedBox(height: 20),
 
-                    ///============================Support & Info Group===================
                     _buildSectionHeader("Support & Info"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
@@ -387,11 +374,10 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
 
                     const SizedBox(height: 20),
 
-                    ///============================Actions Group===================
                     _buildSectionHeader("Actions"),
                     const SizedBox(height: 8),
                     _buildGroupedCard([
-                      // L-06 (Art. 15/20 GDPR): all account data as JSON by e-mail
+                      // L-06 (Art. 15/20 GDPR): account data export by e-mail
                       _buildAccountRow(
                         text: "Export my data".tr,
                         icon: const Icon(Icons.download_outlined,
@@ -415,12 +401,11 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                         isDanger: true,
                         showArrow: false,
                         onTap: () async {
-                          // Performs complete storage wipe, resets in-memory tokens, sockets, and routes to signIn
                           await ApiChecker.handleLogout(showMessage: false);
                         },
                       ),
                     ]),
-                    // 120.h bottom padding ensures the last action (Sign Out / Abmelden) can be scrolled completely above the floating navigation bar
+                    // Bottom padding keeps Sign Out scrollable above the nav bar
                     SizedBox(height: 120.h),
                   ],
                 ),
@@ -501,7 +486,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
             icon,
             const SizedBox(width: 16),
             Expanded(
-              // maxLines: 2 with ellipsis and dedicated trailing padding prevents text collision with chevron
               child: CustomText(
                 textAlign: TextAlign.start,
                 text: text,
@@ -513,11 +497,9 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
               ),
             ),
             if (trailing != null) ...[
-              // 12px horizontal buffer ensures menu text never collides with trailing badge
               const SizedBox(width: 12),
               trailing,
             ] else if (showArrow) ...[
-              // 12px horizontal buffer ensures long menu entries (e.g. Details zur Zahlung im Geschäft) never collide with chevron
               const SizedBox(width: 12),
               Assets.icons.arrowRight.svg(
                 colorFilter: ColorFilter.mode(
@@ -534,7 +516,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
     );
   }
 
-  // stripe connection row toggles between connect flow and already-connected dialog based on isStripeConnected
   Widget _buildStripeAccountRow() {
     return Obx(() {
       final bool isConnected =
@@ -592,11 +573,9 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
                 ),
               ),
         onTap: () {
-          // If already connected, show informative confirmation dialog instead of re-triggering Stripe onboarding
           if (isConnected) {
             _showStripeAlreadyConnectedDialog();
           } else {
-            // Trigger Stripe OAuth onboarding flow via OwnerPaymentController
             paymentController.ownerStripeConnect();
           }
         },
@@ -604,7 +583,6 @@ class _OwnerAccountScreenState extends State<OwnerAccountScreen> {
     });
   }
 
-  // shows a confirmation dialog informing the shop owner that their stripe payout account is already connected
   void _showStripeAlreadyConnectedDialog() {
     showDialog(
       context: context,

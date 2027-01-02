@@ -12,7 +12,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 class OwnerPaymentController extends GetxController {
-  ///================================StripeOwner===============================
   RxBool isStripConnect = false.obs;
 
   adminPayStripe() async {
@@ -27,7 +26,7 @@ class OwnerPaymentController extends GetxController {
 
     if (response.statusCode == 200) {
       String generatedLink =
-          response.body["data"]['url']; // Get the link from response
+          response.body["data"]['url'];
       toastMessage(
         message: ApiErrorMessage.from(response),
       );
@@ -40,7 +39,6 @@ class OwnerPaymentController extends GetxController {
     refresh();
   }
 
-  ///================================StripeConnectOwner===============================
   RxBool isStripe = false.obs;
 
   ownerStripeConnect() async {
@@ -55,7 +53,7 @@ class OwnerPaymentController extends GetxController {
 
     if (response.statusCode == 201) {
       String generatedLink =
-          response.body["data"]; // Get the link from response
+          response.body["data"];
       toastMessage(
         message: ApiErrorMessage.from(response),
       );
@@ -67,8 +65,6 @@ class OwnerPaymentController extends GetxController {
     isStripe.value = false;
     refresh();
   }
-
-  ///================================PaypalEmailAdd===============================
 
   final paypalEmailController = TextEditingController();
   RxBool isPaypalAd = false.obs;
@@ -95,8 +91,6 @@ class OwnerPaymentController extends GetxController {
     refresh();
   }
 
-  ///================================PaypalEmailAdd===============================
-
   RxBool isPaypalConnect = false.obs;
 
   adminPayPaypal() async {
@@ -111,7 +105,7 @@ class OwnerPaymentController extends GetxController {
 
     if (response.statusCode == 200) {
       String generatedLink =
-          response.body["data"]['url']; // Get the link from response
+          response.body["data"]['url'];
       toastMessage(
         message: ApiErrorMessage.from(response),
       );
@@ -123,8 +117,6 @@ class OwnerPaymentController extends GetxController {
     isPaypalConnect.value = false;
     refresh();
   }
-
-  ///================================PaypalOrderId===============================
 
   RxBool isPaypalId = false.obs;
 

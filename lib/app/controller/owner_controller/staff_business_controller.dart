@@ -14,7 +14,6 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 class StaffBusinessController extends GetxController {
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Remember💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isRemember = false.obs;
 
   toggleRemember() {
@@ -28,10 +27,8 @@ class StaffBusinessController extends GetxController {
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡BusinessHourList💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxList<BusinessHourList> businessHourList = <BusinessHourList>[].obs;
 
-  // fetch and sort staff business hours chronologically from monday to sunday
   getBusinessHour({required String shopId}) async {
     setRxRequestStatus(Status.loading);
     refresh();
@@ -41,8 +38,7 @@ class StaffBusinessController extends GetxController {
       final List<BusinessHourList> rawList = List<BusinessHourList>.from(
           response.body["data"].map((x) => BusinessHourList.fromJson(x)));
 
-      // backend returns records in arbitrary insertion order;
-      // sort chronologically from monday to sunday so the staff member's working days are organized
+      // Backend order is arbitrary: sort Monday to Sunday
       rawList.sort((a, b) => DateConverter.getWeekdayOrder(a.day)
           .compareTo(DateConverter.getWeekdayOrder(b.day)));
 
@@ -60,8 +56,6 @@ class StaffBusinessController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡editBusinessHour💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   final openTimeController = TextEditingController();
   final closedTimeController = TextEditingController();
 
@@ -70,7 +64,7 @@ class StaffBusinessController extends GetxController {
   editBusinessHour({required String id}) async {
     isUpdateBusiness.value = true;
 
-    // convert times to 24-hour format (HH:mm) as expected by backend api
+    // Backend expects 24h HH:mm
     final String formattedOpenTime =
         DateConverter.convertTo24Hour(openTimeController.text);
     final String formattedCloseTime =
@@ -99,7 +93,6 @@ class StaffBusinessController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Add BlockedHour💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   final startTimeController = TextEditingController();
   final endTimeController = TextEditingController();
 
@@ -108,7 +101,7 @@ class StaffBusinessController extends GetxController {
   addBlockedHour({required String dayName, required String entityId}) async {
     isAddBlocked.value = true;
 
-    // format times into 24-hour format (HH:mm) as expected by backend api
+    // Backend expects 24h HH:mm
     final String formattedStartTime =
         DateConverter.convertTo24Hour(startTimeController.text);
     final String formattedEndTime =
@@ -116,7 +109,7 @@ class StaffBusinessController extends GetxController {
 
     final Map<String, String> body = {
       "entityId": entityId,
-      "entityType": "Staff", // entity will change based on shop and staff
+      "entityType": "Staff",
       "day": dayName,
       "startTime": formattedStartTime,
       "endTime": formattedEndTime,
@@ -138,14 +131,12 @@ class StaffBusinessController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Edit BlockedHour💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
   RxBool isEditBLockedHour = false.obs;
 
   isEditBlockedHour({required String blockedHourId}) async {
     isEditBLockedHour.value = true;
 
-    // format times into 24-hour format (HH:mm) as expected by backend api
+    // Backend expects 24h HH:mm
     final String formattedStartTime =
         DateConverter.convertTo24Hour(startTimeController.text);
     final String formattedEndTime =
@@ -160,7 +151,6 @@ class StaffBusinessController extends GetxController {
       var response = await ApiClient.patchData(
           ApiUrl.editBlockedHour(blockedHourId), jsonEncode(body));
       if (response.statusCode == 200) {
-        // Get.back();
         initializeBusinessHours();
         toastMessage(message: ApiErrorMessage.from(response));
       } else {
@@ -173,7 +163,6 @@ class StaffBusinessController extends GetxController {
     }
   }
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Delete💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
   RxBool isDeleteHour = false.obs;
 
   deleteBlockedHour({required String blockedHourId}) async {
@@ -188,7 +177,6 @@ class StaffBusinessController extends GetxController {
       initializeBusinessHours();
       Get.back();
       toastMessage(message: ApiErrorMessage.from(response));
-      // Get.offAllNamed(AppRoute.signInScreen);
     } else {
       ApiChecker.checkApi(response);
     }
@@ -205,7 +193,7 @@ class StaffBusinessController extends GetxController {
   initializeBusinessHours() async {
     final staffId = await getShopId();
     if (staffId != null) {
-      getBusinessHour(shopId: staffId); // shopId পাস করুন
+      getBusinessHour(shopId: staffId);
     } else {}
   }
 

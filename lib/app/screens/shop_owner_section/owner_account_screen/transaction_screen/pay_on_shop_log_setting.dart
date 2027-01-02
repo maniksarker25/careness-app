@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// Salon setting: show completed pay-at-salon bookings in the transaction log
-/// (off by default, stored on the server via /client/settings).
+/// (off by default, stored via /client/settings).
 class PayOnShopLogSetting extends StatefulWidget {
   const PayOnShopLogSetting({super.key});
 

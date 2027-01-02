@@ -14,8 +14,7 @@ class OwnerHomeController extends GetxController {
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Get DateShop💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-  final bookingDateList = <Result>[].obs; // List of bookings
+  final bookingDateList = <Result>[].obs;
   getBookingSort({required String date}) async {
     setRxRequestStatus(Status.loading);
 
@@ -34,8 +33,6 @@ class OwnerHomeController extends GetxController {
       ApiChecker.checkApi(response);
     }
   }
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡CancelBooking💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   RxBool isCancelBooking = false.obs;
 
@@ -58,8 +55,6 @@ class OwnerHomeController extends GetxController {
       isCancelBooking.value = false;
     }
   }
-
-  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡CancelBooking💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
 
   RxBool isMark = false.obs;
 
@@ -85,7 +80,6 @@ class OwnerHomeController extends GetxController {
     return false;
   }
 
-  ///: <<<<<<=== Mark as Complete ===>>>>>>>
   RxBool isMarkComplete = false.obs;
 
   /// Returns true on success; the caller closes the sheet and reloads the
@@ -110,12 +104,11 @@ class OwnerHomeController extends GetxController {
     return false;
   }
 
-  ///: <<<<<<=== N-02: mark a pay-at-salon booking as cancelled ===>>>>>>>
+  // N-02: mark a pay-at-salon booking as cancelled
   RxBool isMarkCanceled = false.obs;
 
-  /// Returns null on failure; otherwise whether a walk-in customer was
-  /// informed by e-mail (`email`; false for account customers, who get
-  /// push + e-mail anyway).
+  /// Returns null on failure; else whether a walk-in customer was e-mailed
+  /// (`email`; false for account customers, who get push + e-mail anyway).
   Future<Map<String, bool>?> markBookingCanceled(
       {required String bookingId, String? reason}) async {
     isMarkCanceled.value = true;
@@ -146,7 +139,7 @@ class OwnerHomeController extends GetxController {
     return null;
   }
 
-  ///: <<<<<<=== N-01: refunds of online bookings ===>>>>>>>
+  // N-01: refunds of online bookings
   RxBool isRefunding = false.obs;
 
   /// Payment block (refunds, refund window, payout) of one booking.

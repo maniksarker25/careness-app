@@ -34,7 +34,6 @@ class SignInScreen extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Sign In Header💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   Center(
                     child: Column(
                       children: [
@@ -54,7 +53,6 @@ class SignInScreen extends StatelessWidget {
 
                   Gap(32.h),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Email💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   CustomTextField(
                     hintText: AppStrings.email.tr,
                     textEditingController: authController.emailController,
@@ -73,15 +71,13 @@ class SignInScreen extends StatelessWidget {
 
                   Gap(12.h),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   CustomTextField(
                     textInputAction: TextInputAction.done,
                     isPassword: true,
                     hintText: AppStrings.password.tr,
                     textEditingController: authController.passwordController,
                     validator: (value) {
-                      // Login only checks presence; password rules apply at
-                      // registration/reset, and older accounts may be shorter.
+                      // No length rule on login: older accounts may have shorter passwords
                       if (value == null || value.isEmpty) {
                         return AppStrings.fieldCantBeEmpty.tr;
                       }
@@ -89,25 +85,8 @@ class SignInScreen extends StatelessWidget {
                     },
                   ),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Forgot Password💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
                   Row(
                     children: [
-                      // Checkbox(
-                      //   value: authController.isRemember.value,
-                      //   checkColor: AppColors.primaryColor,
-                      //   activeColor: AppColors.white,
-                      //   onChanged: (value) {
-                      //     authController.isRemember.value = value ?? false;
-                      //     debugPrint(
-                      //         "Checkbox clicked, Remember value: ${authController.isRemember.value}");
-                      //   },
-                      // ),
-                      // CustomRichTextLink(
-                      //   firstText: 'Remember'.tr,
-                      //   linkText: '',
-                      //   onTap: () {},
-                      // ),
                       const Spacer(),
                       GestureDetector(
                         onTap: () {
@@ -126,7 +105,7 @@ class SignInScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  // test autofill buttons are rendered exclusively in debug builds to prevent exposing test shortcuts in production release
+                  // Test autofill buttons only in debug builds
                   if (kDebugMode) ...[
                     Row(
                       children: [
@@ -162,8 +141,6 @@ class SignInScreen extends StatelessWidget {
                     Gap(15.h),
                   ],
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Sign In Button💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
-
                   authController.isSignInLoading.value
                       ? const CustomLoader()
                       : CustomButton(
@@ -176,11 +153,10 @@ class SignInScreen extends StatelessWidget {
                           title: AppStrings.signIn.tr,
                         ),
 
-                  ///: Google / Apple (R-05): existing accounts sign in, new ones choose a role
+                  /// Google / Apple sign-in (R-05)
                   SocialSignInButtons(),
                   Gap(15.h),
 
-                  ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Rich Text💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                   CustomRichTextLink(
                     firstText: AppStrings.dontYouHaveAnAccount.tr,
                     linkText: AppStrings.signUp.tr,

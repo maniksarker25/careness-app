@@ -26,7 +26,6 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
         backgroundColor: AppColors.white,
 
-        ///: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡My Profile Appbar💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
         appBar: CustomAppBar(
           appBarContent: AppStrings.myProfile.tr,
           iconData: Icons.arrow_back,
@@ -40,7 +39,7 @@ class ProfileScreen extends StatelessWidget {
             child: Obx(() {
               switch (profileController.rxRequestStatus.value) {
                 case Status.loading:
-                  return const CustomLoader(); // Show loading indicator
+                  return const CustomLoader();
 
                 case Status.internetError:
                   return NoInternetScreen(onTap: () {

@@ -22,7 +22,6 @@ class MessageBubbleItem extends StatelessWidget {
     this.receiverProfilePic,
   });
 
-  /// build absolute image url
   static String resolveImageUrl(String? raw) {
     if (raw == null || raw.trim().isEmpty) return "";
     final String clean = raw.trim().replaceAll(r'\', '/');
@@ -58,7 +57,6 @@ class MessageBubbleItem extends StatelessWidget {
           mainAxisAlignment:
               isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
           children: [
-            // Opponent avatar displayed on incoming messages
             if (!isMe) ...[
               CustomNetworkImage(
                 imageUrl: opponentAvatar.isNotEmpty
@@ -73,7 +71,6 @@ class MessageBubbleItem extends StatelessWidget {
               SizedBox(width: 48.w),
             ],
 
-            // Message Bubble content
             Flexible(
               child: Column(
                 crossAxisAlignment:
@@ -107,7 +104,6 @@ class MessageBubbleItem extends StatelessWidget {
                       crossAxisAlignment:
                           isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                       children: [
-                        // Image attachments preview
                         if (message.imageUrl.isNotEmpty)
                           Padding(
                             padding: EdgeInsets.only(bottom: 6.h),
@@ -140,7 +136,6 @@ class MessageBubbleItem extends StatelessWidget {
                             ),
                           ),
 
-                        // Text content
                         if (message.text != null && message.text!.isNotEmpty)
                           CustomText(
                             textAlign: TextAlign.start,
@@ -153,7 +148,6 @@ class MessageBubbleItem extends StatelessWidget {
                     ),
                   ),
 
-                  // Message timestamp & delivery ticks
                   Padding(
                     padding: EdgeInsets.only(
                       left: isMe ? 0 : 4.w,

@@ -28,7 +28,7 @@ class _AddCategoryState extends State<AddCategory> {
   late final String? categoryName;
   late final String? existingColor;
 
-  /// Tracks the currently selected color option in the dropdown
+  /// Selected colour option in the dropdown
   Map<String, dynamic>? selectedColorOption;
 
   @override
@@ -41,14 +41,13 @@ class _AddCategoryState extends State<AddCategory> {
     categoryName = args != null ? args[2] as String? : null;
     existingColor = args != null && args.length > 3 ? args[3] as String? : null;
 
-    // Pre-fill category name
     if (isEdit && categoryName != null) {
       ownerServiceController.categoryController.text = categoryName!;
     } else {
       ownerServiceController.categoryController.clear();
     }
 
-    // Pre-select the colour that matches the stored hex, or fall back to first
+    // Match the stored hex colour, else use the first option
     if (isEdit && existingColor != null && existingColor!.isNotEmpty) {
       selectedColorOption =
           ownerServiceController.colorOptions.firstWhereOrNull(
@@ -60,10 +59,8 @@ class _AddCategoryState extends State<AddCategory> {
       );
     }
 
-    // Fall back to first option if nothing matched
     selectedColorOption ??= ownerServiceController.colorOptions.first;
 
-    // Sync the controller text with the selected option
     ownerServiceController.colorController.text =
         '#${(selectedColorOption!['color'] as Color).value.toRadixString(16).substring(2).toUpperCase()}';
   }
@@ -73,7 +70,6 @@ class _AddCategoryState extends State<AddCategory> {
     return Scaffold(
       backgroundColor: AppColors.white,
 
-      //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Add And Edit Category💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
       appBar: CustomAppBar(
         appBarContent:
             isEdit ? AppStrings.editCategory.tr : AppStrings.addCategory.tr,
@@ -90,10 +86,8 @@ class _AddCategoryState extends State<AddCategory> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // form fields start with comfortable spacing below the appbar without redundant title heading
                     const SizedBox(height: 16),
 
-                    //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Category Name💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomFromCard(
                       hinText: AppStrings.enterName.tr,
                       title: AppStrings.categoryName.tr,
@@ -107,7 +101,6 @@ class _AddCategoryState extends State<AddCategory> {
                     ),
                     SizedBox(height: 20.h),
 
-                    //: <<<<<<======🗄️🗄️🗄️🗄️🗄️🗄️💡💡Appointment Color💡💡🗄️🗄️🗄️🗄️🗄️🗄️🗄️>>>>>>>>===========
                     CustomText(
                       text: AppStrings.appointmentColor.tr,
                       fontWeight: FontWeight.w500,
@@ -160,7 +153,6 @@ class _AddCategoryState extends State<AddCategory> {
                     ),
                     SizedBox(height: 30.h),
 
-                    /// Save Button
                     isEdit
                         ? ownerServiceController.isUpdateCategory.value
                             ? const CustomLoader()

@@ -17,7 +17,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-// main shop inactive / profile review screen informing owners about profile verification progress
 class ShopInactiveScreen extends StatefulWidget {
   const ShopInactiveScreen({super.key});
 
@@ -32,7 +31,6 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
 
   final RxBool isCheckingStatus = false.obs;
 
-  // verifies latest account approval status from the backend
   Future<void> _checkStatus() async {
     isCheckingStatus.value = true;
     try {
@@ -40,11 +38,9 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
       final profileData = profileController.profileData.value;
       if (profileData.status == null ||
           profileData.status!.toLowerCase() != "inactive") {
-        // route approved shop owner into dashboard immediately
         toastMessage(message: "Your account is active!".tr);
         Get.offAllNamed(AppRoute.ownerHomeScreen);
       } else {
-        // notify user that account review is still in progress
         toastMessage(message: AppStrings.stillReviewingProfile.tr);
       }
     } catch (e) {
@@ -57,7 +53,6 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
     }
   }
 
-  // displays confirmation dialog preventing accidental logout
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -96,7 +91,6 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
             ),
             onPressed: () async {
               Navigator.pop(context);
-              // Wipes all data from local storage directly to guarantee clean state before routing to sign in
               await SharePrefsHelper.clearAll(preserveLanguage: true);
               await ApiChecker.handleLogout(showMessage: false);
             },
@@ -148,19 +142,15 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
               children: [
                 Gap(16.h),
 
-                // profile review completion headline and badge
                 const ReviewStatusHeader(),
                 Gap(24.h),
 
-                // progress milestones timeline card
                 const ReviewTimelineCard(),
                 Gap(16.h),
 
-                // note on editable details while review is active
                 const ReviewEditNoticeCard(),
                 Gap(32.h),
 
-                // primary button checking if admin review is concluded
                 Obx(() {
                   if (isCheckingStatus.value) {
                     return const Center(child: CustomLoader());
@@ -175,7 +165,6 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
                 }),
                 Gap(14.h),
 
-                // secondary button opening shop profile editor for revisions
                 CustomButton(
                   isRadius: true,
                   title: AppStrings.editShopProfile.tr,
@@ -183,7 +172,6 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
                   textColor: AppColors.primaryColor,
                   borderColor: AppColors.primaryColor,
                   onTap: () async {
-                    // allows owner to adjust photos, categories or address before final approval
                     await Get.toNamed(AppRoute.editShopProfile);
                     _checkStatus();
                   },
