@@ -114,8 +114,7 @@ class _NearYouScreenState extends State<NearYouScreen> {
                                 GestureDetector(
                                   onTap: () {
                                     homeController.selectedTab.value = "All";
-                                    homeController.nearbyShopList.clear();
-                                    homeController.topRateShopList.clear();
+                                    homeController.invalidateShopCache();
                                     if (topRated) {
                                       homeController.getTopRateShop();
                                     } else {

@@ -480,6 +480,13 @@ class ApiClient extends GetxService {
     } catch (e) {
       _logError(uri, 'Error decoding JSON: $e');
     }
+    // e.g. a Wi-Fi login page answering 200 with HTML: treat like no connection
+    if (body == null &&
+        response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        response.body.trim().isNotEmpty) {
+      return const Response(statusCode: 1, statusText: noInternetMessage);
+    }
     Response response0 = Response(
       body: body ?? response.body,
       bodyString: response.body.toString(),

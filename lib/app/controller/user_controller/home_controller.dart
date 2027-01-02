@@ -82,12 +82,16 @@ class HomeController extends GetxController {
   static const int shopPageSize = 10;
   int _topPage = 1;
   int _nearPage = 1;
+  int _topSeq = 0;
+  int _nearSeq = 0;
   final topHasMore = false.obs;
   final nearHasMore = false.obs;
   final isLoadingMoreShops = false.obs;
 
   Future<void> loadMoreShops(bool topRated) async {
     if (isLoadingMoreShops.value) return;
+    final status = topRated ? rxRequestStatusForTop.value : rxRequestStatus.value;
+    if (status != Status.completed) return;
     if (!(topRated ? topHasMore.value : nearHasMore.value)) return;
     isLoadingMoreShops.value = true;
     try {
@@ -123,7 +127,11 @@ class HomeController extends GetxController {
     return out;
   }
 
+  /// After a filter change the cached home lists no longer match.
+  void invalidateShopCache() => _loadedAt = null;
+
   findCategoryOfShop(bool isTopRated) async {
+    invalidateShopCache();
     isLoading(true);
     if (isTopRated) {
       topRateShopList.clear();
@@ -139,6 +147,9 @@ class HomeController extends GetxController {
   Future<void> getTopRateShop(
       {bool silent = false, bool loadMore = false}) async {
     final bool keepOld = loadMore || (silent && topRateShopList.isNotEmpty);
+    // a newer page-1 load makes in-flight replies (incl. load-more) stale
+    final int seq = loadMore ? _topSeq : ++_topSeq;
+    if (!loadMore) topHasMore.value = false;
     if (!keepOld) {
       topRateShopList.clear();
       setRxRequestStatusForTop(Status.loading);
@@ -148,7 +159,7 @@ class HomeController extends GetxController {
     var query = <String, dynamic>{
       "topRated": 'true',
       "page": requestPage,
-      'take': shopPageSize,
+      'limit': shopPageSize,
     };
     if (selectedTab.value != "All") {
       query["shopCategoryId"] = selectedCategoryId.value;
@@ -164,6 +175,7 @@ class HomeController extends GetxController {
 
     try {
       var response = await ApiClient.getData(url, query: query);
+      if (seq != _topSeq) return;
 
       if (response.statusCode == 200) {
         final items = _uniqueShops(
@@ -181,13 +193,15 @@ class HomeController extends GetxController {
         handleApiError(response, isTopRated: true);
       }
     } catch (e) {
-      if (!keepOld) setRxRequestStatusForTop(Status.error);
+      if (!keepOld && seq == _topSeq) setRxRequestStatusForTop(Status.error);
     }
   }
 
   Future<void> getNearByShop(
       {bool silent = false, bool loadMore = false}) async {
     final bool keepOld = loadMore || (silent && nearbyShopList.isNotEmpty);
+    final int seq = loadMore ? _nearSeq : ++_nearSeq;
+    if (!loadMore) nearHasMore.value = false;
     if (!keepOld) {
       nearbyShopList.clear();
       setRxRequestStatus(Status.loading);
@@ -217,7 +231,7 @@ class HomeController extends GetxController {
     final int requestPage = loadMore ? _nearPage + 1 : 1;
     var query = <String, dynamic>{
       'page': requestPage,
-      'take': shopPageSize,
+      'limit': shopPageSize,
     };
     if (hasLocation) {
       query["latitude"] = lat;
@@ -235,6 +249,7 @@ class HomeController extends GetxController {
 
     try {
       var response = await ApiClient.getData(url, query: query);
+      if (seq != _nearSeq) return;
 
       if (response.statusCode == 200) {
         if (response.body["data"].isEmpty) {
@@ -284,7 +299,7 @@ class HomeController extends GetxController {
         handleApiError(response, isTopRated: false);
       }
     } catch (e) {
-      if (!keepOld) setRxRequestStatus(Status.error);
+      if (!keepOld && seq == _nearSeq) setRxRequestStatus(Status.error);
     }
   }
 
@@ -305,15 +320,27 @@ class HomeController extends GetxController {
   Rx<Status> searchStatus = Status.completed.obs;
   RxList<NearbyShopUpdate> searchedShopList = <NearbyShopUpdate>[].obs;
 
+  List<NearbyShopUpdate>? _allShopsForSearch;
+
   searchShop({required String shopName}) async {
     if (shopName.trim().isEmpty) {
-      searchedShopList.clear();
-      if (topRateShopList.isNotEmpty) {
-        searchedShopList.addAll(topRateShopList);
-      } else if (nearbyShopList.isNotEmpty) {
-        searchedShopList.addAll(nearbyShopList);
-      }
+      // home lists hold only one page now; the empty search lists every salon
+      searchedShopList.assignAll(_allShopsForSearch ?? topRateShopList);
       searchStatus.value = Status.completed;
+      if (_allShopsForSearch == null) {
+        try {
+          final response = await ApiClient.getData(
+              "${ApiUrl.getNearbyShop}?topRated=true");
+          if (response.statusCode == 200 && response.body["data"] is List) {
+            _allShopsForSearch = _uniqueShops(response.body["data"], const []);
+            if (searchController.text.trim().isEmpty) {
+              searchedShopList.assignAll(_allShopsForSearch!);
+            }
+          }
+        } catch (e) {
+          debugPrint("Loading all shops for search failed: $e");
+        }
+      }
       return;
     }
 

@@ -36,13 +36,8 @@ class _SearchScreenState extends State<SearchScreen> {
       if (homeController.searchController.text.isNotEmpty) {
         homeController.searchShop(
             shopName: homeController.searchController.text);
-      } else if (homeController.searchedShopList.isEmpty) {
-        if (homeController.topRateShopList.isNotEmpty) {
-          homeController.searchedShopList
-              .addAll(homeController.topRateShopList);
-        } else if (homeController.nearbyShopList.isNotEmpty) {
-          homeController.searchedShopList.addAll(homeController.nearbyShopList);
-        }
+      } else {
+        homeController.searchShop(shopName: "");
       }
     });
   }
