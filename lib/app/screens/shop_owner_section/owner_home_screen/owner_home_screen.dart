@@ -95,6 +95,9 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _generateDates();
+      // Bookings do not depend on the profile: load both in parallel
+      final bookingsLoad = controller.getBookingSort(
+          date: DateFormat('yyyy-MM-dd').format(DateTime.now()));
       await profileController.getProfile();
 
       final profileData = profileController.profileData.value;
@@ -117,9 +120,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
 
       if (profileData.id != null) _loadClosedDays(profileData.id!);
 
-      await controller.getBookingSort(
-          date: DateFormat('yyyy-MM-dd').format(DateTime.now()));
-      await notificationController.getNotification();
+      notificationController.getNotification();
+      await bookingsLoad;
 
       final isStripeConnected = profileData.isStripeConnected;
       final bool isDismissed =
@@ -673,9 +675,11 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                       dateList.isNotEmpty && selectedDateIndex < dateList.length
                           ? dateList[selectedDateIndex].day
                           : DateFormat('yyyy-MM-dd').format(DateTime.now());
-                  await controller.getBookingSort(date: selectedDate);
-                  await profileController.getProfile();
-                  await notificationController.getNotification();
+                  await Future.wait<dynamic>([
+                    controller.getBookingSort(date: selectedDate),
+                    profileController.getProfile(),
+                    notificationController.getNotification(),
+                  ]);
                 },
                 child: Obx(() {
                   switch (controller.rxRequestStatus.value) {

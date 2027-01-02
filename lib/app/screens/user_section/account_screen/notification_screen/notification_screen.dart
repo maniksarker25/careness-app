@@ -17,7 +17,11 @@ import 'package:intl/intl.dart';
 
 /// Notification list shared by customers and shop owners.
 class NotificationScreen extends StatelessWidget {
-  NotificationScreen({super.key});
+  // loads once per opening (not on every rebuild)
+  NotificationScreen({super.key}) {
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => controller.getNotification());
+  }
 
   final NotificationController controller = Get.find<NotificationController>();
 
@@ -34,9 +38,6 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.getNotification();
-    });
     return Scaffold(
       backgroundColor: _pageBg,
       appBar: CustomAppBar(

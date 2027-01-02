@@ -46,7 +46,8 @@ class DependencyInjection extends Bindings {
     Get.lazyPut(() => StaffController(), fenix: true);
     Get.lazyPut(() => DiscountController(), fenix: true);
     Get.lazyPut(() => SalesController(), fenix: true);
-    Get.lazyPut(() => ReviewController(), fenix: true);
+    // permanent: keeps reviews/transactions between visits (no onInit fetch, cheap to create)
+    Get.put(ReviewController(), permanent: true);
     Get.lazyPut(() => BusinessController(), fenix: true);
     Get.lazyPut(() => OwnerCompleteProfileController(), fenix: true);
     Get.lazyPut(() => SelfBookingController(), fenix: true);

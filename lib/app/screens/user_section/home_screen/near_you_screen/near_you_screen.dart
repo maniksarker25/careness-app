@@ -54,16 +54,18 @@ class _NearYouScreenState extends State<NearYouScreen> {
       }
 
       // Reset the category filter from previous visits
+      final bool wasUnfiltered = homeController.selectedTab.value == "All";
       homeController.selectedTab.value = "All";
 
       if (ownerCompleteProfileController.myShopCategoryList.isEmpty) {
         ownerCompleteProfileController.getMyShopCategory();
       }
 
+      // unfiltered home data can stay on screen while it refreshes
       if (topRated) {
-        homeController.getTopRateShop();
+        homeController.getTopRateShop(silent: wasUnfiltered);
       } else {
-        homeController.getNearByShop();
+        homeController.getNearByShop(silent: wasUnfiltered);
       }
     });
   }

@@ -53,6 +53,10 @@ class SocketChatController extends GetxController {
   // Avoids registering the connect listener twice
   bool _isChatConnectListenerAttached = false;
 
+  // Kept so onClose can remove exactly this listener
+  late final void Function(dynamic) _connectHandler =
+      (_) => _onSocketConnected();
+
   @override
   void onInit() {
     super.onInit();
@@ -187,7 +191,8 @@ class SocketChatController extends GetxController {
 
     // No off('connect'): SocketApi's own lifecycle listeners must survive
     if (!_isChatConnectListenerAttached) {
-      SocketApi.socket?.on('connect', (_) => _onSocketConnected());
+      SocketApi.socket?.off('connect', _connectHandler);
+      SocketApi.socket?.on('connect', _connectHandler);
       _isChatConnectListenerAttached = true;
     }
   }
@@ -195,10 +200,14 @@ class SocketChatController extends GetxController {
   void _onSocketConnected() {
     debugPrint("🟢 [SOCKET] ChatController: Socket connected, refreshing chat list...");
     // Re-fetch after (re)connect to cover events missed while offline
-    chatListPageController.refresh();
+    refreshChatList();
     if (currentConversationId.value != null &&
         currentConversationId.value!.isNotEmpty) {
-      massagePageController.refresh();
+      if (massagePageController.itemList == null) {
+        massagePageController.refresh();
+      } else {
+        fetchMessagesPage(1, silent: true);
+      }
       SocketApi.markSeen(currentConversationId.value!);
     }
   }
@@ -477,7 +486,16 @@ class SocketChatController extends GetxController {
 
   bool _isFetchingChatList = false;
 
-  Future<void> fetchChatListPage(int pageKey) async {
+  /// Re-fetches page 1 and swaps it in, keeping the shown list meanwhile.
+  Future<void> refreshChatList() async {
+    if (chatListPageController.itemList == null) {
+      chatListPageController.refresh();
+      return;
+    }
+    await fetchChatListPage(1, silent: true);
+  }
+
+  Future<void> fetchChatListPage(int pageKey, {bool silent = false}) async {
     if (_isFetchingChatList) return;
     _isFetchingChatList = true;
 
@@ -533,13 +551,13 @@ class SocketChatController extends GetxController {
       } else {
         if (ApiChecker.isTokenExpired(response)) {
           ApiChecker.handleLogout();
-        } else {
+        } else if (!silent) {
           chatListPageController.error =
               response.statusText ?? "Failed to load conversations";
         }
       }
     } catch (e) {
-      chatListPageController.error = e;
+      if (!silent) chatListPageController.error = e;
     } finally {
       _isFetchingChatList = false;
     }
@@ -548,7 +566,7 @@ class SocketChatController extends GetxController {
   bool _isFetchingMessages = false;
 
   /// Message history: by profile id (from shop booking) or by conversation id
-  Future<void> fetchMessagesPage(int pageKey) async {
+  Future<void> fetchMessagesPage(int pageKey, {bool silent = false}) async {
     if (_isFetchingMessages) return;
     _isFetchingMessages = true;
 
@@ -589,6 +607,13 @@ class SocketChatController extends GetxController {
         debugPrint(
           "📥 [ChatController] fetchMessagesPage [${response.statusCode}]: ${response.body}",
         );
+      }
+
+      // Silent reply for a chat that was left or switched meanwhile
+      if (silent &&
+          (currentConversationId.value != convId ||
+              currentReceiverProfileId.value != otherProfileId)) {
+        return;
       }
 
       if (response.statusCode == 200 && response.body != null) {
@@ -697,6 +722,9 @@ class SocketChatController extends GetxController {
             .where((newItem) => !currentItems.any((m) => m.id == newItem.id))
             .toList();
 
+        // Reset so appendPage replaces the shown messages
+        if (silent) massagePageController.itemList = null;
+
         if (isLastPage) {
           massagePageController.appendLastPage(filteredNewItems);
         } else {
@@ -707,13 +735,13 @@ class SocketChatController extends GetxController {
       } else {
         if (ApiChecker.isTokenExpired(response)) {
           ApiChecker.handleLogout();
-        } else {
+        } else if (!silent) {
           massagePageController.error =
               response.statusText ?? "Failed to load messages";
         }
       }
     } catch (e) {
-      massagePageController.error = e;
+      if (!silent) massagePageController.error = e;
     } finally {
       _isFetchingMessages = false;
       isMessagesLoaded.value = true;
@@ -1078,6 +1106,7 @@ class SocketChatController extends GetxController {
       timer.cancel();
     }
     _typingSafetyTimers.clear();
+    SocketApi.socket?.off('connect', _connectHandler);
     messageController.dispose();
     super.onClose();
   }

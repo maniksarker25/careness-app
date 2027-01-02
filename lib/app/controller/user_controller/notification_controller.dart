@@ -59,6 +59,8 @@ class NotificationController extends GetxController {
     } catch (_) {}
   }
 
+  bool _listLoaded = false;
+
   getNotification({bool isLoadMore = false}) async {
     // Skip when logged out to avoid 401
     final String token =
@@ -74,9 +76,9 @@ class NotificationController extends GetxController {
     } else {
       fetchUnreadCount();
       page = 1;
-      setRxRequestStatus(Status.loading);
+      // loader only for the first load; later refreshes keep the list visible
+      if (!_listLoaded) setRxRequestStatus(Status.loading);
     }
-    refresh();
 
     var response =
         await ApiClient.getData("${ApiUrl.notificationApi}?page=$page");
@@ -90,13 +92,14 @@ class NotificationController extends GetxController {
           isMoreLoading.value = false;
         } else {
           notificationData.value = newData;
+          _listLoaded = true;
           setRxRequestStatus(Status.completed);
         }
       } catch (e) {
         if (isLoadMore) {
           page--;
           isMoreLoading.value = false;
-        } else {
+        } else if (!_listLoaded) {
           setRxRequestStatus(Status.error);
         }
       }
@@ -104,7 +107,7 @@ class NotificationController extends GetxController {
       if (isLoadMore) {
         page--;
         isMoreLoading.value = false;
-      } else {
+      } else if (!_listLoaded) {
         if (response.statusText == ApiClient.noInternetMessage) {
           setRxRequestStatus(Status.internetError);
         } else {

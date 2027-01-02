@@ -47,8 +47,8 @@ class OwnerServiceController extends GetxController {
           await ApiClient.postData(ApiUrl.createService, jsonEncode(body));
       if (response.statusCode == 201) {
         serviceClear();
-        getMyService();
-        getMyServiceCategory();
+        _fetchMyService();
+        _fetchMyServiceCategory();
         Get.back();
         toastMessage(message: ApiErrorMessage.from(response));
       } else {
@@ -81,8 +81,8 @@ class OwnerServiceController extends GetxController {
           await ApiClient.patchData(ApiUrl.serviceUpdate(id), jsonEncode(body));
       if (response.statusCode == 200) {
         serviceClear();
-        getMyService();
-        getMyServiceCategory();
+        _fetchMyService();
+        _fetchMyServiceCategory();
         Get.back();
         toastMessage(message: ApiErrorMessage.from(response));
       } else {
@@ -106,7 +106,18 @@ class OwnerServiceController extends GetxController {
   RxList<MyServiceCategoryList> myServiceCategoryList =
       <MyServiceCategoryList>[].obs;
 
-  Future<void> getMyServiceCategory() async {
+  Future<void>? _categoryRequest;
+  Future<void>? _serviceRequest;
+
+  /// Callers arriving while a fetch is running share it. After a change the
+  /// _fetch methods are called directly so no older reply is reused.
+  Future<void> getMyServiceCategory() => _categoryRequest ??=
+      _fetchMyServiceCategory().whenComplete(() => _categoryRequest = null);
+
+  Future<void> getMyService() => _serviceRequest ??=
+      _fetchMyService().whenComplete(() => _serviceRequest = null);
+
+  Future<void> _fetchMyServiceCategory() async {
     rxCategoryStatus.value = Status.loading;
 
     try {
@@ -129,7 +140,7 @@ class OwnerServiceController extends GetxController {
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
   RxList<ServiceList> myServiceList = <ServiceList>[].obs;
-  getMyService() async {
+  Future<void> _fetchMyService() async {
     setRxRequestStatus(Status.loading);
     refresh();
     var response = await ApiClient.getData(ApiUrl.getMyService);
@@ -173,7 +184,7 @@ class OwnerServiceController extends GetxController {
       if (response.statusCode == 200) {
         categoryController.clear();
         colorController.clear();
-        getMyService();
+        _fetchMyService();
         Get.back();
         toastMessage(message: ApiErrorMessage.from(response));
       } else {
@@ -201,7 +212,7 @@ class OwnerServiceController extends GetxController {
           ApiUrl.categoryUpdate(id), jsonEncode(body));
       if (response.statusCode == 200) {
         Get.back();
-        getMyService();
+        _fetchMyService();
         toastMessage(message: ApiErrorMessage.from(response));
       } else {
         ApiChecker.checkApi(response);
@@ -225,8 +236,8 @@ class OwnerServiceController extends GetxController {
     isCategoryDelete.value = false;
     refresh();
     if (response.statusCode == 200) {
-      getMyService();
-      getMyServiceCategory();
+      _fetchMyService();
+      _fetchMyServiceCategory();
       toastMessage(message: ApiErrorMessage.from(response));
     } else {
       ApiChecker.checkApi(response);

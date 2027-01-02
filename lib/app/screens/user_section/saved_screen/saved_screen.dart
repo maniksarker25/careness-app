@@ -39,7 +39,7 @@ class SavedScreen extends StatelessWidget {
             await savedController.getSaved();
           },
           child: Obx(() {
-            switch (savedController.rxRequestStatus.value) {
+            switch (savedController.savedStatus.value) {
               case Status.loading:
                 return const CustomLoader();
 

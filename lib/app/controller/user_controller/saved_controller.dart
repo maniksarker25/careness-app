@@ -22,26 +22,27 @@ class SavedController extends GetxController {
 
   RxList<BookmarkList> bookmarkList = <BookmarkList>[].obs;
 
+  // Saved tab has its own status (rxRequestStatus belongs to the salon page)
+  final savedStatus = Status.loading.obs;
+  bool _savedLoaded = false;
+
   getSaved() async {
-    setRxRequestStatus(Status.loading);
-    refresh();
+    if (!_savedLoaded) savedStatus.value = Status.loading;
     var response = await ApiClient.getData(ApiUrl.getShopBookmark);
 
     if (response.statusCode == 200) {
       bookmarkList.value = List<BookmarkList>.from(
           response.body["data"].map((x) => BookmarkList.fromJson(x)));
-      setRxRequestStatus(Status.completed);
-      refresh();
+      _savedLoaded = true;
+      savedStatus.value = Status.completed;
 
       if (kDebugMode) {
         debugPrint('xxx bookmarked list length: ${bookmarkList.length}');
       }
-    } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
-        setRxRequestStatus(Status.internetError);
-      } else {
-        setRxRequestStatus(Status.error);
-      }
+    } else if (!_savedLoaded) {
+      savedStatus.value = response.statusText == ApiClient.noInternetMessage
+          ? Status.internetError
+          : Status.error;
       ApiChecker.checkApi(response);
     }
   }
@@ -56,28 +57,29 @@ class SavedController extends GetxController {
 
   RxBool isHistory = false.obs;
 
+  // Un-favourite from the Saved tab: removed at once, restored if saving fails
   addHistory({required String id}) async {
-    setRxRequestStatus(Status.loading);
+    final int index =
+        bookmarkList.indexWhere((b) => b.shop?.id.toString() == id);
+    final BookmarkList? removed =
+        index >= 0 ? bookmarkList.removeAt(index) : null;
     isHistory.value = true;
-    refresh();
-    Map<String, String> body = {};
     var response =
-        await ApiClient.postData(ApiUrl.savedBookmark(id), jsonEncode(body));
-    if (response.statusCode == 200) {
-      getSaved();
+        await ApiClient.postData(ApiUrl.savedBookmark(id), jsonEncode({}));
+    if (response.statusCode == 200 || response.statusCode == 201) {
       if (Get.isRegistered<HomeController>()) {
-        final homeCtrl = Get.find<HomeController>();
-        homeCtrl.getTopRateShop();
-        homeCtrl.getNearByShop();
+        Get.find<HomeController>().setBookmarkLocally(id, false);
       }
       toastMessage(
         message: ApiErrorMessage.from(response),
       );
     } else {
+      if (removed != null) {
+        bookmarkList.insert(index.clamp(0, bookmarkList.length), removed);
+      }
       ApiChecker.checkApi(response);
     }
     isHistory.value = false;
-    refresh();
   }
 
   Rx<SingleShopData> singleShopData = SingleShopData().obs;

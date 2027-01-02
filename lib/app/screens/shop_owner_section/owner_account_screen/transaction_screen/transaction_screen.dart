@@ -26,6 +26,9 @@ class _TransactionScreenState extends State<TransactionScreen> {
   void initState() {
     super.initState();
     reviewController.addTransactionScrollListener();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      reviewController.getShopTransaction();
+    });
   }
 
   @override
@@ -42,7 +45,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
           await reviewController.getShopTransaction();
         },
         child: Obx(() {
-          switch (reviewController.rxRequestStatus.value) {
+          switch (reviewController.rxTransactionStatus.value) {
             case Status.loading:
               return const CustomLoader();
 

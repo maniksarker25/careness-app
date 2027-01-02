@@ -43,7 +43,8 @@ class ProfileController extends GetxController {
       return;
     }
 
-    setRxRequestStatus(Status.loading);
+    // Loader only until a profile is there; later calls refresh in place
+    if (profileData.value.id == null) setRxRequestStatus(Status.loading);
     refresh();
     var response = await ApiClient.getData(ApiUrl.getProfile);
 
@@ -72,7 +73,8 @@ class ProfileController extends GetxController {
       setRxRequestStatus(Status.completed);
       if (profileData.value.location != null &&
           profileData.value.location!.coordinates != null) {
-        await convertCoordinatesToAddress(
+        // Not awaited: the address fills in when geocoding finishes
+        convertCoordinatesToAddress(
           profileData.value.location!.coordinates![1],
           profileData.value.location!.coordinates![0],
         );

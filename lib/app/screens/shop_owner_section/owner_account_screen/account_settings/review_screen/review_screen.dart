@@ -11,10 +11,23 @@ import 'package:carenes/app/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ReviewScreen extends StatelessWidget {
-  ReviewScreen({super.key});
+class ReviewScreen extends StatefulWidget {
+  const ReviewScreen({super.key});
 
+  @override
+  State<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends State<ReviewScreen> {
   final ReviewController infoController = Get.find<ReviewController>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      infoController.getReview();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +41,10 @@ class ReviewScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: RefreshIndicator(
           onRefresh: () async {
-            infoController.rxRequestStatus.value = Status.loading;
             await infoController.getReview();
           },
           child: Obx(() {
-            switch (infoController.rxRequestStatus.value) {
+            switch (infoController.rxReviewStatus.value) {
               case Status.loading:
                 return const CustomLoader();
 

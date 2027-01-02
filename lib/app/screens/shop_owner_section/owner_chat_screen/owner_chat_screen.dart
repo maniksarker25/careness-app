@@ -35,7 +35,7 @@ class _OwnerChatScreenState extends State<OwnerChatScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final SocketChatController controller = _getChatController();
       if (controller.chatListPageController.itemList != null) {
-        controller.resetChatList();
+        controller.refreshChatList();
       }
     });
   }

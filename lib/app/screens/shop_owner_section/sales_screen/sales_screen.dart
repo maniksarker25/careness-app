@@ -24,13 +24,13 @@ class SalesScreen extends StatefulWidget {
 class _SalesScreenState extends State<SalesScreen> {
   final SalesController salesController = Get.find<SalesController>();
   final StaffController staffController = Get.find<StaffController>();
-  final RxString selectedStaffName = "".obs;
+  RxString get selectedStaffName => salesController.selectedStaffName;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      salesController.getSales();
+      salesController.reload(); // keeps the chosen filters
     });
   }
 

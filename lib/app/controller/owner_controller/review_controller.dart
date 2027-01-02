@@ -10,13 +10,13 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class ReviewController extends GetxController {
-  final rxRequestStatus = Status.loading.obs;
-
-  void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
+  final rxReviewStatus = Status.loading.obs;
+  final rxTransactionStatus = Status.loading.obs;
 
   Rx<ReviewData> reviewList = ReviewData().obs;
   getReview() async {
-    setRxRequestStatus(Status.loading);
+    final silent = rxReviewStatus.value == Status.completed;
+    if (!silent) rxReviewStatus.value = Status.loading;
     refresh();
 
     String myShopId = await SharePrefsHelper.getString(AppConstants.shopId);
@@ -36,13 +36,15 @@ class ReviewController extends GetxController {
         data.result = data.result!.where((r) => r.shop == myShopId).toList();
       }
       reviewList.value = data;
-      setRxRequestStatus(Status.completed);
+      rxReviewStatus.value = Status.completed;
       refresh();
     } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
-        setRxRequestStatus(Status.internetError);
+      if (silent) {
+        // keep the data on screen
+      } else if (response.statusText == ApiClient.noInternetMessage) {
+        rxReviewStatus.value = Status.internetError;
       } else {
-        setRxRequestStatus(Status.error);
+        rxReviewStatus.value = Status.error;
       }
       ApiChecker.checkApi(response);
     }
@@ -71,17 +73,27 @@ class ReviewController extends GetxController {
     });
   }
 
+  int _transactionSeq = 0;
+  bool _isRefreshingTransactions = false;
+
   getShopTransaction({bool isLoadMore = false}) async {
+    final silent = rxTransactionStatus.value == Status.completed;
     if (isLoadMore) {
+      if (_isRefreshingTransactions) return;
       isTransactionMoreLoading.value = true;
     } else {
-      transactionPage = 1;
-      setRxRequestStatus(Status.loading);
+      _transactionSeq++;
+      _isRefreshingTransactions = true;
+      isTransactionMoreLoading.value = false;
+      if (!silent) rxTransactionStatus.value = Status.loading;
       refresh();
     }
+    final int seq = _transactionSeq;
     final int requestedPage = isLoadMore ? transactionPage + 1 : 1;
     var response = await ApiClient.getData(ApiUrl.getShopTransaction,
         query: {"page": requestedPage});
+    if (seq != _transactionSeq) return; // list was reloaded meanwhile
+    if (!isLoadMore) _isRefreshingTransactions = false;
 
     if (response.statusCode == 200) {
       final newData = TransactionData.fromJson(response.body["data"]);
@@ -92,26 +104,22 @@ class ReviewController extends GetxController {
         transactionData.refresh();
         isTransactionMoreLoading.value = false;
       } else {
+        transactionPage = 1;
         transactionData.value = newData;
-        setRxRequestStatus(Status.completed);
+        rxTransactionStatus.value = Status.completed;
         refresh();
       }
     } else if (isLoadMore) {
       isTransactionMoreLoading.value = false;
     } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
-        setRxRequestStatus(Status.internetError);
+      if (silent) {
+        // keep the data on screen
+      } else if (response.statusText == ApiClient.noInternetMessage) {
+        rxTransactionStatus.value = Status.internetError;
       } else {
-        setRxRequestStatus(Status.error);
+        rxTransactionStatus.value = Status.error;
       }
       ApiChecker.checkApi(response);
     }
-  }
-
-  @override
-  void onInit() {
-    getReview();
-    getShopTransaction();
-    super.onInit();
   }
 }

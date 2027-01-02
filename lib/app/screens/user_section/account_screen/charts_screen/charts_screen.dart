@@ -33,7 +33,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final SocketChatController controller = _getChatController();
       if (controller.chatListPageController.itemList != null) {
-        controller.resetChatList();
+        controller.refreshChatList();
       }
     });
   }

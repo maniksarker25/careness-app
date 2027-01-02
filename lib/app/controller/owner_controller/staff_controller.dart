@@ -23,7 +23,14 @@ class StaffController extends GetxController {
   RxList<MyStaffData> myStaffList = <MyStaffData>[].obs;
   RxInt selectedIndex = 0.obs;
 
-  getMyStaff() async {
+  Future<void>? _staffRequest;
+
+  /// Callers arriving while a fetch is running share it.
+  Future<void> getMyStaff() => _staffRequest ??=
+      _fetchMyStaff().whenComplete(() => _staffRequest = null);
+
+  // Called directly after a change, which must not reuse an older request
+  Future<void> _fetchMyStaff() async {
     rxRequestStatus.value = Status.loading;
     try {
       var response = await ApiClient.getData(ApiUrl.myStaff);
@@ -127,7 +134,7 @@ class StaffController extends GetxController {
       );
 
       if (response.statusCode == 201) {
-        await getMyStaff();
+        await _fetchMyStaff();
 
         final ProfileController profileController =
             Get.isRegistered<ProfileController>()
@@ -230,7 +237,7 @@ class StaffController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        await getMyStaff();
+        await _fetchMyStaff();
         isStaffUpdate.value = false;
         refresh();
         Get.back();
@@ -265,7 +272,7 @@ class StaffController extends GetxController {
         toastMessage(
             message: response.body["message"] ??
                 "Staff member deleted successfully.".tr);
-        await getMyStaff();
+        await _fetchMyStaff();
         if (Get.isRegistered<ProfileController>()) {
           Get.find<ProfileController>().getProfile();
         }

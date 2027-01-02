@@ -5,6 +5,7 @@ import 'package:carenes/app/data/models/owner_booking_model.dart';
 import 'package:carenes/app/data/services/api_check.dart';
 import 'package:carenes/app/data/services/api_client.dart';
 import 'package:carenes/app/data/services/app_url.dart';
+import 'package:carenes/app/global/helper/local_db/local_db.dart';
 import 'package:carenes/app/global/widgets/toast_message/toast_message.dart';
 import 'package:carenes/app/utils/app_constants.dart';
 import 'package:get/get.dart';
@@ -15,17 +16,32 @@ class OwnerHomeController extends GetxController {
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
   final bookingDateList = <Result>[].obs;
-  getBookingSort({required String date}) async {
-    setRxRequestStatus(Status.loading);
+  int _requestSeq = 0;
+  String? _loadedKey; // account + date of the list on screen
+
+  Future<void> getBookingSort({required String date}) async {
+    final seq = ++_requestSeq;
+    final key =
+        "${await SharePrefsHelper.getString(AppConstants.bearerToken)}|$date";
+    if (seq != _requestSeq) return;
+
+    // Same day already shown: refresh in place without the loader
+    final silent =
+        _loadedKey == key && rxRequestStatus.value == Status.completed;
+    if (!silent) setRxRequestStatus(Status.loading);
 
     var response = await ApiClient.getData(ApiUrl.getShopDateShort(date));
+    if (seq != _requestSeq) return; // a newer date was requested meanwhile
 
     if (response.statusCode == 200) {
       var data = OwnerBookingData.fromJson(response.body["data"]);
       bookingDateList.value = data.result ?? [];
+      _loadedKey = key;
       setRxRequestStatus(Status.completed);
     } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
+      if (silent) {
+        // keep the data on screen
+      } else if (response.statusText == ApiClient.noInternetMessage) {
         setRxRequestStatus(Status.internetError);
       } else {
         setRxRequestStatus(Status.error);

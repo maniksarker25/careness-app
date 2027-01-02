@@ -15,9 +15,19 @@ import 'package:get/get.dart';
 class BookingController extends GetxController {
   var isUpcoming = true.obs;
 
+  // booking details screen
   final rxRequestStatus = Status.loading.obs;
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
+
+  // list tabs: own status each; loader only until the first successful load
+  final upcomingStatus = Status.loading.obs;
+  final previousStatus = Status.loading.obs;
+  bool _upcomingLoaded = false;
+  bool _previousLoaded = false;
+
+  Status get listStatus =>
+      isUpcoming.value ? upcomingStatus.value : previousStatus.value;
 
   Rx<BookingData> bookingData = BookingData().obs;
   final List<PreviousResultList> _pastFromUpcoming = [];
@@ -31,8 +41,7 @@ class BookingController extends GetxController {
   }
 
   getUpcomingBooking() async {
-    setRxRequestStatus(Status.loading);
-    refresh();
+    if (!_upcomingLoaded) upcomingStatus.value = Status.loading;
     var response = await ApiClient.getData(ApiUrl.getUpcomingBooking);
 
     if (response.statusCode == 200) {
@@ -72,14 +81,12 @@ class BookingController extends GetxController {
       _pastFromUpcoming.addAll(pastList);
       _mergePastBookings();
 
-      setRxRequestStatus(Status.completed);
-      refresh();
-    } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
-        setRxRequestStatus(Status.internetError);
-      } else {
-        setRxRequestStatus(Status.error);
-      }
+      _upcomingLoaded = true;
+      upcomingStatus.value = Status.completed;
+    } else if (!_upcomingLoaded) {
+      upcomingStatus.value = response.statusText == ApiClient.noInternetMessage
+          ? Status.internetError
+          : Status.error;
       ApiChecker.checkApi(response);
     }
   }
@@ -107,8 +114,7 @@ class BookingController extends GetxController {
   }
 
   getPreviousBooking() async {
-    setRxRequestStatus(Status.loading);
-    refresh();
+    if (!_previousLoaded) previousStatus.value = Status.loading;
     final responses = await Future.wait([
       ApiClient.getData(ApiUrl.getPreviousBooking),
       ApiClient.getData(ApiUrl.getCancelledBooking),
@@ -134,14 +140,12 @@ class BookingController extends GetxController {
           PreviousBookingData(meta: completed.meta, result: merged);
       _mergePastBookings();
 
-      setRxRequestStatus(Status.completed);
-      refresh();
-    } else {
-      if (response.statusText == ApiClient.noInternetMessage) {
-        setRxRequestStatus(Status.internetError);
-      } else {
-        setRxRequestStatus(Status.error);
-      }
+      _previousLoaded = true;
+      previousStatus.value = Status.completed;
+    } else if (!_previousLoaded) {
+      previousStatus.value = response.statusText == ApiClient.noInternetMessage
+          ? Status.internetError
+          : Status.error;
       ApiChecker.checkApi(response);
     }
   }
@@ -249,10 +253,4 @@ class BookingController extends GetxController {
     }
   }
 
-  @override
-  void onInit() {
-    getUpcomingBooking();
-    getPreviousBooking();
-    super.onInit();
-  }
 }

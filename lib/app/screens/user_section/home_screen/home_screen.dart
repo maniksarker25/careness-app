@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // lists load in parallel with the profile check
       controller.loadHome();
       ownerCompleteProfileController.getMyShopCategory();
-      notificationController.getNotification();
+      notificationController.fetchUnreadCount();
       await profileController.getProfile();
       if (profileController.profileData.value.isProfileCompleted == false) {
         Get.offAllNamed(AppRoute.userCompleteProfile);

@@ -87,9 +87,10 @@ class _BookingScreenState extends State<BookingScreen> {
             Expanded(
               child: Obx(
                 () {
-                  if (controller.rxRequestStatus.value == Status.loading) {
+                  final status = controller.listStatus;
+                  if (status == Status.loading) {
                     return const CustomLoader();
-                  } else if (controller.rxRequestStatus.value == Status.error) {
+                  } else if (status == Status.error) {
                     return GeneralErrorScreen(
                       onTap: () {
                         if (controller.isUpcoming.value) {
@@ -99,8 +100,7 @@ class _BookingScreenState extends State<BookingScreen> {
                         }
                       },
                     );
-                  } else if (controller.rxRequestStatus.value ==
-                      Status.internetError) {
+                  } else if (status == Status.internetError) {
                     return NoInternetScreen(
                       onTap: () {
                         if (controller.isUpcoming.value) {
