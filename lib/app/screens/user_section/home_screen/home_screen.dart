@@ -233,11 +233,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 );
                               }),
                               Gap(24.h),
-
                               SectionWithViewAll(
                                 title: AppStrings.nearYou.tr,
                                 onViewAllTap: () {
-
                                   Get.toNamed(AppRoute.nearYouScreen);
                                 },
                               ),
@@ -258,7 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       height: 260.h,
                                       child: GeneralErrorScreen(
                                         onTap: () {
-                                          controller.initLocationAndFetchShops();
+                                          controller
+                                              .initLocationAndFetchShops();
                                         },
                                       ),
                                     );
@@ -268,8 +267,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                             scrollDirection: Axis.horizontal,
                                             child: Row(
                                               children: List.generate(
-                                                  controller.nearbyShopList
-                                                      .length, (index) {
+                                                  controller
+                                                      .nearbyShopList.length
+                                                      .clamp(
+                                                          0,
+                                                          HomeController
+                                                              .shopPageSize),
+                                                  (index) {
                                                 final item = controller
                                                     .nearbyShopList[index];
 
@@ -432,8 +436,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                   const SizedBox(
                                                                       width: 4),
                                                                   CustomText(
-                                                                    text:
-                                                                        RatingText.format(item.totalRating, item.totalRatingCount),
+                                                                    text: RatingText.format(
+                                                                        item.totalRating,
+                                                                        item.totalRatingCount),
                                                                     color: AppColors
                                                                         .black,
                                                                     fontSize:
@@ -442,7 +447,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                         FontWeight
                                                                             .bold,
                                                                   ),
-                                                                  ],
+                                                                ],
                                                               ),
                                                               const SizedBox(
                                                                   height: 6),
@@ -553,7 +558,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 }
                               }),
                               Gap(24.h),
-
                               SectionWithViewAll(
                                 title: AppStrings.topRated.tr,
                                 onViewAllTap: () {
@@ -601,7 +605,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         scrollDirection: Axis.horizontal,
                                         child: Row(
                                           children: List.generate(
-                                            controller.topRateShopList.length,
+                                            controller.topRateShopList.length
+                                                .clamp(
+                                                    0,
+                                                    HomeController
+                                                        .shopPageSize),
                                             (index) {
                                               final item = controller
                                                   .topRateShopList[index];
@@ -763,8 +771,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                 const SizedBox(
                                                                     width: 4),
                                                                 CustomText(
-                                                                  text:
-                                                                      RatingText.format(item.totalRating, item.totalRatingCount),
+                                                                  text: RatingText.format(
+                                                                      item.totalRating,
+                                                                      item.totalRatingCount),
                                                                   color:
                                                                       AppColors
                                                                           .black,
@@ -774,7 +783,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                                       FontWeight
                                                                           .bold,
                                                                 ),
-                                                                ],
+                                                              ],
                                                             ),
                                                             const SizedBox(
                                                                 height: 6),
@@ -851,7 +860,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     );
                                 }
                               }),
-
                               Gap(120.h),
                             ],
                           ),

@@ -19,7 +19,6 @@ class HomeController extends GetxController {
 
   var latitude = 0.0.obs;
   var longitude = 0.0.obs;
-  var page = 1.obs;
 
   void setRxRequestStatus(Status value) => rxRequestStatus.value = value;
 
@@ -30,7 +29,6 @@ class HomeController extends GetxController {
   RxList<NearbyShopUpdate> topRateShopList = <NearbyShopUpdate>[].obs;
 
   var isLoading = false.obs;
-  var hasMoreData = true.obs;
   var selectedTab = 'All'.obs;
   var selectedCategoryId = ''.obs;
 
@@ -80,20 +78,49 @@ class HomeController extends GetxController {
     _loadedAt = DateTime.now();
   }
 
-  loadMore(bool isTopRated) async {
-    if (isLoading.isTrue || !hasMoreData.isTrue) {
-      return;
+  // Shops come in pages; home shows the first page, the full lists load more on scroll
+  static const int shopPageSize = 10;
+  int _topPage = 1;
+  int _nearPage = 1;
+  final topHasMore = false.obs;
+  final nearHasMore = false.obs;
+  final isLoadingMoreShops = false.obs;
+
+  Future<void> loadMoreShops(bool topRated) async {
+    if (isLoadingMoreShops.value) return;
+    if (!(topRated ? topHasMore.value : nearHasMore.value)) return;
+    isLoadingMoreShops.value = true;
+    try {
+      if (topRated) {
+        await getTopRateShop(loadMore: true);
+      } else {
+        await getNearByShop(loadMore: true);
+      }
+    } finally {
+      isLoadingMoreShops.value = false;
     }
+  }
 
-    isLoading(true);
+  // Older backends send everything without meta: then there is no next page
+  bool _hasNextPage(dynamic body) {
+    final meta = body is Map ? body['meta'] : null;
+    if (meta is! Map) return false;
+    final page = meta['page'];
+    final totalPage = meta['totalPage'];
+    return page is num && totalPage is num && page < totalPage;
+  }
 
-    if (isTopRated) {
-      await getTopRateShop();
-    } else {
-      await getNearByShop();
+  List<NearbyShopUpdate> _uniqueShops(
+      dynamic data, List<NearbyShopUpdate> existing) {
+    final Set<String> seen =
+        existing.map((e) => e.id?.toString() ?? '').toSet();
+    final List<NearbyShopUpdate> out = [];
+    for (final dynamic x in data) {
+      final shop = NearbyShopUpdate.fromMap(x);
+      final String sId = shop.id?.toString() ?? "";
+      if (sId.isNotEmpty && seen.add(sId)) out.add(shop);
     }
-
-    isLoading(false);
+    return out;
   }
 
   findCategoryOfShop(bool isTopRated) async {
@@ -109,14 +136,20 @@ class HomeController extends GetxController {
     }
   }
 
-  Future<void> getTopRateShop({bool silent = false}) async {
-    final bool keepOld = silent && topRateShopList.isNotEmpty;
+  Future<void> getTopRateShop(
+      {bool silent = false, bool loadMore = false}) async {
+    final bool keepOld = loadMore || (silent && topRateShopList.isNotEmpty);
     if (!keepOld) {
       topRateShopList.clear();
       setRxRequestStatusForTop(Status.loading);
     }
 
-    var query = {"topRated": 'true', "page": page.value, 'take': "1200000"};
+    final int requestPage = loadMore ? _topPage + 1 : 1;
+    var query = <String, dynamic>{
+      "topRated": 'true',
+      "page": requestPage,
+      'take': shopPageSize,
+    };
     if (selectedTab.value != "All") {
       query["shopCategoryId"] = selectedCategoryId.value;
     }
@@ -133,23 +166,15 @@ class HomeController extends GetxController {
       var response = await ApiClient.getData(url, query: query);
 
       if (response.statusCode == 200) {
-        if (response.body["data"].isEmpty) {
-          hasMoreData.value = false;
-          topRateShopList.clear();
+        final items = _uniqueShops(
+            response.body["data"], loadMore ? topRateShopList : const []);
+        if (loadMore) {
+          topRateShopList.addAll(items);
         } else {
-          // Deduplicate by shop id
-          final Map<String, NearbyShopUpdate> uniqueShops = {};
-          for (final dynamic x in response.body["data"]) {
-            final shop = NearbyShopUpdate.fromMap(x);
-            final String sId = shop.id?.toString() ?? "";
-            if (sId.isNotEmpty && !uniqueShops.containsKey(sId)) {
-              uniqueShops[sId] = shop;
-            }
-          }
-
-          topRateShopList.assignAll(uniqueShops.values.toList());
-          topRateShopList.refresh();
+          topRateShopList.assignAll(items);
         }
+        _topPage = requestPage;
+        topHasMore.value = _hasNextPage(response.body);
 
         setRxRequestStatusForTop(Status.completed);
       } else if (!keepOld) {
@@ -160,8 +185,9 @@ class HomeController extends GetxController {
     }
   }
 
-  Future<void> getNearByShop({bool silent = false}) async {
-    final bool keepOld = silent && nearbyShopList.isNotEmpty;
+  Future<void> getNearByShop(
+      {bool silent = false, bool loadMore = false}) async {
+    final bool keepOld = loadMore || (silent && nearbyShopList.isNotEmpty);
     if (!keepOld) {
       nearbyShopList.clear();
       setRxRequestStatus(Status.loading);
@@ -188,8 +214,10 @@ class HomeController extends GetxController {
     final double lat = latitude.value;
     final double lng = longitude.value;
 
+    final int requestPage = loadMore ? _nearPage + 1 : 1;
     var query = <String, dynamic>{
-      'take': "100000000",
+      'page': requestPage,
+      'take': shopPageSize,
     };
     if (hasLocation) {
       query["latitude"] = lat;
@@ -210,25 +238,15 @@ class HomeController extends GetxController {
 
       if (response.statusCode == 200) {
         if (response.body["data"].isEmpty) {
-          hasMoreData.value = false;
-          nearbyShopList.clear();
+          if (!loadMore) nearbyShopList.clear();
         } else {
           _applyProfileLocationFallbackIfEmpty();
           final bool hasLoc = latitude.value != 0.0 && longitude.value != 0.0;
           final double currentLat = latitude.value;
           final double currentLng = longitude.value;
 
-          // Deduplicate by shop id
-          final Map<String, NearbyShopUpdate> uniqueShops = {};
-          for (final dynamic x in response.body["data"]) {
-            final shop = NearbyShopUpdate.fromMap(x);
-            final String sId = shop.id?.toString() ?? "";
-            if (sId.isNotEmpty && !uniqueShops.containsKey(sId)) {
-              uniqueShops[sId] = shop;
-            }
-          }
-
-          final List<NearbyShopUpdate> items = uniqueShops.values.toList();
+          final List<NearbyShopUpdate> items = _uniqueShops(
+              response.body["data"], loadMore ? nearbyShopList : const []);
 
           if (hasLoc) {
             items.sort((a, b) {
@@ -252,9 +270,14 @@ class HomeController extends GetxController {
             });
           }
 
-          nearbyShopList.assignAll(items);
-          nearbyShopList.refresh();
+          if (loadMore) {
+            nearbyShopList.addAll(items);
+          } else {
+            nearbyShopList.assignAll(items);
+          }
         }
+        _nearPage = requestPage;
+        nearHasMore.value = _hasNextPage(response.body);
 
         setRxRequestStatus(Status.completed);
       } else if (!keepOld) {
@@ -482,8 +505,7 @@ class HomeController extends GetxController {
 
     if (permission == LocationPermission.whileInUse ||
         permission == LocationPermission.always) {
-      getCurrentLocation().whenComplete(() =>
-          getNearByShop());
+      getCurrentLocation().whenComplete(() => getNearByShop());
     } else {
       getNearByShop();
     }
