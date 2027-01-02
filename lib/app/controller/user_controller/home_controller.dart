@@ -38,6 +38,18 @@ class HomeController extends GetxController {
   static const Duration _freshFor = Duration(minutes: 2);
   DateTime? _loadedAt;
 
+  /// Updates the heart on both home lists without reloading them.
+  void setBookmarkLocally(String shopId, bool isBookmark) {
+    for (final shop in nearbyShopList) {
+      if (shop.id.toString() == shopId) shop.isBookmark = isBookmark;
+    }
+    nearbyShopList.refresh();
+    for (final shop in topRateShopList) {
+      if (shop.id.toString() == shopId) shop.isBookmark = isBookmark;
+    }
+    topRateShopList.refresh();
+  }
+
   Future<void> toggleBookmark(
       {required int index, bool isFromNearYou = true}) async {
     final shopId = isFromNearYou
@@ -48,19 +60,7 @@ class HomeController extends GetxController {
         ? !(nearbyShopList[index].isBookmark ?? false)
         : !(topRateShopList[index].isBookmark ?? false);
 
-    for (var shop in nearbyShopList) {
-      if (shop.id.toString() == shopId) {
-        shop.isBookmark = newStatus;
-      }
-    }
-    nearbyShopList.refresh();
-
-    for (var shop in topRateShopList) {
-      if (shop.id.toString() == shopId) {
-        shop.isBookmark = newStatus;
-      }
-    }
-    topRateShopList.refresh();
+    setBookmarkLocally(shopId, newStatus);
 
     await ApiClient.postData(
       ApiUrl.savedBookmark(shopId),
@@ -335,17 +335,14 @@ class HomeController extends GetxController {
     await initLocationAndFetchShops();
   }
 
-  // Lists load with the last known location; the GPS fix follows in the background
+  // Lists load at once (last known or profile location); the permission prompt
+  // and the GPS fix run alongside and only re-sort "near you" afterwards
   Future<void> initLocationAndFetchShops() async {
-    bool hasPermission = false;
+    LocationPermission permission = LocationPermission.denied;
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      hasPermission = permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
-      if (hasPermission) {
+      permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
         final lastPosition = await Geolocator.getLastKnownPosition();
         if (lastPosition != null) {
           latitude.value = lastPosition.latitude;
@@ -356,12 +353,27 @@ class HomeController extends GetxController {
       debugPrint("Silent location fetch failed: $e");
     }
     _applyProfileLocationFallbackIfEmpty();
-    await Future.wait<void>([
+    final lists = Future.wait<void>([
       getTopRateShop(),
       getNearByShop(),
     ]);
+    _askPermissionAndRefine(permission);
+    await lists;
     _loadedAt = DateTime.now();
-    if (hasPermission) _refineLocation();
+  }
+
+  Future<void> _askPermissionAndRefine(LocationPermission permission) async {
+    try {
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        await _refineLocation();
+      }
+    } catch (e) {
+      debugPrint("Location permission failed: $e");
+    }
   }
 
   // Re-sorts "near you" only if the real position differs by more than 1 km

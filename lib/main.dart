@@ -11,7 +11,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:geolocator/geolocator.dart';
 import 'app/data/services/socket_service.dart';
 import 'app/data/services/notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -21,29 +20,21 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  await NotificationService().init();
-  await initializeDateFormatting(
-      'de_DE', null);
-  timeago.setLocaleMessages('de', timeago.DeMessages());
   DeviceUtils.lockDevicePortrait();
-  await SocketApi.init();
-  DependencyInjection().dependencies();
-  try {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      await Geolocator.requestPermission();
-    }
-  } catch (e) {
-    debugPrint("Failed to handle map permission: $e");
-  }
+  timeago.setLocaleMessages('de', timeago.DeMessages());
 
-  // Read language before the app builds; German is default
-  final bool isEnglish =
-      await SharePrefsHelper.getBool(AppConstants.isEnglishLanguageSelected) ??
-          false;
+  // independent start-up work runs in parallel; location is asked on the home screen
+  late final bool isEnglish;
+  await Future.wait<void>([
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+    NotificationService().init(),
+    initializeDateFormatting('de_DE', null),
+    SocketApi.init(),
+    SharePrefsHelper.getBool(AppConstants.isEnglishLanguageSelected)
+        .then((value) => isEnglish = value ?? false), // German is default
+  ]);
+  DependencyInjection().dependencies();
+
   runApp(MyApp(
     isEnglish: isEnglish,
   ));

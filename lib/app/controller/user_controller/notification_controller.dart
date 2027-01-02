@@ -161,7 +161,6 @@ class NotificationController extends GetxController {
         notificationCount.value = 0;
         notificationData.value.result?.clear();
         getNotification();
-        onNotification();
         toastMessage(message: ApiErrorMessage.from(response));
       } else {
         ApiChecker.checkApi(response);
@@ -206,6 +205,8 @@ class NotificationController extends GetxController {
   var notificationCount = 0.obs;
 
   onNotification() {
+    // one handler only, otherwise each new notification is inserted several times
+    SocketApi.socket?.off('notification');
     SocketApi.socket?.on('notification', (value) {
       try {
         if (value is Map<String, dynamic>) {

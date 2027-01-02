@@ -40,6 +40,18 @@ class CustomNetworkImage extends StatelessWidget {
     return '$scheme$rest';
   }
 
+  // Decode only as large as drawn (aspect ratio kept; 1.5x headroom for BoxFit.cover)
+  int? _decodeWidth(BuildContext context) {
+    final media = MediaQuery.maybeOf(context);
+    final double dpr = media?.devicePixelRatio ?? 3;
+    final double w = width.isFinite && width > 0
+        ? width
+        : (media?.size.width ?? 400);
+    final double h = height.isFinite && height > 0 ? height : w;
+    final double side = w > h ? w : h;
+    return (side * dpr * 1.5).clamp(64, 1440).round();
+  }
+
   @override
   Widget build(BuildContext context) {
     final String clean = imageUrl.trim().replaceAll(r'\', '/');
@@ -66,14 +78,8 @@ class CustomNetworkImage extends StatelessWidget {
       );
     }
 
-    // Decode at high density to stay sharp on retina screens
     return CachedNetworkImage(
-      memCacheHeight: (height > 0 && height.isFinite)
-          ? (height * 3).clamp(600, 1440).toInt()
-          : null,
-      memCacheWidth: (width > 0 && width.isFinite)
-          ? (width * 3).clamp(600, 1440).toInt()
-          : null,
+      memCacheWidth: _decodeWidth(context),
       imageUrl: trimmedUrl,
       imageBuilder: (context, imageProvider) => Container(
         height: height,

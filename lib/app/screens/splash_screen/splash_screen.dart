@@ -34,7 +34,8 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     NotificationService().requestPermission();
-    Timer(const Duration(seconds: 3), () {
+    // short logo display only; the start-up work is already done in main()
+    Timer(const Duration(milliseconds: 800), () {
       navigateScreen();
     });
   }

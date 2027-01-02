@@ -19,6 +19,7 @@ class ApiClient extends GetxService {
 
   static const String noInternetMessage = "Can't connect to the internet!";
   static const int timeoutInSeconds = 30;
+  static const Duration uploadTimeout = Duration(seconds: 60);
 
   static String bearerToken = "";
 
@@ -60,6 +61,7 @@ class ApiClient extends GetxService {
   static void _logRequest(
       String method, String uri, Map<String, String>? headers,
       [dynamic body]) {
+    if (!kDebugMode) return;
     final Map<String, String> headersToUse = headers ?? {};
     final maskedHeaders = _maskHeaders(headersToUse);
     final bodyStr = body != null ? _maskResponseBody(body.toString()) : '';
@@ -70,6 +72,7 @@ class ApiClient extends GetxService {
   }
 
   static void _logResponse(int statusCode, String uri, String body) {
+    if (!kDebugMode) return;
     _safeLog(
       _maskResponseBody(body),
       tag: '📡 Response [$statusCode] $uri',
@@ -77,6 +80,7 @@ class ApiClient extends GetxService {
   }
 
   static void _logError(String uri, dynamic error) {
+    if (!kDebugMode) return;
     _safeLog(
       'Error for $uri: ${error?.toString()}',
       tag: '❌ API Error',
@@ -228,7 +232,7 @@ class ApiClient extends GetxService {
       }
 
       request.headers.addAll(mainHeaders);
-      http.StreamedResponse response = await request.send();
+      http.StreamedResponse response = await request.send().timeout(uploadTimeout);
       final content = await response.stream.bytesToString();
       _logResponse(response.statusCode, uri, content);
 
@@ -302,7 +306,7 @@ class ApiClient extends GetxService {
         }
       }
 
-      var response = await request.send();
+      var response = await request.send().timeout(uploadTimeout);
       final responseBody = await response.stream.bytesToString();
       _logResponse(response.statusCode, url, responseBody);
 
@@ -409,7 +413,7 @@ class ApiClient extends GetxService {
       }
 
       request.headers.addAll(mainHeaders);
-      http.StreamedResponse response = await request.send();
+      http.StreamedResponse response = await request.send().timeout(uploadTimeout);
       final content = await response.stream.bytesToString();
       _logResponse(response.statusCode, uri, content);
 
@@ -499,13 +503,6 @@ class ApiClient extends GetxService {
     } else if (response0.statusCode != 200 && response0.body == null) {
       response0 = const Response(statusCode: 0, statusText: noInternetMessage);
     }
-
-    _safeLog(
-      _maskResponseBody(
-        const JsonEncoder.withIndent('  ').convert(jsonDecode(response.body)),
-      ),
-      tag: '📡 handleResponse [${response.statusCode}]',
-    );
 
     if (ApiChecker.isTokenExpired(response0, uri: uri)) {
       ApiChecker.handleLogout();

@@ -121,23 +121,29 @@ class CategoryController extends GetxController {
     }
   }
 
+  // Saves first, then updates the other lists locally (no full shop reload)
   Future<void> toggleFav(int index) async {
-    shopList[index].isBookmark = !shopList[index].isBookmark!;
+    final shop = shopList[index];
+    final String shopId = shop.id.toString();
+    final bool newStatus = !(shop.isBookmark ?? false);
+    shop.isBookmark = newStatus;
     shopList.refresh();
 
-    final HomeController homeController = Get.find<HomeController>();
+    final response =
+        await ApiClient.postData(ApiUrl.savedBookmark(shopId), jsonEncode({}));
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      shop.isBookmark = !newStatus;
+      shopList.refresh();
+      ApiChecker.checkApi(response);
+      return;
+    }
 
-    homeController.getNearByShop();
-    await homeController.getTopRateShop();
-
+    if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().setBookmarkLocally(shopId, newStatus);
+    }
     if (Get.isRegistered<SavedController>()) {
       Get.find<SavedController>().getSaved();
     }
-
-    ApiClient.postData(
-      ApiUrl.savedBookmark(shopList[index].id!),
-      jsonEncode({}),
-    );
   }
 
   Future<void> loadMore() async {
