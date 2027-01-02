@@ -176,7 +176,20 @@ class _ShopInactiveScreenState extends State<ShopInactiveScreen> {
                     _checkStatus();
                   },
                 ),
-                Gap(20.h),
+                Gap(8.h),
+                // App Store: accounts must be deletable even before activation
+                Center(
+                  child: TextButton(
+                    onPressed: () => Get.toNamed(AppRoute.deleteAccount),
+                    child: CustomText(
+                      text: AppStrings.deleteAccount.tr,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+                Gap(12.h),
               ],
             ),
           ),
